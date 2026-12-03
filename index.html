@@ -517,6 +517,36 @@ body { overscroll-behavior-y: contain; }
 .pr-app { appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; display: inline-flex; gap: 5px; align-items: center; }
 .pr-app svg { width: 13px; height: 13px; } .pr-app:disabled { cursor: default; opacity: .8; }
 .pr-meta .link { font-size: 13px; padding: 0; }
+
+/* vendas (CRM) */
+.vd-seg { margin-bottom: 14px; }
+.vd-kpis { margin-bottom: 4px; }
+.vd-it { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+.vd-tx { appearance: none; border: 0; background: none; padding: 0; text-align: left; flex: 1; min-width: 0; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 3px; }
+.vd-tx > b { font-weight: 650; overflow-wrap: anywhere; }
+.vd-o { font-size: 14.5px; color: var(--fg); overflow-wrap: anywhere; }
+.vd-s { font-size: 13px; color: var(--fg-2); overflow-wrap: anywhere; }
+.vd-ac { display: flex; align-items: center; gap: 6px; flex: none; }
+.ic-btn.wa { background: color-mix(in srgb, #25d366 18%, transparent); color: #128c3e; text-decoration: none; }
+:root[data-theme="dark"] .ic-btn.wa { color: #4ee38a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ic-btn.wa { color: #4ee38a; } }
+.vd-eh { display: flex; align-items: baseline; gap: 8px; margin: 18px 4px 8px; }
+.vd-eh b { font-size: 15px; } .vd-eh .n { color: var(--fg-3); font-weight: 600; }
+.vd-eh small { color: var(--fg-3); font-size: 12.5px; margin-left: auto; text-align: right; }
+.vd-quem { display: flex; align-items: center; gap: 8px; margin: 18px 4px 8px; font-weight: 700; }
+.vd-quem .av { width: 26px; height: 26px; font-size: 12px; }
+.vd-quem .n { color: var(--fg-3); font-weight: 600; }
+.vd-fun { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.vd-fun div { background: var(--panel-2); border-radius: 10px; padding: 8px 4px; text-align: center; min-width: 0; }
+.vd-fun b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .vd-fun div { padding: 8px 1px; } .vd-fun span { font-size: 10.5px !important; } }
+.vd-fun span { display: block; font-size: 11.5px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mat { flex-wrap: wrap; margin: 0; }
+.vd-hist { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 13px; color: var(--fg-2); max-height: 200px; overflow: auto; }
+.vd-hist small { color: var(--fg-3); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.vd-dica { margin: 0; font-size: 13px; color: var(--fg-2); }
+.vd-xst { margin: 0; font-size: 13px; font-weight: 600; }
+@media (max-width: 30rem) { .vd-it { padding: 10px 12px; } .vd-ac .btn.sm { padding: 0 11px; } }
 </style>
 </head>
 <body>
@@ -630,7 +660,7 @@ body { overscroll-behavior-y: contain; }
   }
 
   /* ---------- dados ---------- */
-  const COLS = ['tarefas', 'metas', 'metricas', 'campanhas', 'caderno', 'links', 'mural', 'config'];
+  const COLS = ['tarefas', 'metas', 'metricas', 'campanhas', 'caderno', 'links', 'mural', 'config', 'leads'];
   const CORES = ['teal', 'azul', 'roxo', 'rosa', 'laranja', 'amarelo', 'verde', 'cinza'];
   const FASES = ['Ideia', 'Desenvolvimento', 'Lançado', 'Pausado'];
   const S = { sb: null, uid: null, email: '', nome: '', projetos: [], membros: new Map(), docs: new Map(), carregado: false, canal: null, prog: [], perfis: new Map(), saber: [], vistos: [], coment: [] };
@@ -692,10 +722,12 @@ body { overscroll-behavior-y: contain; }
   const quemViu = (pid, m) => membrosDe(pid).filter((x) => x.user_id !== S.uid && vistoEm(pid, x.user_id) >= (m.criado_em || '9'));
 
   /* ---------- rotas ---------- */
-  const OPCIONAIS = ['tarefas', 'campanhas', 'metricas', 'metas', 'caderno', 'links', 'conversa'];
-  const ocultasDe = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'secoes'); return c && Array.isArray(c.ocultas) ? c.ocultas.filter((k) => OPCIONAIS.includes(k)) : []; };
+  const OPCIONAIS = ['vendas', 'tarefas', 'campanhas', 'metricas', 'metas', 'caderno', 'links', 'conversa'];
+  // a aba Vendas (CRM) só aparece nos projetos em que foi ligada
+  const ocultasDe = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'secoes'); const l = c && Array.isArray(c.ocultas) ? c.ocultas.filter((k) => OPCIONAIS.includes(k) && k !== 'vendas') : []; if (!(c && c.vendas)) l.push('vendas'); return l; };
+  const dadosSecoes = (oc) => ({ ocultas: oc.filter((k) => k !== 'vendas'), vendas: !oc.includes('vendas') });
   const secoesDe = (pid) => { const o = ocultasDe(pid); return SECOES.filter(([k]) => !o.includes(k)); };
-  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['metas', 'Metas'], ['caderno', 'Caderno'], ['links', 'Links'], ['conversa', 'Conversa']];
+  const SECOES = [['visao', 'Visão geral'], ['vendas', 'Vendas'], ['tarefas', 'Tarefas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['metas', 'Metas'], ['caderno', 'Caderno'], ['links', 'Links'], ['conversa', 'Conversa']];
   const rota = () => { const m = /^#\/p\/([^/]+)(?:\/(\w+))?/.exec(location.hash); return m ? { pid: m[1], sec: SECOES.some((x) => x[0] === m[2]) ? m[2] : 'visao' } : { pid: null, sec: null }; };
   const naSaber = () => /^#\/saber/.test(location.hash);
   const vista = () => (/^#\/saber/.test(location.hash) ? 'saber' : /^#\/tarefas/.test(location.hash) ? 'tarefas' : /^#\/conversas/.test(location.hash) ? 'conversas' : rota().pid ? 'projeto' : 'inicio');
@@ -1097,6 +1129,12 @@ body { overscroll-behavior-y: contain; }
       });
       s.appendChild(l); kids.push(s);
     }
+    // vendas: o que está com você hoje em todos os projetos com o CRM ligado
+    const vds = []; S.projetos.forEach((p) => { if (!ocultasDe(p.id).includes('vendas')) hojeVendas(p).filter((x) => praMim(x.quem)).forEach((x) => vds.push({ p, x })); });
+    if (vds.length) {
+      const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Vendas hoje')); const vt = el('button', 'link', vds.length > 5 ? `Ver todas (${vds.length})` : 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => { vdVista = 'hoje'; ir(`#/p/${vds[0].p.id}/vendas`); }); sh.appendChild(vt); s.appendChild(sh);
+      const l = el('div', 'lista'); const varios = new Set(vds.map((x) => x.p.id)).size > 1; vds.slice(0, 5).forEach(({ p, x }) => l.appendChild(linhaHoje(p, x, varios))); s.appendChild(l); kids.push(s);
+    }
     // projetos
     const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Projetos'));
     const acts = el('div', 'acoes'); const ent = el('button', 'link', 'Recebeu um código? Entrar em um projeto'); ent.type = 'button'; ent.addEventListener('click', openEntrar);
@@ -1136,7 +1174,7 @@ body { overscroll-behavior-y: contain; }
     const fotoR = escolhaImagem('Foto ou ícone', 'pj-foto', 'foto', p.foto, () => $('#pj-nome').value || 'P', () => $('#pj-cor').dataset.value);
     const banR = escolhaImagem('Banner', 'pj-ban', 'banner', p.banner);
     corR.addEventListener('change', () => fotoR.repinta()); nome.addEventListener('input', () => fotoR.repinta());
-    const ocAtual = novo ? [] : ocultasDe(p.id);
+    const ocAtual = novo ? ['vendas'] : ocultasDe(p.id);
     const abasR = el('div', 'row'); abasR.appendChild(el('span', 'lbl', 'Abas deste projeto')); abasR.appendChild(el('p', 'sub', 'Desligue o que este projeto não usa. Os outros projetos não mudam e nada é apagado.'));
     const ab = el('div', 'chips abas-pj'); ab.id = 'pj-abas'; ab.setAttribute('role', 'group'); ab.setAttribute('aria-label', 'Abas deste projeto');
     SECOES.filter(([k]) => OPCIONAIS.includes(k)).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!ocAtual.includes(k))); b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))); ab.appendChild(b); });
@@ -1149,12 +1187,12 @@ body { overscroll-behavior-y: contain; }
         const { data, error } = await S.sb.rpc('neg_criar_projeto', { p_nome: n, p_cor: cor, p_meu_nome: $('#pj-eu').value.trim() || S.nome || 'Eu' });
         if (error) { toast('Não consegui criar agora'); return false; }
         await S.sb.from('neg_projetos').update({ descricao: d, foto, banner }).eq('id', data.id);
-        const ocN = leAbas(); if (ocN.length) await S.sb.from('neg_docs').insert({ projeto_id: data.id, colecao: 'config', id: 'secoes', data: { ocultas: ocN } });
+        const ocN = leAbas(); if (ocN.length !== 1 || ocN[0] !== 'vendas') await S.sb.from('neg_docs').insert({ projeto_id: data.id, colecao: 'config', id: 'secoes', data: dadosSecoes(ocN) });
         await carregar(); ir('#/p/' + data.id); return true;
       }
       const { error } = await S.sb.from('neg_projetos').update({ nome: n, cor, descricao: d, foto, banner }).eq('id', p.id);
       if (error) { toast('Não salvou'); return false; } Object.assign(p, { nome: n, cor, descricao: d, foto, banner });
-      const ocN = leAbas(); if (ocN.join() !== ocAtual.join()) salvar(p.id, 'config', 'secoes', { ocultas: ocN }, !docsDe(p.id).config.some((x) => x.id === 'secoes')); else render(); return true;
+      const ocN = leAbas(); if (ocN.slice().sort().join() !== ocAtual.slice().sort().join()) salvar(p.id, 'config', 'secoes', dadosSecoes(ocN), !docsDe(p.id).config.some((x) => x.id === 'secoes')); else render(); return true;
     }, extra, novo ? 'Criar' : 'Salvar');
   }
   function openEntrar() {
@@ -1182,7 +1220,7 @@ body { overscroll-behavior-y: contain; }
     if (!secoesDe(p.id).some(([k]) => k === sec)) sec = 'visao';
     secoesDe(p.id).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const corpo = el('div', 'corpo');
-    const fn = { visao: secVisao, tarefas: secTarefas, campanhas: secCampanhas, metricas: secMetricas, metas: secMetas, caderno: secCaderno, links: secLinks, conversa: secConversa }[sec];
+    const fn = { visao: secVisao, vendas: secVendas, tarefas: secTarefas, campanhas: secCampanhas, metricas: secMetricas, metas: secMetas, caderno: secCaderno, links: secLinks, conversa: secConversa }[sec];
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
@@ -1224,6 +1262,7 @@ body { overscroll-behavior-y: contain; }
     const s1 = el('section', 'sec'); const h1 = el('div', 'sec-h'); h1.appendChild(el('h2', '', 'Este mês')); const vm = el('button', 'btn soft sm', 'Ver métricas'); vm.type = 'button'; vm.addEventListener('click', () => ir(`#/p/${p.id}/metricas`)); h1.appendChild(vm); s1.appendChild(h1);
     const kp = el('div', 'kpis'); k.slice(0, 4).forEach((x) => kp.appendChild(kpi(x))); s1.appendChild(kp); if (!oc.includes('metricas')) w.appendChild(s1);
     const g = el('div', 'vg-grid sec');
+    if (!oc.includes('vendas')) g.appendChild(cartaoVendas(p));
     // próximas tarefas
     const ct = el('div', 'card'); const cth = el('div', 'sec-h'); cth.appendChild(el('h3', '', 'Próximas tarefas')); const vt = el('button', 'link', 'Ver todas'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${p.id}/tarefas`)); cth.appendChild(vt); ct.appendChild(cth);
     const ab = d.tarefas.filter((t) => t.status !== 'feito').sort(ordTarefa).slice(0, 5);
@@ -1253,7 +1292,8 @@ body { overscroll-behavior-y: contain; }
       feitas_ultimos_14_dias: d.tarefas.filter((t) => t.status === 'feito' && (t.feito_em || '') >= addDays(HOJE(), -14)).map((t) => t.titulo),
       metas: d.metas.map((g) => ({ titulo: g.titulo, atual: g.atual, alvo: g.alvo, unidade: g.unidade, prazo: g.prazo || null })),
       campanhas: d.campanhas.map((c) => ({ nome: c.nome, plataforma: c.plataforma, objetivo: c.objetivo, status: c.status, inicio: c.inicio, orcamento_dia: c.orcamento_dia, gasto: c.gasto, resultados: c.resultados, tipo_resultado: c.tipo_res, receita: c.receita, diario: (c.diario || []).slice(-6) })),
-      metricas_mes: kpisMes(p, ym).filter((x) => isNum(x.v)).map((x) => ({ [x.n]: x.v })), metricas_mes_anterior: kpisMes(p, ymAdd(ym, -1)).filter((x) => isNum(x.v)).map((x) => ({ [x.n]: x.v })) };
+      metricas_mes: kpisMes(p, ym).filter((x) => isNum(x.v)).map((x) => ({ [x.n]: x.v })), metricas_mes_anterior: kpisMes(p, ymAdd(ym, -1)).filter((x) => isNum(x.v)).map((x) => ({ [x.n]: x.v })),
+      ...(ocultasDe(p.id).includes('vendas') ? {} : { vendas: d.leads.map((l) => ({ nome: l.nome, etapa: ETQ[l.etapa], quem: quemNome(p.id, l.resp), pacote: l.pacote || null, valor: l.valor ?? null, proximo_passo: l.prox || null, quando: l.prox_data || null })), vendas_hoje: hojeVendas(p).map((x) => ({ cliente: x.l.nome, fazer: x.t, quem: quemNome(p.id, x.quem), motivo: x.por })) }) };
   }
   const barra = (pct) => { const b = el('div', 'barra'); const i = el('i'); const v = Math.max(0, Math.min(1, pct)); i.style.width = (v * 100).toFixed(1) + '%'; if (v >= 1) i.className = 'cheio'; b.appendChild(i); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-valuenow', String(Math.round(v * 100))); b.setAttribute('aria-valuemin', '0'); b.setAttribute('aria-valuemax', '100'); return b; };
   function kpi(x) { const c = el('div', 'kpi'); c.appendChild(el('p', 'k', x.n)); c.appendChild(el('p', 'v' + (x.neg ? ' neg' : ''), isNum(x.v) ? (x.rs ? brl.format(x.v) : f0.format(x.v)) : '—'));
@@ -1407,6 +1447,328 @@ body { overscroll-behavior-y: contain; }
       g.appendChild(b);
     });
     w.appendChild(g); return w;
+  }
+
+  /* ---------- vendas: o CRM da dupla (lead → proposta → entrada → material → produção → entrega → mensalidade) ---------- */
+  const ETAPAS = [
+    ['prospectar', 'Prospectar', 'Achou, ainda não falou'],
+    ['abordado', 'Mensagem enviada', 'Esperando resposta'],
+    ['respondeu', 'Respondeu', 'Responder no mesmo dia'],
+    ['interessado', 'Interessado', 'Mostrar um exemplo e o pacote certo'],
+    ['proposta', 'Proposta enviada', 'Esperando o sim'],
+    ['negociando', 'Negociando', 'Tirar dúvidas, sem desconto de cara'],
+    ['fechado', 'Fechado', 'Entrada paga, juntando o material'],
+    ['producao', 'Produção', 'Site sendo feito'],
+    ['entregue', 'Entregue', 'Site no ar'],
+    ['perdido', 'Perdido', 'Disse não ou sumiu. Tente de novo em 3 meses']
+  ];
+  const ETQ = Object.fromEntries(ETAPAS.map(([k, n]) => [k, n]));
+  const ABERTAS = ['prospectar', 'abordado', 'respondeu', 'interessado', 'proposta', 'negociando'];
+  const CLIENTES = ['fechado', 'producao', 'entregue'];
+  const GRUPOS_VD = [['abertos', 'Em negociação', ABERTAS], ['clientes', 'Clientes', CLIENTES], ['perdido', 'Perdidos', ['perdido']]];
+  const PACOTES = [['essencial', 'Essencial'], ['completo', 'Completo'], ['sob', 'Sob medida']];
+  const MATERIAL = [['logo', 'Logo e cores'], ['fotos', '5 a 10 fotos'], ['servicos', 'Serviços e preços'], ['endereco', 'Endereço e horários'], ['contatos', 'WhatsApp e Instagram'], ['dominio', 'Domínio desejado']];
+  const PROXIMA = { prospectar: ['Mandei', 'abordado'], abordado: ['Respondeu', 'respondeu'], respondeu: ['Interessou', 'interessado'], interessado: ['Proposta', 'proposta'], proposta: ['Fechou', 'fechado'], negociando: ['Fechou', 'fechado'], fechado: ['Material ok', 'producao'], producao: ['Entregue', 'entregue'] };
+  const IC_ZAP = svg('M4.5 19.5l1.3-3.7A7.9 7.9 0 1 1 8.6 18.4zM9.2 8.6c.2 2.9 2.6 5.4 5.6 5.8l1-1.3 1.8.8-.3 1.5c-3.9.3-7.6-3.3-7.5-7.4l1.5-.4.8 1.8z', 1.7);
+  const IC_AJ = svg('M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', 2);
+  const cfgVendas = (p) => { const c = docsDe(p.id).config.find((x) => x.id === 'vendas') || {}; return { producao: c.producao || p.dono, precos: { essencial: 600, completo: 1000, manut: 80, ...(c.precos || {}) }, prazo: isNum(c.prazo) ? c.prazo : 2 }; };
+  const stCls = (k) => (k === 'perdido' ? '' : k === 'entregue' ? 'ok' : CLIENTES.includes(k) ? 'info' : ['interessado', 'proposta', 'negociando'].includes(k) ? 'acc' : 'warn');
+  const desdeEtapa = (l) => (l.datas && l.datas[l.etapa]) || diaDe(l.criado_em) || HOJE();
+  const faltaMaterial = (l) => MATERIAL.filter(([k]) => !(l.material || {})[k]);
+  const pago = (x) => !!(x && x.em);
+  const aReceber = (l) => (CLIENTES.includes(l.etapa) && !pago(l.final) && isNum(l.valor) ? Math.max(0, l.valor - ((l.entrada && l.entrada.valor) || 0)) : 0);
+  const ymHoje = () => HOJE().slice(0, 7);
+  // a mensalidade começa no mês seguinte ao da entrega
+  const inicioManut = (l) => { const e = l.entregue_em || (l.datas || {}).entregue; return l.manut_desde || (e ? ymAdd(e.slice(0, 7), 1) : null); };
+  const manutAtiva = (l) => l.etapa === 'entregue' && !!l.manut && !!inicioManut(l) && inicioManut(l) <= ymHoje();
+  const zap = (n) => { let d = String(n || '').replace(/\D/g, ''); if (d.length < 8) return null; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; };
+  const quemNome = (pid, u) => (!u || u === 'todos' ? 'Os dois' : u === S.uid ? 'Você' : nomeDe(pid, u));
+  const praMim = (u) => !u || u === 'todos' || u === S.uid;
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const resumoPassagem = (l) => [`Pacote: ${(PACOTES.find((x) => x[0] === l.pacote) || [0, '—'])[1]}${isNum(l.valor) ? ' · ' + brl.format(l.valor) : ''}`, `Manutenção mensal: ${l.manut ? 'sim' : 'não'}`, l.whats ? 'WhatsApp: ' + l.whats : '', l.insta ? 'Instagram: ' + l.insta : '', l.cidade ? 'Cidade: ' + l.cidade : '', l.extra && l.extra.pedido ? 'Extra: ' + l.extra.pedido + (isNum(l.extra.preco) ? ` (${brl0.format(l.extra.preco)})` : '') : '', l.notas ? 'Notas: ' + l.notas : ''].filter(Boolean).join('\n');
+
+  // o que cada um precisa fazer hoje, tirado das etapas, dos prazos e dos pagamentos
+  function hojeVendas(p) {
+    const cfg = cfgVendas(p); const hoje = HOJE(); const out = [];
+    const add = (l, quem, t, por, atras, acao, interno) => out.push({ l, quem: quem || 'todos', t, por, atras: !!atras, acao, interno: !!interno });
+    const adia = (l, dias, txt) => () => salvaLead(p, l, { prox: txt, prox_data: addDays(hoje, dias) }, `${txt} (${dm(addDays(hoje, dias))})`);
+    docsDe(p.id).leads.forEach((l) => {
+      const resp = l.resp || 'todos'; const ds = desdeEtapa(l); const n = Math.max(0, diasEntre(ds, hoje)); const ex = l.extra || {};
+      if (ex.pedido && ex.status === 'aguardando') add(l, cfg.producao, 'Dar o preço do pedido extra', ex.pedido.slice(0, 90), diasEntre(ex.em || hoje, hoje) >= 1, ['Dar preço', () => openLead(p, l, 'ld-xv')], true);
+      if (ex.pedido && ex.status === 'respondido') add(l, resp, `Passar o preço do extra ao cliente (${brl0.format(ex.preco || 0)})`, ex.pedido.slice(0, 90), false, ['Passei', () => salvaLead(p, l, { extra: { ...ex, status: 'passado' } }, 'Preço do extra passado ao cliente')]);
+      if (l.prox && l.prox_data && l.prox_data <= hoje) add(l, resp, l.prox, l.prox_data < hoje ? `combinado para ${dm(l.prox_data)}` : 'combinado para hoje', l.prox_data < hoje, ['Feito', () => salvaLead(p, l, { prox: '', prox_data: null }, 'Feito: ' + l.prox)]);
+      if (ABERTAS.includes(l.etapa) && l.prox && l.prox_data) return; // já tem um próximo passo com data
+      const fu = (l.fu || []).filter((d) => d >= ds);
+      switch (l.etapa) {
+        case 'prospectar': add(l, resp, 'Mandar a primeira mensagem', n ? `na lista há ${plural(n, 'dia', 'dias')}` : 'entrou hoje', n >= 1, ['Mandei', () => avancar(p, l, 'abordado')]); break;
+        case 'abordado': {
+          const fiz = () => salvaLead(p, l, { fu: [...(l.fu || []), hoje] }, fu.length ? 'Último toque feito' : 'Follow-up feito');
+          if (!fu.length && n >= 2) add(l, resp, 'Fazer o follow-up', `sem resposta há ${n} dias`, n >= 4, ['Fiz', fiz]);
+          else if (fu.length === 1 && n >= 5) add(l, resp, 'Mandar o último toque', `sem resposta há ${n} dias`, n >= 8, ['Fiz', fiz]);
+          else if (fu.length >= 2 && n >= 8) add(l, resp, 'Sem resposta. Dar como perdido?', `abordado há ${n} dias`, false, ['Perdido', () => avancar(p, l, 'perdido')]);
+          break;
+        }
+        case 'respondeu': add(l, resp, 'Responder e mostrar um site parecido', n ? `respondeu há ${plural(n, 'dia', 'dias')}` : 'respondeu hoje', n >= 1, ['Interessou', () => avancar(p, l, 'interessado')]); break;
+        case 'interessado': if (n >= 1) add(l, resp, 'Explicar o pacote e mandar a proposta', `interessado há ${plural(n, 'dia', 'dias')}`, n >= 3, ['Mandei', () => avancar(p, l, 'proposta')]); break;
+        case 'proposta': if (n >= 2) add(l, resp, 'Cobrar a resposta da proposta', `proposta enviada há ${n} dias`, n >= 4, ['Cobrei', adia(l, 2, 'Ver se respondeu a proposta')]); break;
+        case 'negociando': if (n >= 2) add(l, resp, 'Retomar a conversa', `negociando há ${n} dias`, n >= 4, ['Retomei', adia(l, 2, 'Ver se decidiu')]); break;
+        case 'fechado': {
+          if (!pago(l.entrada)) add(l, resp, 'Confirmar se a entrada caiu', 'sem entrada registrada', true, ['Caiu', () => openEntrada(p, l)]);
+          const f = faltaMaterial(l); if (f.length) add(l, resp, 'Pedir o material que falta', f.map((x) => x[1]).join(', '), n >= 2, ['Abrir', () => openLead(p, l, 'ld-mat')]);
+          break;
+        }
+        case 'producao': { const pz = l.prazo_site || addDays(ds, cfg.prazo); const d = diasEntre(hoje, pz); add(l, cfg.producao, 'Fazer o site', d < 0 ? `atrasado ${plural(-d, 'dia', 'dias')}` : d === 0 ? 'entrega hoje' : `entrega até ${dm(pz)}`, d < 0, ['Entreguei', () => avancar(p, l, 'entregue')], true); break; }
+        case 'entregue':
+          if (aReceber(l) > 0) add(l, resp, `Cobrar os 50% finais (${brl0.format(aReceber(l))})`, n ? `entregue há ${plural(n, 'dia', 'dias')}` : 'entregue hoje', n >= 3, ['Recebi', () => recebeuFinal(p, l)]);
+          if (manutAtiva(l) && !(l.manut_pagos || []).includes(ymHoje())) add(l, resp, `Cobrar a mensalidade de ${monthName(ymHoje())} (${brl0.format(cfg.precos.manut)})`, 'manutenção', +hoje.slice(8) > 10, ['Recebi', () => pagaMensal(p, l)]);
+          break;
+        default: break;
+      }
+    });
+    return out.sort((a, b) => (b.atras - a.atras) || ABERTAS.concat(CLIENTES).indexOf(b.l.etapa) - ABERTAS.concat(CLIENTES).indexOf(a.l.etapa));
+  }
+
+  function salvaLead(p, l, mud, txt) {
+    const atual = docsDe(p.id).leads.find((x) => x.id === l.id) || l;
+    const d = { ...limpo(atual), ...mud }; if (txt) d.hist = [...(atual.hist || []), { em: new Date().toISOString(), por: S.uid, t: txt }].slice(-80);
+    return salvar(p.id, 'leads', l.id, d, false);
+  }
+  // automações: entrada + material completo vira produção com a tarefa do site; entrega fecha a tarefa e liga a mensalidade
+  function aplicaRegras(p, antes, d, add) {
+    const cfg = cfgVendas(p); const hoje = HOJE(); const ef = [];
+    const fechaTarefa = (tid) => { const t = tid && docsDe(p.id).tarefas.find((x) => x.id === tid); if (t && t.status !== 'feito') ef.push(() => salvar(p.id, 'tarefas', t.id, { ...limpo(t), status: 'feito', feito_em: hoje, feito_por: S.uid }, false)); };
+    if (d.etapa === 'fechado' && pago(d.entrada) && !faltaMaterial(d).length) { d.etapa = 'producao'; d.datas = { ...(d.datas || {}), producao: hoje }; add('Entrada e material completos → Produção'); }
+    if (d.etapa === 'producao' && !d.tarefa_id) {
+      d.prazo_site = addDays(hoje, cfg.prazo); const tid = novoId(); d.tarefa_id = tid;
+      ef.push(() => salvar(p.id, 'tarefas', tid, { titulo: `Site de ${d.nome}`, status: 'afazer', resp: cfg.producao, prazo: d.prazo_site, notas: resumoPassagem(d), lista: [] }, true));
+      add(`Tarefa "Site de ${d.nome}" para ${nomeDe(p.id, cfg.producao)}, até ${dm(d.prazo_site)}`);
+    }
+    if (d.etapa === 'entregue') { fechaTarefa(d.tarefa_id); if (!d.entregue_em) d.entregue_em = hoje; if (d.manut && !d.manut_desde) d.manut_desde = ymAdd(hoje.slice(0, 7), 1); }
+    const ex = d.extra; const exA = antes && antes.extra;
+    if (ex && ex.status === 'aguardando' && !ex.tarefa_id) {
+      const tid = novoId(); ex.tarefa_id = tid; add(`Pediu preço a ${nomeDe(p.id, cfg.producao)}: ${ex.pedido.slice(0, 60)}`);
+      ef.push(() => salvar(p.id, 'tarefas', tid, { titulo: `Dar preço: extra de ${d.nome}`, status: 'afazer', resp: cfg.producao, prazo: addDays(hoje, 1), notas: ex.pedido, lista: [] }, true));
+    }
+    if (ex && ex.status === 'respondido' && (!exA || exA.status === 'aguardando')) { add(`Preço do extra: ${brl0.format(ex.preco)}`); fechaTarefa(ex.tarefa_id); }
+    return ef;
+  }
+  async function avancar(p, l, alvo, mud = {}) {
+    const atual = docsDe(p.id).leads.find((x) => x.id === l.id) || l;
+    if (alvo === 'fechado' && !pago(atual.entrada) && !mud.entrada) { openEntrada(p, atual); return; }
+    const hist = [...(atual.hist || [])]; const add = (t) => hist.push({ em: new Date().toISOString(), por: S.uid, t });
+    const d = { ...limpo(atual), etapa: alvo, datas: { ...(atual.datas || {}), [alvo]: HOJE() }, prox: '', prox_data: null, ...mud };
+    if (alvo === 'producao') d.material = Object.fromEntries(MATERIAL.map(([k]) => [k, true]));
+    add(`${ETQ[atual.etapa] || 'Novo'} → ${ETQ[alvo]}`);
+    const ef = aplicaRegras(p, atual, d, add); d.hist = hist.slice(-80);
+    await salvar(p.id, 'leads', l.id, d, false); ef.forEach((f) => f());
+    toast(`${d.nome}: ${ETQ[d.etapa]}`);
+  }
+  function recebeuFinal(p, l) { salvaLead(p, l, { final: { valor: aReceber(l), em: HOJE() } }, `Recebeu os 50% finais (${brl0.format(aReceber(l))})`); toast('Pagamento final registrado'); }
+  function pagaMensal(p, l, ym = ymHoje()) {
+    const pg = (l.manut_pagos || []).slice(); const i = pg.indexOf(ym); if (i >= 0) pg.splice(i, 1); else pg.push(ym);
+    salvaLead(p, l, { manut_pagos: pg }, i >= 0 ? `Mensalidade de ${monthName(ym)} desmarcada` : `Recebeu a mensalidade de ${monthName(ym)}`);
+  }
+  function openEntrada(p, l) {
+    const cfg = cfgVendas(p); const pac0 = l.pacote || 'essencial';
+    const tot0 = isNum(l.valor) ? l.valor : cfg.precos[pac0] || null;
+    const pk = segField('Pacote', 'ent-pac', PACOTES, pac0);
+    const r = el('div', 'row2'); r.append(field('Valor total (R$)', 'ent-tot', { inputmode: 'decimal', value: isNum(tot0) ? f2.format(tot0) : '', placeholder: '0,00' }), field('Entrada recebida (R$)', 'ent-val', { inputmode: 'decimal', value: isNum(tot0) ? f2.format(tot0 / 2) : '', placeholder: '0,00' }));
+    const dt = field('Caiu em', 'ent-dt', { type: 'date', value: HOJE() });
+    const mn = segField(`Manutenção mensal (${brl0.format(cfg.precos.manut)}/mês)`, 'ent-man', [['nao', 'Não'], ['sim', 'Sim']], l.manut ? 'sim' : 'nao');
+    pk.querySelector('.seg').addEventListener('change', (e) => { const v = cfg.precos[e.target.dataset.value]; if (isNum(v)) { $('#ent-tot').value = f2.format(v); $('#ent-val').value = f2.format(v / 2); } });
+    $('#ent-tot', r).addEventListener('change', () => { const v = lerNum($('#ent-tot').value); if (isNum(v)) $('#ent-val').value = f2.format(v / 2); });
+    sheet('Entrada de ' + l.nome, [el('p', 'vd-dica', 'Só conta como fechado quando a entrada cai. Depois é juntar o material do cliente.'), pk, r, dt, mn], async () => {
+      const val = lerNum($('#ent-val').value); if (!isNum(val) || val <= 0) { toast('Escreva o valor da entrada'); $('#ent-val').focus(); return false; }
+      await avancar(p, l, 'fechado', { pacote: $('#ent-pac').dataset.value || pac0, valor: lerNum($('#ent-tot').value), entrada: { valor: val, em: $('#ent-dt').value || HOJE() }, manut: $('#ent-man').dataset.value === 'sim' }); return true;
+    }, null, 'Fechar venda');
+  }
+
+  function openLead(p, l, foco) {
+    const novo = !l; const cfg = cfgVendas(p); const pid = p.id;
+    l = l || { nome: '', etapa: 'abordado', resp: S.uid, pacote: '', valor: null, manut: false, material: {}, datas: {} };
+    const nome = field('Nome do negócio', 'ld-nome', { maxlength: '80', value: l.nome, placeholder: 'Ex.: Clínica Ana Nutri' });
+    const r1 = el('div', 'row2'); r1.append(field('Ramo', 'ld-seg', { maxlength: '60', value: l.segmento || '', placeholder: 'Ex.: Nutricionista' }), field('Cidade', 'ld-cid', { maxlength: '60', value: l.cidade || '' }));
+    const r2 = el('div', 'row2'); r2.append(field('WhatsApp', 'ld-wa', { inputmode: 'tel', maxlength: '30', value: l.whats || '', placeholder: '(11) 99999-9999' }), field('Instagram', 'ld-ig', { maxlength: '60', value: l.insta || '', placeholder: '@perfil' }));
+    const et = el('div', 'row'); const etl = el('label', '', 'Etapa'); etl.htmlFor = 'ld-et'; const ets = el('select', 'field'); ets.id = 'ld-et'; ETAPAS.forEach(([k, n]) => ets.appendChild(new Option(n, k))); ets.value = l.etapa || 'abordado'; et.append(etl, ets);
+    const ops = [...membrosDe(pid).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]), ['todos', 'Os dois']];
+    const rs = segField('Quem cuida', 'ld-resp', ops.length > 4 ? ops.slice(0, 4) : ops, ops.some((o) => o[0] === l.resp) ? l.resp : S.uid);
+    const r3 = el('div', 'row2'); r3.append(field('Próximo passo', 'ld-prox', { maxlength: '120', value: l.prox || '', placeholder: 'Ex.: Mandar o exemplo' }), field('Quando', 'ld-pd', { type: 'date', value: l.prox_data || '' }));
+    const pk = segField('Pacote', 'ld-pac', PACOTES, l.pacote || '');
+    const r4 = el('div', 'row2'); r4.append(field('Valor total (R$)', 'ld-val', { inputmode: 'decimal', value: isNum(l.valor) ? f2.format(l.valor) : '', placeholder: '0,00' }), segField(`Manutenção (${brl0.format(cfg.precos.manut)}/mês)`, 'ld-man', [['nao', 'Não'], ['sim', 'Sim']], l.manut ? 'sim' : 'nao'));
+    pk.querySelector('.seg').addEventListener('change', (e) => { const v = cfg.precos[e.target.dataset.value]; const at = lerNum($('#ld-val').value); if (isNum(v) && (!isNum(at) || at === cfg.precos.essencial || at === cfg.precos.completo)) $('#ld-val').value = f2.format(v); });
+    // pagamento
+    const pg = el('div', 'row'); pg.appendChild(el('span', 'lbl', 'Pagamento: 50% de entrada e 50% na entrega'));
+    const r5 = el('div', 'row2'); r5.append(field('Entrada (R$)', 'ld-ev', { inputmode: 'decimal', value: l.entrada && isNum(l.entrada.valor) ? f2.format(l.entrada.valor) : '', placeholder: '0,00' }), field('Caiu em', 'ld-ee', { type: 'date', value: (l.entrada && l.entrada.em) || '' }));
+    const r6 = el('div', 'row2'); r6.append(field('Final (R$)', 'ld-fv', { inputmode: 'decimal', value: l.final && isNum(l.final.valor) ? f2.format(l.final.valor) : '', placeholder: '0,00' }), field('Caiu em', 'ld-fe', { type: 'date', value: (l.final && l.final.em) || '' }));
+    pg.append(r5, r6);
+    // material do cliente
+    const mt = el('div', 'row'); mt.appendChild(el('span', 'lbl', 'Material do cliente'));
+    const mc = el('div', 'chips mat'); mc.id = 'ld-mat'; mc.setAttribute('role', 'group'); mc.setAttribute('aria-label', 'Material recebido');
+    MATERIAL.forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!!(l.material || {})[k])); b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))); mc.appendChild(b); });
+    mt.append(mc, el('p', 'vd-dica', `Com a entrada paga e o material completo, o cliente vai para Produção e vira a tarefa "Site de…" para ${quemNome(pid, cfg.producao) === 'Você' ? 'você' : quemNome(pid, cfg.producao)}, com prazo de ${plural(cfg.prazo, 'dia', 'dias')}.`));
+    // pedido fora do pacote
+    const ex = l.extra || {}; const souProd = cfg.producao === S.uid;
+    const xr = el('div', 'row'); xr.appendChild(el('span', 'lbl', 'Pedido fora do pacote'));
+    const xp = el('textarea', 'field'); xp.id = 'ld-xp'; xp.rows = 2; xp.maxLength = 600; xp.value = ex.pedido || ''; xp.placeholder = 'Ex.: quer agendamento online e uma aba de cardápio'; xp.setAttribute('aria-label', 'Pedido fora do pacote');
+    const xv = field(souProd ? 'Seu preço para o pedido (R$)' : `Preço que ${quemNome(pid, cfg.producao)} deu (R$)`, 'ld-xv', { inputmode: 'decimal', value: isNum(ex.preco) ? f2.format(ex.preco) : '', placeholder: souProd ? '0,00' : 'Esperando o preço' });
+    xr.append(xp);
+    if (ex.pedido) xr.appendChild(el('p', 'vd-xst', ex.status === 'aguardando' ? (souProd ? 'Esperando o seu preço' : `Esperando o preço de ${quemNome(pid, cfg.producao)}`) : ex.status === 'respondido' ? 'Preço dado. Falta passar ao cliente.' : 'Preço já passado ao cliente.'));
+    else xr.appendChild(el('p', 'vd-dica', `Ao salvar, vira uma tarefa para ${quemNome(pid, cfg.producao) === 'Você' ? 'você' : quemNome(pid, cfg.producao)} dar o preço. Não confirme nada antes.`));
+    xr.appendChild(xv);
+    const nt = field('Anotações', 'ld-nt', { tag: 'textarea', rows: '3', maxlength: '3000', value: l.notas || '', placeholder: 'O que o cliente quer, como acha clientes hoje, objeções…' });
+    const hs = el('div', 'row');
+    if (!novo && (l.hist || []).length) { hs.appendChild(el('span', 'lbl', 'Histórico')); const ul = el('ul', 'vd-hist'); (l.hist || []).slice().reverse().forEach((h) => { const li = el('li'); li.append(el('small', '', `${dm(diaDe(h.em))} ${hora(h.em)}`), document.createTextNode(`${h.por === S.uid ? 'Você' : nomeDe(pid, h.por)}: ${h.t}`)); ul.appendChild(li); }); hs.appendChild(ul); }
+    const mostra = () => { const i = ETAPAS.findIndex((x) => x[0] === $('#ld-et').value); pg.hidden = i < 4 && !pago(l.entrada); mt.hidden = i < 6 || $('#ld-et').value === 'perdido'; };
+    ets.addEventListener('change', mostra);
+    let extra = null;
+    if (!novo) {
+      extra = el('div', 'acoes');
+      const wa = zap(l.whats); if (wa) { const a = el('a', 'btn soft'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP + '<span>Abrir o WhatsApp</span>'; extra.appendChild(a); }
+      const cl = el('button', 'btn claude'); cl.type = 'button'; cl.innerHTML = IC.claude + '<span>Pedir a mensagem ao Claude</span>';
+      cl.addEventListener('click', () => pedirAoClaude(`Vendemos sites para pequenos negócios (Essencial ${brl0.format(cfg.precos.essencial)}, Completo ${brl0.format(cfg.precos.completo)}, manutenção ${brl0.format(cfg.precos.manut)}/mês, 50% de entrada e 50% na entrega, pronto em até ${cfg.prazo} dias depois da entrada e do material). Lead: ${l.nome}${l.segmento ? ' (' + l.segmento + ')' : ''}${l.cidade ? ' em ' + l.cidade : ''}. Etapa: ${ETQ[l.etapa]} desde ${dm(desdeEtapa(l))}. ${l.notas ? 'Anotações: ' + l.notas + '. ' : ''}Escreva a próxima mensagem de WhatsApp para ele, curta e natural, em português do Brasil.`));
+      extra.appendChild(cl);
+      const del = el('button', 'btn danger', 'Apagar lead'); del.type = 'button'; del.addEventListener('click', () => confirmar(del, () => { fecharSheet(); apagar(pid, 'leads', l.id); })); extra.appendChild(del);
+    }
+    sheet(novo ? 'Novo lead' : l.nome, [nome, r1, r2, et, rs, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
+      const n = $('#ld-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#ld-nome').focus(); return false; }
+      const etapa = $('#ld-et').value; const hoje = HOJE();
+      const ev = lerNum($('#ld-ev').value), ee = $('#ld-ee').value, fv = lerNum($('#ld-fv').value), fe = $('#ld-fe').value;
+      const mat = {}; $$('#ld-mat button').forEach((b) => { if (b.getAttribute('aria-pressed') === 'true') mat[b.dataset.k] = true; });
+      const xped = $('#ld-xp').value.trim(); const xpre = lerNum($('#ld-xv').value);
+      let ext = l.extra ? { ...l.extra } : null;
+      if (!xped) ext = null;
+      else if (!ext || ext.pedido !== xped) ext = { pedido: xped, em: hoje, preco: isNum(xpre) ? xpre : null, status: isNum(xpre) ? 'respondido' : 'aguardando' };
+      else if (isNum(xpre) && ext.preco !== xpre) ext = { ...ext, preco: xpre, status: ext.status === 'passado' ? 'passado' : 'respondido' };
+      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), etapa, resp: $('#ld-resp').dataset.value || S.uid,
+        prox: $('#ld-prox').value.trim(), prox_data: $('#ld-pd').value || null, pacote: $('#ld-pac').dataset.value || '', valor: lerNum($('#ld-val').value), manut: $('#ld-man').dataset.value === 'sim', material: mat,
+        entrada: isNum(ev) || ee ? { valor: ev, em: ee || (isNum(ev) ? hoje : null) } : null, final: isNum(fv) || fe ? { valor: fv, em: fe || (isNum(fv) ? hoje : null) } : null, extra: ext, notas: $('#ld-nt').value.trim() };
+      if (d.prox && !d.prox_data) d.prox_data = hoje;
+      const hist = [...(l.hist || [])]; const add = (t) => hist.push({ em: new Date().toISOString(), por: S.uid, t });
+      if (novo) { d.datas = { [etapa]: hoje }; add('Lead criado em ' + ETQ[etapa]); }
+      else if (etapa !== l.etapa) { d.datas = { ...(l.datas || {}), [etapa]: hoje }; add(`${ETQ[l.etapa]} → ${ETQ[etapa]}`); }
+      if (!pago(l.entrada) && pago(d.entrada)) add(`Entrada recebida${isNum(d.entrada.valor) ? ' (' + brl0.format(d.entrada.valor) + ')' : ''}`);
+      if (!pago(l.final) && pago(d.final)) add(`Pagamento final recebido${isNum(d.final.valor) ? ' (' + brl0.format(d.final.valor) + ')' : ''}`);
+      if (d.etapa === 'proposta' || d.etapa === 'negociando') { if (pago(d.entrada)) { d.etapa = 'fechado'; d.datas = { ...(d.datas || {}), fechado: hoje }; add('Entrada caiu → Fechado'); } }
+      const ef = aplicaRegras(p, novo ? null : l, d, add); d.hist = hist.slice(-80);
+      const id = novo ? novoId() : l.id; await salvar(pid, 'leads', id, d, novo); ef.forEach((f) => f());
+      if (d.etapa !== etapa) toast(`${n}: ${ETQ[d.etapa]}`); return true;
+    }, extra);
+    mostra();
+    if (foco) setTimeout(() => { const f = $('#' + foco); if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); } }, 280);
+  }
+  function openAjustesVendas(p) {
+    const cfg = cfgVendas(p); const ms = membrosDe(p.id);
+    const pr = segField('Quem faz os sites', 'av-prod', ms.slice(0, 4).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]), cfg.producao);
+    const r = el('div', 'row2'); r.append(field('Essencial (R$)', 'av-ess', { inputmode: 'decimal', value: f2.format(cfg.precos.essencial) }), field('Completo (R$)', 'av-comp', { inputmode: 'decimal', value: f2.format(cfg.precos.completo) }));
+    const r2 = el('div', 'row2'); r2.append(field('Manutenção por mês (R$)', 'av-man', { inputmode: 'decimal', value: f2.format(cfg.precos.manut) }), field('Prazo do site (dias)', 'av-pz', { inputmode: 'numeric', value: String(cfg.prazo) }));
+    sheet('Ajustes de vendas', [el('p', 'vd-dica', 'Quem faz os sites recebe as tarefas de produção e os pedidos de preço. Os valores preenchem o pacote sozinhos.'), pr, r, r2], () => {
+      const num = (id, pad) => { const v = lerNum($(id).value); return isNum(v) && v >= 0 ? v : pad; };
+      salvar(p.id, 'config', 'vendas', { producao: $('#av-prod').dataset.value || cfg.producao, precos: { essencial: num('#av-ess', 600), completo: num('#av-comp', 1000), manut: num('#av-man', 80) }, prazo: Math.max(1, Math.round(num('#av-pz', 2))) }, !docsDe(p.id).config.some((x) => x.id === 'vendas')); return true;
+    });
+  }
+
+  function linhaHoje(p, it, comProjeto) {
+    const r = el('div', 'vd-it');
+    const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, it.l));
+    tx.append(el('b', '', it.l.nome), el('span', 'vd-o', it.t));
+    const m = el('span', 'tf-m'); m.appendChild(el('span', 'pill ' + stCls(it.l.etapa), ETQ[it.l.etapa])); if (it.por) m.appendChild(el('span', it.atras ? 'atr' : '', it.por)); if (comProjeto) m.appendChild(el('span', '', '· ' + p.nome)); tx.appendChild(m);
+    const ac = el('div', 'vd-ac'); const wa = it.interno ? null : zap(it.l.whats);
+    if (wa) { const a = el('a', 'ic-btn wa'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP; a.setAttribute('aria-label', 'Abrir o WhatsApp de ' + it.l.nome); ac.appendChild(a); }
+    if (it.acao) { const b = el('button', 'btn sm', it.acao[0]); b.type = 'button'; b.addEventListener('click', it.acao[1]); ac.appendChild(b); }
+    r.append(tx, ac); return r;
+  }
+  function linhaLead(p, l) {
+    const r = el('div', 'vd-it');
+    const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.appendChild(el('b', '', l.nome));
+    const sub = [l.segmento, l.cidade].filter(Boolean).join(' · '); if (sub) tx.appendChild(el('span', 'vd-s', sub));
+    const m = el('span', 'tf-m'); m.appendChild(el('span', 'pill' + (praMim(l.resp) ? ' acc' : ''), quemNome(p.id, l.resp)));
+    if (isNum(l.valor)) m.appendChild(el('span', 'pill', brl0.format(l.valor) + (l.manut ? ' + mensal' : '')));
+    const n = Math.max(0, diasEntre(desdeEtapa(l), HOJE()));
+    if (l.prox) m.appendChild(el('span', l.prox_data && l.prox_data < HOJE() ? 'atr' : '', `→ ${l.prox}${l.prox_data ? ' (' + dm(l.prox_data) + ')' : ''}`));
+    else if (l.etapa === 'fechado' && faltaMaterial(l).length) m.appendChild(el('span', '', `falta: ${faltaMaterial(l).map((x) => x[1].toLowerCase()).join(', ')}`));
+    else if (l.etapa === 'entregue' && aReceber(l) > 0) m.appendChild(el('span', 'atr', `falta receber ${brl0.format(aReceber(l))}`));
+    else if (l.etapa !== 'entregue') m.appendChild(el('span', '', n ? `há ${plural(n, 'dia', 'dias')} nesta etapa` : 'nesta etapa desde hoje'));
+    tx.appendChild(m);
+    const ac = el('div', 'vd-ac'); const wa = zap(l.whats);
+    if (wa) { const a = el('a', 'ic-btn wa'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP; a.setAttribute('aria-label', 'Abrir o WhatsApp de ' + l.nome); ac.appendChild(a); }
+    const nx = PROXIMA[l.etapa]; if (nx) { const b = el('button', 'btn sm soft', nx[0]); b.type = 'button'; b.title = 'Passar para ' + ETQ[nx[1]]; b.addEventListener('click', () => avancar(p, l, nx[1])); ac.appendChild(b); }
+    r.append(tx, ac); return r;
+  }
+
+  let vdVista = 'hoje', vdGrupo = 'abertos', vdTodos = false;
+  function secVendas(p) {
+    const w = el('div'); const L = docsDe(p.id).leads; const hj = hojeVendas(p);
+    const h = el('div', 'sec-h'); h.appendChild(el('h2', '', 'Vendas'));
+    const ac = el('div', 'acoes'); const aj = el('button', 'ic-btn'); aj.type = 'button'; aj.innerHTML = IC_AJ; aj.setAttribute('aria-label', 'Ajustes de vendas: preços, prazo e quem faz os sites'); aj.addEventListener('click', () => openAjustesVendas(p));
+    const nv = el('button', 'btn sm'); nv.type = 'button'; nv.innerHTML = IC.mais + '<span>Novo lead</span>'; nv.addEventListener('click', () => openLead(p, null)); ac.append(aj, nv); h.appendChild(ac); w.appendChild(h);
+    const sg = el('div', 'seg vd-seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Parte de vendas');
+    [['hoje', 'Hoje', hj.filter((x) => praMim(x.quem)).length], ['funil', 'Funil', L.filter((l) => ABERTAS.includes(l.etapa)).length], ['clientes', 'Dinheiro', null]].forEach(([k, n, c]) => { const b = el('button'); b.type = 'button'; b.append(document.createTextNode(n)); if (c) b.appendChild(el('span', 'n', String(c))); b.setAttribute('aria-pressed', String(vdVista === k)); b.addEventListener('click', () => { vdVista = k; render(); }); sg.appendChild(b); });
+    w.appendChild(sg);
+    if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre cada negócio que vocês abordarem. O app avisa quem precisa fazer o quê: follow-up, proposta, material, entrega e cobrança.')); const b = el('button', 'btn', 'Cadastrar o primeiro lead'); b.type = 'button'; b.addEventListener('click', () => openLead(p, null)); v.appendChild(b); w.appendChild(v); return w; }
+    w.appendChild(vdVista === 'funil' ? vdFunil(p) : vdVista === 'clientes' ? vdDinheiro(p) : vdHoje(p, hj));
+    return w;
+  }
+  function vdHoje(p, hj) {
+    const w = el('div'); const L = docsDe(p.id).leads;
+    const kp = el('div', 'kpis vd-kpis'); const mine = hj.filter((x) => praMim(x.quem));
+    [{ n: 'Para você hoje', v: mine.length }, { n: 'Em negociação', v: L.filter((l) => ABERTAS.includes(l.etapa)).length }, { n: 'Em produção', v: L.filter((l) => l.etapa === 'fechado' || l.etapa === 'producao').length }, { n: 'A receber', v: L.reduce((s, l) => s + aReceber(l), 0), rs: true }].forEach((x) => kp.appendChild(kpi(x)));
+    w.appendChild(kp);
+    const sg = segField('', 'vd-quem', [['eu', 'Comigo'], ['todos', 'Dos dois']], vdTodos ? 'todos' : 'eu'); sg.classList.add('sec'); sg.querySelector('.seg').addEventListener('change', (e) => { vdTodos = e.target.dataset.value === 'todos'; render(); }); w.appendChild(sg);
+    const lista = vdTodos ? hj : mine;
+    if (!lista.length) { const v = el('div', 'card vazio'); v.style.marginTop = '12px'; v.append(el('b', '', 'Nada pendente para hoje'), document.createTextNode(vdTodos ? 'Os dois estão em dia. Que tal abordar leads novos?' : 'Você está em dia. Veja o que está com o sócio em "Dos dois".')); w.appendChild(v); return w; }
+    const grupos = new Map(); lista.forEach((x) => { const k = vdTodos ? (x.quem === 'todos' ? 'todos' : x.quem) : 'eu'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
+    const ordem = [...grupos.keys()].sort((a, b) => (a === S.uid ? -1 : b === S.uid ? 1 : a === 'todos' ? 1 : b === 'todos' ? -1 : 0));
+    ordem.forEach((k) => {
+      const its = grupos.get(k);
+      if (vdTodos) { const hh = el('div', 'vd-quem'); if (k !== 'todos') hh.appendChild(fotoUser(k, nomeDe(p.id, k))); hh.append(el('span', '', k === 'todos' ? 'Dos dois' : k === S.uid ? 'Com você' : 'Com ' + nomeDe(p.id, k)), el('span', 'n', String(its.length))); w.appendChild(hh); }
+      const ls = el('div', 'lista'); if (!vdTodos) ls.style.marginTop = '12px'; its.forEach((x) => ls.appendChild(linhaHoje(p, x))); w.appendChild(ls);
+    });
+    return w;
+  }
+  function vdFunil(p) {
+    const w = el('div'); const L = docsDe(p.id).leads; const ym = ymHoje();
+    // funil do mês: quantos entraram em cada etapa
+    const c = el('div', 'card'); c.appendChild(el('h3', '', 'Funil de ' + monthName(ym)));
+    const fun = el('div', 'vd-fun'); const noMes = (k) => L.filter((l) => l.datas && (l.datas[k] || '').slice(0, 7) === ym).length;
+    [['abordado', 'Abordados'], ['respondeu', 'Respostas'], ['interessado', 'Interesse'], ['proposta', 'Propostas'], ['fechado', 'Fechados']].forEach(([k, n]) => { const d = el('div'); d.append(el('b', '', f0.format(k === 'fechado' ? L.filter((l) => l.entrada && (l.entrada.em || '').slice(0, 7) === ym).length : noMes(k))), el('span', '', n)); fun.appendChild(d); });
+    c.appendChild(fun); w.appendChild(c);
+    const bs = el('div', 'busca sec'); const q = el('input', 'field'); q.id = 'cd-q'; q.type = 'search'; q.placeholder = 'Buscar lead, ramo ou cidade'; q.setAttribute('aria-label', 'Buscar lead'); q.addEventListener('input', () => render()); bs.appendChild(q); w.appendChild(bs);
+    const ch = el('div', 'chips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Filtrar');
+    GRUPOS_VD.forEach(([k, n, ets]) => { const b = el('button', '', `${n} · ${L.filter((l) => ets.includes(l.etapa)).length}`); b.type = 'button'; b.setAttribute('aria-pressed', String(vdGrupo === k)); b.addEventListener('click', () => { vdGrupo = k; render(); }); ch.appendChild(b); });
+    w.appendChild(ch);
+    const termo = ($('#cd-q') ? $('#cd-q').value : '').trim().toLowerCase();
+    const ets = (GRUPOS_VD.find((g) => g[0] === vdGrupo) || GRUPOS_VD[0])[2];
+    let algum = false;
+    ETAPAS.filter(([k]) => ets.includes(k)).forEach(([k, n, ds]) => {
+      const it = L.filter((l) => l.etapa === k && (!termo || `${l.nome} ${l.segmento || ''} ${l.cidade || ''} ${l.insta || ''}`.toLowerCase().includes(termo))).sort((a, b) => desdeEtapa(a).localeCompare(desdeEtapa(b)));
+      if (!it.length) return; algum = true;
+      const hh = el('div', 'vd-eh'); hh.append(el('b', '', n), el('span', 'n', String(it.length)), el('small', '', ds)); w.appendChild(hh);
+      const ls = el('div', 'lista'); it.forEach((l) => ls.appendChild(linhaLead(p, l))); w.appendChild(ls);
+    });
+    if (!algum) w.appendChild(el('p', 'vazio', termo ? 'Nada encontrado.' : 'Nenhum lead aqui.'));
+    return w;
+  }
+  function vdDinheiro(p) {
+    const w = el('div'); const L = docsDe(p.id).leads; const cfg = cfgVendas(p); const ym = ymHoje();
+    const mov = []; L.forEach((l) => { if (l.entrada && (l.entrada.em || '').slice(0, 7) === ym) mov.push({ l, d: l.entrada.em, t: 'Entrada', v: l.entrada.valor || 0 }); if (l.final && (l.final.em || '').slice(0, 7) === ym) mov.push({ l, d: l.final.em, t: 'Final', v: l.final.valor || 0 }); if ((l.manut_pagos || []).includes(ym)) mov.push({ l, d: ym + '-01', t: 'Mensalidade', v: cfg.precos.manut }); });
+    const mens = L.filter(manutAtiva); const receber = L.filter((l) => aReceber(l) > 0);
+    const kp = el('div', 'kpis vd-kpis');
+    [{ n: 'Entrou em ' + monthName(ym), v: mov.reduce((s, x) => s + x.v, 0), rs: true }, { n: 'A receber', v: receber.reduce((s, l) => s + aReceber(l), 0), rs: true }, { n: 'Mensalidades', v: mens.length * cfg.precos.manut, rs: true }, { n: 'Em proposta', v: L.filter((l) => l.etapa === 'proposta' || l.etapa === 'negociando').reduce((s, l) => s + (l.valor || 0), 0), rs: true }].forEach((x) => kp.appendChild(kpi(x)));
+    w.appendChild(kp);
+    const bloco = (tit, sub, itens, vazio) => { const s = el('section', 'sec'); const hh = el('div', 'sec-h'); const ht = el('div'); ht.appendChild(el('h3', '', tit)); if (sub) ht.appendChild(el('p', 'sub', sub)); hh.appendChild(ht); s.appendChild(hh); const ls = el('div', 'lista'); if (!itens.length) ls.appendChild(el('p', 'vazio', vazio)); itens.forEach((x) => ls.appendChild(x)); s.appendChild(ls); w.appendChild(s); };
+    const linha = (l, txt, sub, btn) => { const r = el('div', 'vd-it'); const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.append(el('b', '', l.nome), el('span', 'vd-o', txt)); if (sub) tx.appendChild(el('span', 'vd-s', sub)); r.appendChild(tx); if (btn) { const ac = el('div', 'vd-ac'); ac.appendChild(btn); r.appendChild(ac); } return r; };
+    bloco('Falta receber', '50% finais de quem já fechou', receber.map((l) => { const b = el('button', 'btn sm', 'Recebi'); b.type = 'button'; b.disabled = l.etapa !== 'entregue'; b.title = l.etapa === 'entregue' ? '' : 'Libera quando o site for entregue'; b.addEventListener('click', () => recebeuFinal(p, l)); return linha(l, brl.format(aReceber(l)), `${ETQ[l.etapa]} · ${l.etapa === 'entregue' ? 'já pode cobrar' : 'cobrar na entrega'}`, b); }), 'Nada pendente.');
+    bloco(`Mensalidades de ${monthName(ym)}`, `${plural(mens.length, 'cliente', 'clientes')} com manutenção · ${brl0.format(cfg.precos.manut)} cada`, mens.map((l) => { const ok = (l.manut_pagos || []).includes(ym); const b = el('button', 'btn sm' + (ok ? ' soft' : ''), ok ? 'Pago ✓' : 'Recebi'); b.type = 'button'; b.addEventListener('click', () => pagaMensal(p, l)); return linha(l, ok ? 'Recebida' : 'Falta receber', l.whats || '', b); }), 'Nenhum cliente com manutenção ainda.');
+    bloco(`Entrou em ${monthName(ym)}`, null, mov.sort((a, b) => b.d.localeCompare(a.d)).map((x) => linha(x.l, `${x.t}: ${brl.format(x.v)}`, x.t === 'Mensalidade' ? 'manutenção' : dm(x.d))), 'Nada recebido neste mês ainda.');
+    return w;
+  }
+  function cartaoVendas(p) {
+    const c = el('div', 'card'); const hh = el('div', 'sec-h'); hh.appendChild(el('h3', '', 'Vendas hoje')); const vt = el('button', 'link', 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => { vdVista = 'hoje'; ir(`#/p/${p.id}/vendas`); }); hh.appendChild(vt); c.appendChild(hh);
+    const its = hojeVendas(p).filter((x) => praMim(x.quem));
+    if (!its.length) c.appendChild(el('p', 'sub', 'Nada pendente com você.'));
+    its.slice(0, 5).forEach((x) => { const mi = el('button', 'nt'); mi.type = 'button'; mi.style.padding = '8px 0'; mi.append(el('b', '', x.l.nome), el('p', '', x.t + (x.por ? ' · ' + x.por : ''))); mi.addEventListener('click', () => openLead(p, x.l)); c.appendChild(mi); });
+    if (its.length > 5) c.appendChild(el('p', 'sub', `e mais ${its.length - 5}`));
+    return c;
   }
 
   /* ---------- métricas ---------- */
