@@ -519,8 +519,6 @@ body { overscroll-behavior-y: contain; }
 .pr-meta .link { font-size: 13px; padding: 0; }
 
 /* vendas (CRM) */
-.vd-seg { margin-bottom: 14px; }
-.vd-kpis { margin-bottom: 4px; }
 .vd-it { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
 .vd-tx { appearance: none; border: 0; background: none; padding: 0; text-align: left; flex: 1; min-width: 0; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 3px; }
 .vd-tx > b { font-weight: 650; overflow-wrap: anywhere; }
@@ -536,17 +534,18 @@ body { overscroll-behavior-y: contain; }
 .vd-quem { display: flex; align-items: center; gap: 8px; margin: 18px 4px 8px; font-weight: 700; }
 .vd-quem .av { width: 26px; height: 26px; font-size: 12px; }
 .vd-quem .n { color: var(--fg-3); font-weight: 600; }
-.vd-fun { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.vd-fun div { background: var(--panel-2); border-radius: 10px; padding: 8px 4px; text-align: center; min-width: 0; }
-.vd-fun b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-@media (max-width: 30rem) { .vd-fun div { padding: 8px 1px; } .vd-fun span { font-size: 10.5px !important; } }
-.vd-fun span { display: block; font-size: 11.5px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mat { flex-wrap: wrap; margin: 0; }
 .vd-hist { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 13px; color: var(--fg-2); max-height: 200px; overflow: auto; }
 .vd-hist small { color: var(--fg-3); margin-right: 6px; font-variant-numeric: tabular-nums; }
 .vd-dica { margin: 0; font-size: 13px; color: var(--fg-2); }
 .vd-xst { margin: 0; font-size: 13px; font-weight: 600; }
 @media (max-width: 30rem) { .vd-it { padding: 10px 12px; } .vd-ac .btn.sm { padding: 0 11px; } }
+.vd-din { display: grid; border: 0; grid-template-columns: 1fr 1fr; gap: 4px 12px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; margin-bottom: 4px; }
+.vd-din span { display: block; font-size: 13px; color: var(--fg-2); }
+.vd-din b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.vd-din small { grid-column: 1 / -1; color: var(--accent, #0a84ff); font-size: 13px; }
+.vd-n { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.vd-mais { display: block; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -1132,7 +1131,7 @@ body { overscroll-behavior-y: contain; }
     // vendas: o que está com você hoje em todos os projetos com o CRM ligado
     const vds = []; S.projetos.forEach((p) => { if (!ocultasDe(p.id).includes('vendas')) hojeVendas(p).filter((x) => praMim(x.quem)).forEach((x) => vds.push({ p, x })); });
     if (vds.length) {
-      const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Vendas hoje')); const vt = el('button', 'link', vds.length > 5 ? `Ver todas (${vds.length})` : 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => { vdVista = 'hoje'; ir(`#/p/${vds[0].p.id}/vendas`); }); sh.appendChild(vt); s.appendChild(sh);
+      const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Vendas hoje')); const vt = el('button', 'link', vds.length > 5 ? `Ver todas (${vds.length})` : 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${vds[0].p.id}/vendas`)); sh.appendChild(vt); s.appendChild(sh);
       const l = el('div', 'lista'); const varios = new Set(vds.map((x) => x.p.id)).size > 1; vds.slice(0, 5).forEach(({ p, x }) => l.appendChild(linhaHoje(p, x, varios))); s.appendChild(l); kids.push(s);
     }
     // projetos
@@ -1465,7 +1464,6 @@ body { overscroll-behavior-y: contain; }
   const ETQ = Object.fromEntries(ETAPAS.map(([k, n]) => [k, n]));
   const ABERTAS = ['prospectar', 'abordado', 'respondeu', 'interessado', 'proposta', 'negociando'];
   const CLIENTES = ['fechado', 'producao', 'entregue'];
-  const GRUPOS_VD = [['abertos', 'Em negociação', ABERTAS], ['clientes', 'Clientes', CLIENTES], ['perdido', 'Perdidos', ['perdido']]];
   const PACOTES = [['essencial', 'Essencial'], ['completo', 'Completo'], ['sob', 'Sob medida']];
   const MATERIAL = [['logo', 'Logo e cores'], ['fotos', '5 a 10 fotos'], ['servicos', 'Serviços e preços'], ['endereco', 'Endereço e horários'], ['contatos', 'WhatsApp e Instagram'], ['dominio', 'Domínio desejado']];
   const PROXIMA = { prospectar: ['Mandei', 'abordado'], abordado: ['Respondeu', 'respondeu'], respondeu: ['Interessou', 'interessado'], interessado: ['Proposta', 'proposta'], proposta: ['Fechou', 'fechado'], negociando: ['Fechou', 'fechado'], fechado: ['Material ok', 'producao'], producao: ['Entregue', 'entregue'] };
@@ -1695,75 +1693,69 @@ body { overscroll-behavior-y: contain; }
     r.append(tx, ac); return r;
   }
 
-  let vdVista = 'hoje', vdGrupo = 'abertos', vdTodos = false;
+  // Vendas numa tela só: dinheiro no topo, o que fazer hoje, e todos os leads por etapa.
+  let vdTodos = false, vdDin = false, vdPerdidos = false;
+  const secao = (tit, n, sub) => { const s = el('section', 'sec'); const hh = el('div', 'sec-h'); const ht = el('div'); const h3 = el('h3', '', tit); if (n !== null && n !== undefined) h3.appendChild(el('span', 'vd-n', String(n))); ht.appendChild(h3); if (sub) ht.appendChild(el('p', 'sub', sub)); hh.appendChild(ht); s.appendChild(hh); return s; };
   function secVendas(p) {
     const w = el('div'); const L = docsDe(p.id).leads; const hj = hojeVendas(p);
     const h = el('div', 'sec-h'); h.appendChild(el('h2', '', 'Vendas'));
     const ac = el('div', 'acoes'); const aj = el('button', 'ic-btn'); aj.type = 'button'; aj.innerHTML = IC_AJ; aj.setAttribute('aria-label', 'Ajustes de vendas: preços, prazo e quem faz os sites'); aj.addEventListener('click', () => openAjustesVendas(p));
     const nv = el('button', 'btn sm'); nv.type = 'button'; nv.innerHTML = IC.mais + '<span>Novo lead</span>'; nv.addEventListener('click', () => openLead(p, null)); ac.append(aj, nv); h.appendChild(ac); w.appendChild(h);
-    const sg = el('div', 'seg vd-seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Parte de vendas');
-    [['hoje', 'Hoje', hj.filter((x) => praMim(x.quem)).length], ['funil', 'Funil', L.filter((l) => ABERTAS.includes(l.etapa)).length], ['clientes', 'Dinheiro', null]].forEach(([k, n, c]) => { const b = el('button'); b.type = 'button'; b.append(document.createTextNode(n)); if (c) b.appendChild(el('span', 'n', String(c))); b.setAttribute('aria-pressed', String(vdVista === k)); b.addEventListener('click', () => { vdVista = k; render(); }); sg.appendChild(b); });
-    w.appendChild(sg);
     if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre cada negócio que vocês abordarem. O app avisa quem precisa fazer o quê: follow-up, proposta, material, entrega e cobrança.')); const b = el('button', 'btn', 'Cadastrar o primeiro lead'); b.type = 'button'; b.addEventListener('click', () => openLead(p, null)); v.appendChild(b); w.appendChild(v); return w; }
-    w.appendChild(vdVista === 'funil' ? vdFunil(p) : vdVista === 'clientes' ? vdDinheiro(p) : vdHoje(p, hj));
-    return w;
-  }
-  function vdHoje(p, hj) {
-    const w = el('div'); const L = docsDe(p.id).leads;
-    const kp = el('div', 'kpis vd-kpis'); const mine = hj.filter((x) => praMim(x.quem));
-    [{ n: 'Para você hoje', v: mine.length }, { n: 'Em negociação', v: L.filter((l) => ABERTAS.includes(l.etapa)).length }, { n: 'Em produção', v: L.filter((l) => l.etapa === 'fechado' || l.etapa === 'producao').length }, { n: 'A receber', v: L.reduce((s, l) => s + aReceber(l), 0), rs: true }].forEach((x) => kp.appendChild(kpi(x)));
-    w.appendChild(kp);
-    const sg = segField('', 'vd-quem', [['eu', 'Comigo'], ['todos', 'Dos dois']], vdTodos ? 'todos' : 'eu'); sg.classList.add('sec'); sg.querySelector('.seg').addEventListener('change', (e) => { vdTodos = e.target.dataset.value === 'todos'; render(); }); w.appendChild(sg);
-    const lista = vdTodos ? hj : mine;
-    if (!lista.length) { const v = el('div', 'card vazio'); v.style.marginTop = '12px'; v.append(el('b', '', 'Nada pendente para hoje'), document.createTextNode(vdTodos ? 'Os dois estão em dia. Que tal abordar leads novos?' : 'Você está em dia. Veja o que está com o sócio em "Dos dois".')); w.appendChild(v); return w; }
-    const grupos = new Map(); lista.forEach((x) => { const k = vdTodos ? (x.quem === 'todos' ? 'todos' : x.quem) : 'eu'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
-    const ordem = [...grupos.keys()].sort((a, b) => (a === S.uid ? -1 : b === S.uid ? 1 : a === 'todos' ? 1 : b === 'todos' ? -1 : 0));
-    ordem.forEach((k) => {
-      const its = grupos.get(k);
-      if (vdTodos) { const hh = el('div', 'vd-quem'); if (k !== 'todos') hh.appendChild(fotoUser(k, nomeDe(p.id, k))); hh.append(el('span', '', k === 'todos' ? 'Dos dois' : k === S.uid ? 'Com você' : 'Com ' + nomeDe(p.id, k)), el('span', 'n', String(its.length))); w.appendChild(hh); }
-      const ls = el('div', 'lista'); if (!vdTodos) ls.style.marginTop = '12px'; its.forEach((x) => ls.appendChild(linhaHoje(p, x))); w.appendChild(ls);
-    });
-    return w;
-  }
-  function vdFunil(p) {
-    const w = el('div'); const L = docsDe(p.id).leads; const ym = ymHoje();
-    // funil do mês: quantos entraram em cada etapa
-    const c = el('div', 'card'); c.appendChild(el('h3', '', 'Funil de ' + monthName(ym)));
-    const fun = el('div', 'vd-fun'); const noMes = (k) => L.filter((l) => l.datas && (l.datas[k] || '').slice(0, 7) === ym).length;
-    [['abordado', 'Abordados'], ['respondeu', 'Respostas'], ['interessado', 'Interesse'], ['proposta', 'Propostas'], ['fechado', 'Fechados']].forEach(([k, n]) => { const d = el('div'); d.append(el('b', '', f0.format(k === 'fechado' ? L.filter((l) => l.entrada && (l.entrada.em || '').slice(0, 7) === ym).length : noMes(k))), el('span', '', n)); fun.appendChild(d); });
-    c.appendChild(fun); w.appendChild(c);
-    const bs = el('div', 'busca sec'); const q = el('input', 'field'); q.id = 'cd-q'; q.type = 'search'; q.placeholder = 'Buscar lead, ramo ou cidade'; q.setAttribute('aria-label', 'Buscar lead'); q.addEventListener('input', () => render()); bs.appendChild(q); w.appendChild(bs);
-    const ch = el('div', 'chips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Filtrar');
-    GRUPOS_VD.forEach(([k, n, ets]) => { const b = el('button', '', `${n} · ${L.filter((l) => ets.includes(l.etapa)).length}`); b.type = 'button'; b.setAttribute('aria-pressed', String(vdGrupo === k)); b.addEventListener('click', () => { vdGrupo = k; render(); }); ch.appendChild(b); });
-    w.appendChild(ch);
-    const termo = ($('#cd-q') ? $('#cd-q').value : '').trim().toLowerCase();
-    const ets = (GRUPOS_VD.find((g) => g[0] === vdGrupo) || GRUPOS_VD[0])[2];
-    let algum = false;
-    ETAPAS.filter(([k]) => ets.includes(k)).forEach(([k, n, ds]) => {
-      const it = L.filter((l) => l.etapa === k && (!termo || `${l.nome} ${l.segmento || ''} ${l.cidade || ''} ${l.insta || ''}`.toLowerCase().includes(termo))).sort((a, b) => desdeEtapa(a).localeCompare(desdeEtapa(b)));
-      if (!it.length) return; algum = true;
-      const hh = el('div', 'vd-eh'); hh.append(el('b', '', n), el('span', 'n', String(it.length)), el('small', '', ds)); w.appendChild(hh);
-      const ls = el('div', 'lista'); it.forEach((l) => ls.appendChild(linhaLead(p, l))); w.appendChild(ls);
-    });
-    if (!algum) w.appendChild(el('p', 'vazio', termo ? 'Nada encontrado.' : 'Nenhum lead aqui.'));
+    w.append(vdDinheiro(p), vdHoje(p, hj), vdLeads(p));
     return w;
   }
   function vdDinheiro(p) {
     const w = el('div'); const L = docsDe(p.id).leads; const cfg = cfgVendas(p); const ym = ymHoje();
-    const mov = []; L.forEach((l) => { if (l.entrada && (l.entrada.em || '').slice(0, 7) === ym) mov.push({ l, d: l.entrada.em, t: 'Entrada', v: l.entrada.valor || 0 }); if (l.final && (l.final.em || '').slice(0, 7) === ym) mov.push({ l, d: l.final.em, t: 'Final', v: l.final.valor || 0 }); if ((l.manut_pagos || []).includes(ym)) mov.push({ l, d: ym + '-01', t: 'Mensalidade', v: cfg.precos.manut }); });
-    const mens = L.filter(manutAtiva); const receber = L.filter((l) => aReceber(l) > 0);
-    const kp = el('div', 'kpis vd-kpis');
-    [{ n: 'Entrou em ' + monthName(ym), v: mov.reduce((s, x) => s + x.v, 0), rs: true }, { n: 'A receber', v: receber.reduce((s, l) => s + aReceber(l), 0), rs: true }, { n: 'Mensalidades', v: mens.length * cfg.precos.manut, rs: true }, { n: 'Em proposta', v: L.filter((l) => l.etapa === 'proposta' || l.etapa === 'negociando').reduce((s, l) => s + (l.valor || 0), 0), rs: true }].forEach((x) => kp.appendChild(kpi(x)));
-    w.appendChild(kp);
-    const bloco = (tit, sub, itens, vazio) => { const s = el('section', 'sec'); const hh = el('div', 'sec-h'); const ht = el('div'); ht.appendChild(el('h3', '', tit)); if (sub) ht.appendChild(el('p', 'sub', sub)); hh.appendChild(ht); s.appendChild(hh); const ls = el('div', 'lista'); if (!itens.length) ls.appendChild(el('p', 'vazio', vazio)); itens.forEach((x) => ls.appendChild(x)); s.appendChild(ls); w.appendChild(s); };
+    const mov = []; L.forEach((l) => { if (l.entrada && (l.entrada.em || '').slice(0, 7) === ym) mov.push({ l, d: l.entrada.em, t: 'Entrada', v: l.entrada.valor || 0 }); if (l.final && (l.final.em || '').slice(0, 7) === ym) mov.push({ l, d: l.final.em, t: 'Pagamento final', v: l.final.valor || 0 }); if ((l.manut_pagos || []).includes(ym)) mov.push({ l, d: ym + '-01', t: 'Mensalidade', v: cfg.precos.manut }); });
+    const finais = L.filter((l) => aReceber(l) > 0);
+    const mensais = L.filter((l) => manutAtiva(l) && !(l.manut_pagos || []).includes(ym));
+    const entrou = mov.reduce((s, x) => s + x.v, 0); const falta = finais.reduce((s, l) => s + aReceber(l), 0) + mensais.length * cfg.precos.manut;
+    const c = el('button', 'card vd-din'); c.type = 'button'; c.setAttribute('aria-expanded', String(vdDin)); c.setAttribute('aria-label', `Dinheiro: entrou ${brl0.format(entrou)} em ${monthName(ym)}, falta receber ${brl0.format(falta)}. ${vdDin ? 'Esconder detalhes' : 'Ver de quem'}`); c.addEventListener('click', () => { vdDin = !vdDin; render(); });
+    const a = el('div'); a.append(el('span', '', 'Entrou em ' + monthName(ym)), el('b', '', brl0.format(entrou)));
+    const b = el('div'); b.append(el('span', '', 'Falta receber'), el('b', '', brl0.format(falta)));
+    c.append(a, b, el('small', '', vdDin ? 'Esconder detalhes' : 'Ver de quem'));
+    w.appendChild(c);
+    if (!vdDin) return w;
     const linha = (l, txt, sub, btn) => { const r = el('div', 'vd-it'); const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.append(el('b', '', l.nome), el('span', 'vd-o', txt)); if (sub) tx.appendChild(el('span', 'vd-s', sub)); r.appendChild(tx); if (btn) { const ac = el('div', 'vd-ac'); ac.appendChild(btn); r.appendChild(ac); } return r; };
-    bloco('Falta receber', '50% finais de quem já fechou', receber.map((l) => { const b = el('button', 'btn sm', 'Recebi'); b.type = 'button'; b.disabled = l.etapa !== 'entregue'; b.title = l.etapa === 'entregue' ? '' : 'Libera quando o site for entregue'; b.addEventListener('click', () => recebeuFinal(p, l)); return linha(l, brl.format(aReceber(l)), `${ETQ[l.etapa]} · ${l.etapa === 'entregue' ? 'já pode cobrar' : 'cobrar na entrega'}`, b); }), 'Nada pendente.');
-    bloco(`Mensalidades de ${monthName(ym)}`, `${plural(mens.length, 'cliente', 'clientes')} com manutenção · ${brl0.format(cfg.precos.manut)} cada`, mens.map((l) => { const ok = (l.manut_pagos || []).includes(ym); const b = el('button', 'btn sm' + (ok ? ' soft' : ''), ok ? 'Pago ✓' : 'Recebi'); b.type = 'button'; b.addEventListener('click', () => pagaMensal(p, l)); return linha(l, ok ? 'Recebida' : 'Falta receber', l.whats || '', b); }), 'Nenhum cliente com manutenção ainda.');
-    bloco(`Entrou em ${monthName(ym)}`, null, mov.sort((a, b) => b.d.localeCompare(a.d)).map((x) => linha(x.l, `${x.t}: ${brl.format(x.v)}`, x.t === 'Mensalidade' ? 'manutenção' : dm(x.d))), 'Nada recebido neste mês ainda.');
+    const bloco = (tit, itens, vazio) => { const s = secao(tit, null); const ls = el('div', 'lista'); if (!itens.length) ls.appendChild(el('p', 'vazio', vazio)); itens.forEach((x) => ls.appendChild(x)); s.appendChild(ls); w.appendChild(s); };
+    const fx = finais.map((l) => { const bt = el('button', 'btn sm', 'Recebi'); bt.type = 'button'; bt.disabled = l.etapa !== 'entregue'; bt.title = l.etapa === 'entregue' ? '' : 'Libera quando o site for entregue'; bt.addEventListener('click', () => recebeuFinal(p, l)); return linha(l, '50% finais: ' + brl.format(aReceber(l)), l.etapa === 'entregue' ? 'Site entregue, já pode cobrar' : 'Cobrar quando entregar o site', bt); });
+    const mx = mensais.map((l) => { const bt = el('button', 'btn sm', 'Recebi'); bt.type = 'button'; bt.addEventListener('click', () => pagaMensal(p, l)); return linha(l, 'Mensalidade: ' + brl.format(cfg.precos.manut), 'Manutenção de ' + monthName(ym), bt); });
+    bloco('Falta receber', fx.concat(mx), 'Ninguém devendo.');
+    bloco('Entrou em ' + monthName(ym), mov.sort((x, y) => y.d.localeCompare(x.d)).map((x) => linha(x.l, `${x.t}: ${brl.format(x.v)}`, x.t === 'Mensalidade' ? 'manutenção' : dm(x.d))), 'Nada recebido neste mês ainda.');
     return w;
   }
+  function vdHoje(p, hj) {
+    const mine = hj.filter((x) => praMim(x.quem)); const outros = hj.filter((x) => !praMim(x.quem));
+    const s = secao('Fazer hoje', mine.length);
+    const ls = el('div', 'lista'); if (!mine.length) ls.appendChild(el('p', 'vazio', 'Nada para você hoje.')); mine.forEach((x) => ls.appendChild(linhaHoje(p, x))); s.appendChild(ls);
+    if (outros.length) {
+      const quem = [...new Set(outros.map((x) => x.quem))];
+      const nomes = quem.map((u) => nomeDe(p.id, u)).join(' e ');
+      const t = el('button', 'link vd-mais', vdTodos ? 'Esconder o que está com ' + nomes : `Ver o que está com ${nomes} (${outros.length})`); t.type = 'button'; t.addEventListener('click', () => { vdTodos = !vdTodos; render(); }); s.appendChild(t);
+      if (vdTodos) quem.forEach((u) => { const hh = el('div', 'vd-quem'); hh.appendChild(fotoUser(u, nomeDe(p.id, u))); hh.append(el('span', '', 'Com ' + nomeDe(p.id, u)), el('span', 'n', String(outros.filter((x) => x.quem === u).length))); s.appendChild(hh); const l2 = el('div', 'lista'); outros.filter((x) => x.quem === u).forEach((x) => l2.appendChild(linhaHoje(p, x))); s.appendChild(l2); });
+    }
+    return s;
+  }
+  function vdLeads(p) {
+    const L = docsDe(p.id).leads; const s = secao('Todos os leads', L.length);
+    const bs = el('div', 'busca'); const q = el('input', 'field'); q.id = 'cd-q'; q.type = 'search'; q.placeholder = 'Buscar lead, ramo ou cidade'; q.setAttribute('aria-label', 'Buscar lead'); q.addEventListener('input', () => render()); bs.appendChild(q); s.appendChild(bs);
+    const semAc = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const termo = semAc(($('#cd-q') ? $('#cd-q').value : '').trim());
+    const acha = (l) => !termo || semAc(`${l.nome} ${l.segmento || ''} ${l.cidade || ''} ${l.insta || ''}`).includes(termo);
+    let algum = false;
+    ETAPAS.forEach(([k, n, ds]) => {
+      const it = L.filter((l) => l.etapa === k && acha(l)).sort((a, b) => desdeEtapa(a).localeCompare(desdeEtapa(b)));
+      if (!it.length) return; algum = true;
+      if (k === 'perdido' && !termo) { const t = el('button', 'link vd-mais', vdPerdidos ? 'Esconder os perdidos' : `Ver os perdidos (${it.length})`); t.type = 'button'; t.addEventListener('click', () => { vdPerdidos = !vdPerdidos; render(); }); s.appendChild(t); if (!vdPerdidos) return; }
+      const hh = el('div', 'vd-eh'); hh.append(el('b', '', n), el('span', 'n', String(it.length)), el('small', '', ds)); s.appendChild(hh);
+      const ls = el('div', 'lista'); it.forEach((l) => ls.appendChild(linhaLead(p, l))); s.appendChild(ls);
+    });
+    if (!algum) s.appendChild(el('p', 'vazio', termo ? 'Nada encontrado.' : 'Nenhum lead aqui.'));
+    return s;
+  }
   function cartaoVendas(p) {
-    const c = el('div', 'card'); const hh = el('div', 'sec-h'); hh.appendChild(el('h3', '', 'Vendas hoje')); const vt = el('button', 'link', 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => { vdVista = 'hoje'; ir(`#/p/${p.id}/vendas`); }); hh.appendChild(vt); c.appendChild(hh);
+    const c = el('div', 'card'); const hh = el('div', 'sec-h'); hh.appendChild(el('h3', '', 'Vendas hoje')); const vt = el('button', 'link', 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${p.id}/vendas`)); hh.appendChild(vt); c.appendChild(hh);
     const its = hojeVendas(p).filter((x) => praMim(x.quem));
     if (!its.length) c.appendChild(el('p', 'sub', 'Nada pendente com você.'));
     its.slice(0, 5).forEach((x) => { const mi = el('button', 'nt'); mi.type = 'button'; mi.style.padding = '8px 0'; mi.append(el('b', '', x.l.nome), el('p', '', x.t + (x.por ? ' · ' + x.por : ''))); mi.addEventListener('click', () => openLead(p, x.l)); c.appendChild(mi); });
