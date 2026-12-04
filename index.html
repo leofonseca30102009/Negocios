@@ -546,6 +546,14 @@ body { overscroll-behavior-y: contain; }
 .vd-din small { grid-column: 1 / -1; color: var(--accent, #0a84ff); font-size: 13px; }
 .vd-n { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--fg-2); }
 .vd-mais { display: block; margin-top: 10px; }
+.ld-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.ld-foto { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--panel-2); }
+.ld-foto a { display: block; width: 100%; height: 100%; color: inherit; text-decoration: none; }
+.ld-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ld-foto a.arq { display: grid; place-content: center; text-align: center; padding: 6px; gap: 2px; }
+.ld-foto a.arq b { font-size: 13px; } .ld-foto a.arq small { font-size: 11px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 76px; }
+.ld-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; }
+.ld-add { align-self: flex-start; }
 </style>
 </head>
 <body>
@@ -1483,7 +1491,13 @@ body { overscroll-behavior-y: contain; }
   const quemNome = (pid, u) => (!u || u === 'todos' ? 'Os dois' : u === S.uid ? 'Você' : nomeDe(pid, u));
   const praMim = (u) => !u || u === 'todos' || u === S.uid;
   const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-  const resumoPassagem = (l) => [`Pacote: ${(PACOTES.find((x) => x[0] === l.pacote) || [0, '—'])[1]}${isNum(l.valor) ? ' · ' + brl.format(l.valor) : ''}`, `Manutenção mensal: ${l.manut ? 'sim' : 'não'}`, l.whats ? 'WhatsApp: ' + l.whats : '', l.insta ? 'Instagram: ' + l.insta : '', l.cidade ? 'Cidade: ' + l.cidade : '', l.extra && l.extra.pedido ? 'Extra: ' + l.extra.pedido + (isNum(l.extra.preco) ? ` (${brl0.format(l.extra.preco)})` : '') : '', l.notas ? 'Notas: ' + l.notas : ''].filter(Boolean).join('\n');
+  // link do site do cliente: aceita sem https:// e só guarda http(s)
+  const linkOk = (u) => { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : null; } catch (e) { return null; } };
+  const linkCurto = (u) => String(u).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  // só mostra arquivos que estão no armazenamento do próprio app
+  const nossoArq = (u) => typeof u === 'string' && u.startsWith(String((window.PAINEL_CONFIG || {}).url || '').replace(/\/$/, '') + '/storage/v1/object/public/neg-imagens/');
+  const IC_SITE = svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-8.5 9h17M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z', 1.8);
+  const resumoPassagem = (l) => [`Pacote: ${(PACOTES.find((x) => x[0] === l.pacote) || [0, '—'])[1]}${isNum(l.valor) ? ' · ' + brl.format(l.valor) : ''}`, `Manutenção mensal: ${l.manut ? 'sim' : 'não'}`, l.whats ? 'WhatsApp: ' + l.whats : '', l.insta ? 'Instagram: ' + l.insta : '', l.site ? 'Site: ' + l.site : '', (l.anexos || []).length ? `Fotos e arquivos: ${(l.anexos || []).length} na ficha do cliente` : '', l.cidade ? 'Cidade: ' + l.cidade : '', l.extra && l.extra.pedido ? 'Extra: ' + l.extra.pedido + (isNum(l.extra.preco) ? ` (${brl0.format(l.extra.preco)})` : '') : '', l.notas ? 'Notas: ' + l.notas : ''].filter(Boolean).join('\n');
 
   // o que cada um precisa fazer hoje, tirado das etapas, dos prazos e dos pagamentos
   function hojeVendas(p) {
@@ -1587,6 +1601,31 @@ body { overscroll-behavior-y: contain; }
     const nome = field('Nome do negócio', 'ld-nome', { maxlength: '80', value: l.nome, placeholder: 'Ex.: Clínica Ana Nutri' });
     const r1 = el('div', 'row2'); r1.append(field('Ramo', 'ld-seg', { maxlength: '60', value: l.segmento || '', placeholder: 'Ex.: Nutricionista' }), field('Cidade', 'ld-cid', { maxlength: '60', value: l.cidade || '' }));
     const r2 = el('div', 'row2'); r2.append(field('WhatsApp', 'ld-wa', { inputmode: 'tel', maxlength: '30', value: l.whats || '', placeholder: '(11) 99999-9999' }), field('Instagram', 'ld-ig', { maxlength: '60', value: l.insta || '', placeholder: '@perfil' }));
+    const st = field('Link do site', 'ld-site', { type: 'url', inputmode: 'url', maxlength: '300', value: l.site || '', placeholder: 'Ex.: clinicaananutri.com.br', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+    // fotos e arquivos do cliente (logo, fotos, prints, cardápio...)
+    let anx = (l.anexos || []).filter((a) => a && nossoArq(a.url)).slice();
+    const fo = el('div', 'row'); fo.appendChild(el('span', 'lbl', 'Fotos e arquivos'));
+    const fg = el('div', 'ld-fotos'); fg.id = 'ld-fotos';
+    const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*,application/pdf'; fi.multiple = true; fi.hidden = true;
+    const fb = el('button', 'btn soft sm ld-add'); fb.type = 'button'; fb.innerHTML = IC.mais + '<span>Adicionar foto ou arquivo</span>'; fb.addEventListener('click', () => fi.click());
+    const desenhaFotos = () => {
+      fg.replaceChildren(); anx.forEach((a, i) => {
+        const c = el('div', 'ld-foto'); const ln = el('a'); ln.href = a.url; ln.target = '_blank'; ln.rel = 'noopener noreferrer';
+        if (a.tipo === 'img') { const im = el('img'); im.src = a.url; im.alt = a.nome || 'Foto'; im.loading = 'lazy'; ln.appendChild(im); } else { ln.classList.add('arq'); ln.append(el('b', '', (String(a.nome || '').split('.').pop() || 'arq').slice(0, 4).toUpperCase()), el('small', '', a.nome || 'Arquivo')); }
+        ln.setAttribute('aria-label', 'Abrir ' + (a.nome || 'arquivo'));
+        const x = el('button', 'ld-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + (a.nome || 'arquivo')); x.addEventListener('click', () => { anx.splice(i, 1); desenhaFotos(); });
+        c.append(ln, x); fg.appendChild(c);
+      });
+      fg.hidden = !anx.length;
+    };
+    fi.addEventListener('change', async () => {
+      const fs = [...(fi.files || [])].slice(0, 12); fi.value = ''; if (!fs.length) return;
+      if (anx.length + fs.length > 20) { toast('Até 20 fotos ou arquivos por cliente'); return; }
+      fb.disabled = true; fb.querySelector('span').textContent = fs.length > 1 ? `Enviando ${fs.length}…` : 'Enviando…';
+      for (const f of fs) { const a = await enviarAnexo(f, 'leads'); if (a) { anx.push(a); desenhaFotos(); } }
+      fb.disabled = false; fb.querySelector('span').textContent = 'Adicionar foto ou arquivo';
+    });
+    fo.append(fg, fb, fi); desenhaFotos();
     const et = el('div', 'row'); const etl = el('label', '', 'Etapa'); etl.htmlFor = 'ld-et'; const ets = el('select', 'field'); ets.id = 'ld-et'; ETAPAS.forEach(([k, n]) => ets.appendChild(new Option(n, k))); ets.value = l.etapa || 'abordado'; et.append(etl, ets);
     const ops = [...membrosDe(pid).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]), ['todos', 'Os dois']];
     const rs = segField('Quem cuida', 'ld-resp', ops.length > 4 ? ops.slice(0, 4) : ops, ops.some((o) => o[0] === l.resp) ? l.resp : S.uid);
@@ -1622,13 +1661,16 @@ body { overscroll-behavior-y: contain; }
     if (!novo) {
       extra = el('div', 'acoes');
       const wa = zap(l.whats); if (wa) { const a = el('a', 'btn soft'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP + '<span>Abrir o WhatsApp</span>'; extra.appendChild(a); }
+      if (linkOk(l.site)) { const a = el('a', 'btn soft'); a.href = linkOk(l.site); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.innerHTML = IC_SITE + '<span>Abrir o site</span>'; extra.appendChild(a); }
       const cl = el('button', 'btn claude'); cl.type = 'button'; cl.innerHTML = IC.claude + '<span>Pedir a mensagem ao Claude</span>';
       cl.addEventListener('click', () => pedirAoClaude(`Vendemos sites para pequenos negócios (Essencial ${brl0.format(cfg.precos.essencial)}, Completo ${brl0.format(cfg.precos.completo)}, manutenção ${brl0.format(cfg.precos.manut)}/mês, 50% de entrada e 50% na entrega, pronto em até ${cfg.prazo} dias depois da entrada e do material). Lead: ${l.nome}${l.segmento ? ' (' + l.segmento + ')' : ''}${l.cidade ? ' em ' + l.cidade : ''}. Etapa: ${ETQ[l.etapa]} desde ${dm(desdeEtapa(l))}. ${l.notas ? 'Anotações: ' + l.notas + '. ' : ''}Escreva a próxima mensagem de WhatsApp para ele, curta e natural, em português do Brasil.`));
       extra.appendChild(cl);
       const del = el('button', 'btn danger', 'Apagar lead'); del.type = 'button'; del.addEventListener('click', () => confirmar(del, () => { fecharSheet(); apagar(pid, 'leads', l.id); })); extra.appendChild(del);
     }
-    sheet(novo ? 'Novo lead' : l.nome, [nome, r1, r2, et, rs, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
+    sheet(novo ? 'Novo lead' : l.nome, [nome, r1, r2, st, fo, et, rs, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
       const n = $('#ld-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#ld-nome').focus(); return false; }
+      const site = linkOk($('#ld-site').value); if (site === null) { toast('Esse link do site não parece certo'); $('#ld-site').focus(); return false; }
+      if (fb.disabled) { toast('Espere terminar de enviar'); return false; }
       const etapa = $('#ld-et').value; const hoje = HOJE();
       const ev = lerNum($('#ld-ev').value), ee = $('#ld-ee').value, fv = lerNum($('#ld-fv').value), fe = $('#ld-fe').value;
       const mat = {}; $$('#ld-mat button').forEach((b) => { if (b.getAttribute('aria-pressed') === 'true') mat[b.dataset.k] = true; });
@@ -1637,7 +1679,7 @@ body { overscroll-behavior-y: contain; }
       if (!xped) ext = null;
       else if (!ext || ext.pedido !== xped) ext = { pedido: xped, em: hoje, preco: isNum(xpre) ? xpre : null, status: isNum(xpre) ? 'respondido' : 'aguardando' };
       else if (isNum(xpre) && ext.preco !== xpre) ext = { ...ext, preco: xpre, status: ext.status === 'passado' ? 'passado' : 'respondido' };
-      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), etapa, resp: $('#ld-resp').dataset.value || S.uid,
+      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), site, anexos: anx, etapa, resp: $('#ld-resp').dataset.value || S.uid,
         prox: $('#ld-prox').value.trim(), prox_data: $('#ld-pd').value || null, pacote: $('#ld-pac').dataset.value || '', valor: lerNum($('#ld-val').value), manut: $('#ld-man').dataset.value === 'sim', material: mat,
         entrada: isNum(ev) || ee ? { valor: ev, em: ee || (isNum(ev) ? hoje : null) } : null, final: isNum(fv) || fe ? { valor: fv, em: fe || (isNum(fv) ? hoje : null) } : null, extra: ext, notas: $('#ld-nt').value.trim() };
       if (d.prox && !d.prox_data) d.prox_data = hoje;
@@ -1681,6 +1723,7 @@ body { overscroll-behavior-y: contain; }
     const sub = [l.segmento, l.cidade].filter(Boolean).join(' · '); if (sub) tx.appendChild(el('span', 'vd-s', sub));
     const m = el('span', 'tf-m'); m.appendChild(el('span', 'pill' + (praMim(l.resp) ? ' acc' : ''), quemNome(p.id, l.resp)));
     if (isNum(l.valor)) m.appendChild(el('span', 'pill', brl0.format(l.valor) + (l.manut ? ' + mensal' : '')));
+    const ni = (l.anexos || []).filter((x) => x.tipo === 'img').length, na = (l.anexos || []).length - ni; if (ni || na) m.appendChild(el('span', '', [ni ? plural(ni, 'foto', 'fotos') : '', na ? plural(na, 'arquivo', 'arquivos') : ''].filter(Boolean).join(' · ')));
     const n = Math.max(0, diasEntre(desdeEtapa(l), HOJE()));
     if (l.prox) m.appendChild(el('span', l.prox_data && l.prox_data < HOJE() ? 'atr' : '', `→ ${l.prox}${l.prox_data ? ' (' + dm(l.prox_data) + ')' : ''}`));
     else if (l.etapa === 'fechado' && faltaMaterial(l).length) m.appendChild(el('span', '', `falta: ${faltaMaterial(l).map((x) => x[1].toLowerCase()).join(', ')}`));
@@ -1688,6 +1731,7 @@ body { overscroll-behavior-y: contain; }
     else if (l.etapa !== 'entregue') m.appendChild(el('span', '', n ? `há ${plural(n, 'dia', 'dias')} nesta etapa` : 'nesta etapa desde hoje'));
     tx.appendChild(m);
     const ac = el('div', 'vd-ac'); const wa = zap(l.whats);
+    const sl = linkOk(l.site); if (sl) { const a = el('a', 'ic-btn'); a.href = sl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.innerHTML = IC_SITE; a.title = linkCurto(sl); a.setAttribute('aria-label', 'Abrir o site de ' + l.nome); ac.appendChild(a); }
     if (wa) { const a = el('a', 'ic-btn wa'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP; a.setAttribute('aria-label', 'Abrir o WhatsApp de ' + l.nome); ac.appendChild(a); }
     const nx = PROXIMA[l.etapa]; if (nx) { const b = el('button', 'btn sm soft', nx[0]); b.type = 'button'; b.title = 'Passar para ' + ETQ[nx[1]]; b.addEventListener('click', () => avancar(p, l, nx[1])); ac.appendChild(b); }
     r.append(tx, ac); return r;
@@ -1960,12 +2004,12 @@ body { overscroll-behavior-y: contain; }
 
   // anexos do chat: imagens ficam leves (reduzidas no aparelho); outros arquivos vão como estão, até 15 MB
   const tamTxt = (n) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
-  async function enviarAnexo(fl) {
+  async function enviarAnexo(fl, pasta = 'chat') {
     if (fl.size > 15 * 1048576) { toast('Arquivo grande demais (máximo 15 MB)'); return null; }
     let blob = fl, tipo = fl.type || 'application/octet-stream', nome = (fl.name || 'arquivo').replace(/[^\w.\-À-ú ]+/g, '').slice(-80) || 'arquivo';
-    const img = /^image\/(jpeg|png|webp)$/.test(tipo);
+    const img = /^image\/(jpeg|png|webp|heic|heif)$/.test(tipo) || (!fl.type && /\.(heic|heif)$/i.test(fl.name || ''));
     if (img) { try { const bmp = await createImageBitmap(fl); const esc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * esc); cv.height = Math.round(bmp.height * esc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); const b2 = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.85)); if (b2) { blob = b2; tipo = 'image/jpeg'; nome = nome.replace(/\.\w+$/, '') + '.jpg'; } } catch (e) { /* manda como está */ } }
-    const caminho = `${S.uid}/chat/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}-${nome.replace(/\s+/g, '-')}`;
+    const caminho = `${S.uid}/${pasta}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}-${nome.replace(/\s+/g, '-')}`;
     const { error } = await S.sb.storage.from('neg-imagens').upload(caminho, blob, { contentType: tipo, upsert: false });
     if (error) { toast(/mime|type/i.test(error.message || '') ? 'Esse tipo de arquivo não é aceito' : 'Não consegui enviar o anexo'); return null; }
     return { url: S.sb.storage.from('neg-imagens').getPublicUrl(caminho).data.publicUrl, nome, tipo: /^image\//.test(tipo) ? 'img' : 'arq', mime: tipo, tam: blob.size };
