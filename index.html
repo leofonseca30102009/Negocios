@@ -1486,6 +1486,8 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
   const ETQ = Object.fromEntries(ETAPAS.map(([k, n]) => [k, n]));
   const ABERTAS = ['site', 'pronto', 'proposta', 'negociando'];
   const CLIENTES = ['fechado', 'producao', 'entregue'];
+  // nicho do site de amostra: diz à Biblioteca qual modelo usar
+  const NICHOS = [['odonto', 'Odonto'], ['estetica', 'Estética'], ['salao', 'Salão'], ['outro', 'Outro']];
   const PACOTES = [['essencial', 'Essencial'], ['completo', 'Completo'], ['sob', 'Sob medida']];
   const MATERIAL = [['logo', 'Logo e cores'], ['fotos', '5 a 10 fotos'], ['servicos', 'Serviços e preços'], ['endereco', 'Endereço e horários'], ['contatos', 'WhatsApp e Instagram'], ['dominio', 'Domínio desejado']];
   const PROXIMA = { site: ['Site pronto', 'pronto'], pronto: ['Mostrei', 'proposta'], proposta: ['Fechou', 'fechado'], negociando: ['Fechou', 'fechado'], fechado: ['Material ok', 'producao'], producao: ['Entregue', 'entregue'] };
@@ -1660,7 +1662,8 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       extra.appendChild(cl);
       const del = el('button', 'btn danger', 'Apagar lead'); del.type = 'button'; del.addEventListener('click', () => confirmar(del, () => { fecharSheet(); apagar(pid, 'leads', l.id); })); extra.appendChild(del);
     }
-    sheet(l.nome, [nome, r1, r2, et, rs, st, prt.el, fot.el, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
+    const nch = segField('Nicho do site', 'ld-nicho', NICHOS, l.nicho || pvNicho(l.segmento) || '');
+    sheet(l.nome, [nome, r1, nch, r2, et, rs, st, prt.el, fot.el, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
       const n = $('#ld-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#ld-nome').focus(); return false; }
       const site = linkOk($('#ld-site').value); if (site === null) { toast('Esse link do site não parece certo'); $('#ld-site').focus(); return false; }
       if (fot.ocupado() || prt.ocupado()) { toast('Espere terminar de enviar'); return false; }
@@ -1673,7 +1676,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       if (!xped) ext = null;
       else if (!ext || ext.pedido !== xped) ext = { pedido: xped, em: hoje, preco: isNum(xpre) ? xpre : null, status: isNum(xpre) ? 'respondido' : 'aguardando' };
       else if (isNum(xpre) && ext.preco !== xpre) ext = { ...ext, preco: xpre, status: ext.status === 'passado' ? 'passado' : 'respondido' };
-      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), site, print: prt.get(), anexos: fot.get(), etapa, resp: $('#ld-resp').dataset.value || S.uid,
+      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), nicho: $('#ld-nicho').dataset.value || '', cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), site, print: prt.get(), anexos: fot.get(), etapa, resp: $('#ld-resp').dataset.value || S.uid,
         prox: $('#ld-prox').value.trim(), prox_data: $('#ld-pd').value || null, pacote: $('#ld-pac').dataset.value || '', valor: lerNum($('#ld-val').value), manut: $('#ld-man').dataset.value === 'sim', material: mat,
         entrada: isNum(ev) || ee ? { valor: ev, em: ee || (isNum(ev) ? hoje : null) } : null, final: isNum(fv) || fe ? { valor: fv, em: fe || (isNum(fv) ? hoje : null) } : null, extra: ext, notas: $('#ld-nt').value.trim() };
       if (d.prox && !d.prox_data) d.prox_data = hoje;
@@ -1752,12 +1755,14 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     const rs = segField('Quem mostra o site ao cliente', 'nl-resp', ops, S.uid !== cfg.producao ? S.uid : outro || S.uid);
     const prod = quemNome(pid, cfg.producao);
     const dica = el('p', 'vd-dica', `Ao salvar, ${prod === 'Você' ? 'você recebe' : prod + ' recebe'} a tarefa de fazer o site de amostra em até ${plural(cfg.prazo, 'dia', 'dias')}.`);
-    sheet('Novo lead', [nome, r1, r2, qr, fot.el, rs, dica], async () => {
+    const nch = segField('Nicho do site', 'nl-nicho', NICHOS, '');
+    sheet('Novo lead', [nome, r1, nch, r2, qr, fot.el, rs, dica], async () => {
       const n = $('#nl-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#nl-nome').focus(); return false; }
       if (docsDe(pid).leads.some((x) => String(x.nome || '').trim().toLowerCase() === n.toLowerCase())) { toast(`"${n}" já está cadastrado`); return false; }
+      if (!$('#nl-nicho').dataset.value) { toast('Escolha o nicho do site'); return false; }
       if (fot.ocupado()) { toast('Espere terminar de enviar'); return false; }
       const hoje = HOJE();
-      const d = { nome: n, segmento: $('#nl-seg').value.trim(), cidade: $('#nl-cid').value.trim(), whats: $('#nl-wa').value.trim(), insta: $('#nl-ig').value.trim(), notas: $('#nl-quer').value.trim(), anexos: fot.get(),
+      const d = { nome: n, segmento: $('#nl-seg').value.trim(), nicho: $('#nl-nicho').dataset.value, cidade: $('#nl-cid').value.trim(), whats: $('#nl-wa').value.trim(), insta: $('#nl-ig').value.trim(), notas: $('#nl-quer').value.trim(), anexos: fot.get(),
         etapa: 'site', resp: $('#nl-resp').dataset.value || S.uid, pacote: '', valor: null, manut: false, material: {}, datas: { site: hoje }, hist: [{ em: new Date().toISOString(), por: S.uid, t: 'Lead cadastrado: fazer o site de amostra' }] };
       const ef = aplicaRegras(p, null, d, () => {});
       await salvar(pid, 'leads', novoId(), d, true); ef.forEach((f) => f()); toast(`${n}: ${prod === 'Você' ? 'você faz' : prod + ' faz'} o site`); return true;
@@ -1900,13 +1905,17 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       w.appendChild(v); return w;
     }
     const L = docsDe(p.id).leads; const escolhendo = PV.lead && L.find((x) => x.id === PV.lead);
-    if (escolhendo) { const c = el('div', 'card pv-aviso'); c.append(el('span', '', `Escolha o modelo para ${escolhendo.nome}.`)); const x = el('button', 'link', 'Cancelar'); x.type = 'button'; x.addEventListener('click', () => { PV.lead = null; render(); }); c.appendChild(x); w.appendChild(c); }
+    if (escolhendo) {
+      const ni = escolhendo.nicho || pvNicho(escolhendo.segmento); const nn = (PV.cat.nichos.find((x) => x.id === ni) || {}).nome;
+      const temModelo = PV.cat.templates.some((t) => t.nicho === ni);
+      const c = el('div', 'card pv-aviso'); c.append(el('span', '', nn && !temModelo ? `Ainda não há modelo de ${nn}. Escolha outro modelo para ${escolhendo.nome} ou faça o site à mão.` : `Escolha o modelo para ${escolhendo.nome}.`)); const x = el('button', 'link', 'Cancelar'); x.type = 'button'; x.addEventListener('click', () => { PV.lead = null; render(); }); c.appendChild(x); w.appendChild(c); }
     const esperando = L.filter((l) => l.etapa === 'site' && !l.previa);
     if (esperando.length && !escolhendo) {
       const s = secao('Esperando prévia', esperando.length); const ls = el('div', 'lista');
       esperando.forEach((l) => {
         const r = el('div', 'vd-it'); const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.appendChild(el('b', '', l.nome));
-        const sub = [l.segmento, l.cidade].filter(Boolean).join(' · '); if (sub) tx.appendChild(el('span', 'vd-s', sub));
+        const nn = (NICHOS.find((x) => x[0] === (l.nicho || pvNicho(l.segmento))) || [0, 'Sem nicho'])[1];
+        tx.appendChild(el('span', 'vd-s', [nn, l.segmento, l.cidade].filter(Boolean).join(' · ')));
         const bt = el('button', 'btn sm', 'Gerar prévia'); bt.type = 'button'; bt.addEventListener('click', () => pvGerarDoLead(p, l)); r.append(tx, bt); ls.appendChild(r);
       });
       s.appendChild(ls); w.appendChild(s);
@@ -1942,7 +1951,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
   async function pvGerarDoLead(p, l) {
     if (l.previa) return pvEditar(p, l);
     await pvCarrega(); if (!PV.cat) { toast('Não consegui abrir a biblioteca'); return; }
-    const ts = PV.cat.templates.filter((t) => t.nicho === pvNicho(l.segmento));
+    const ts = PV.cat.templates.filter((t) => t.nicho === (l.nicho || pvNicho(l.segmento)));
     if (ts.length === 1) return openGerador(p, ts[0], l);
     PV.lead = l.id; ir(`#/p/${p.id}/biblioteca`); render();
   }
@@ -2004,7 +2013,9 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
 
     // formulário
     const form = el('form', 'form pv-form'); form.addEventListener('submit', (e) => e.preventDefault());
-    const leads = docsDe(p.id).leads.filter((l) => l.etapa !== 'perdido').sort((a, b) => (a.etapa === 'site' ? 0 : 1) - (b.etapa === 'site' ? 0 : 1) || String(a.nome).localeCompare(String(b.nome)));
+    // primeiro os leads do mesmo nicho do modelo que esperam prévia
+    const peso = (l) => ((l.nicho || pvNicho(l.segmento)) === t.nicho ? 0 : 2) + (l.etapa === 'site' ? 0 : 1);
+    const leads = docsDe(p.id).leads.filter((l) => l.etapa !== 'perdido').sort((a, b) => peso(a) - peso(b) || String(a.nome).localeCompare(String(b.nome)));
     const lr = el('div', 'row'); const ll = el('label', '', 'Lead'); ll.htmlFor = 'pv-lead'; const ls = el('select', 'field'); ls.id = 'pv-lead';
     ls.appendChild(new Option('Sem lead (só testar o modelo)', '')); leads.forEach((l) => ls.appendChild(new Option(l.nome + (l.etapa === 'site' ? ' · esperando prévia' : ''), l.id)));
     ls.value = lead ? lead.id : ''; lr.append(ll, ls);
