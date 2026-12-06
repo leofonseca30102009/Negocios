@@ -554,6 +554,9 @@ body { overscroll-behavior-y: contain; }
 .ld-foto a.arq b { font-size: 13px; } .ld-foto a.arq small { font-size: 11px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 76px; }
 .ld-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; }
 .ld-add { align-self: flex-start; }
+.ld-print { margin: 4px 0 8px; border-radius: 12px; overflow: hidden; background: var(--panel-2); }
+.ld-print a { display: block; } .ld-print img { display: block; width: 100%; max-height: 280px; object-fit: cover; object-position: top; }
+.ld-pac { display: flex; align-items: center; gap: 14px; }
 </style>
 </head>
 <body>
@@ -1116,32 +1119,7 @@ body { overscroll-behavior-y: contain; }
     return { abertas: d.tarefas.filter((t) => t.status !== 'feito').length, campAtivas: d.campanhas.filter((c) => c.status === 'Ativa' || c.status === 'Aquecendo').length, fat };
   }
   function renderInicio() {
-    const app = $('#app'); const h = new Date().getHours();
-    const top = el('div', 'ola-box'); const bpf = imgCss(perfilDe(S.uid).banner); if (bpf) { top.classList.add('com-banner'); top.style.setProperty('--bn', bpf); }
-    const nP = S.projetos.length; const ld = el('p', 'lead'); ld.append(el('b', '', (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (S.nome ? ', ' + S.nome.split(' ')[0] : '') + '.'), document.createTextNode(' ' + (nP ? `${nP} ${nP === 1 ? 'projeto' : 'projetos'} em andamento${minhasAbertas().length ? ` e ${minhasAbertas().length} ${minhasAbertas().length === 1 ? 'tarefa' : 'tarefas'} com você` : ''}.` : 'Comece criando seu primeiro projeto.'))); top.appendChild(ld);
-    const kids = [top, cartaoSaber()];
-    // para você
-    const minhas = []; S.projetos.forEach((p) => docsDe(p.id).tarefas.forEach((t) => { if (t.status !== 'feito' && (t.resp === S.uid || t.resp === 'todos')) minhas.push({ p, t }); }));
-    minhas.sort((a, b) => (a.t.prazo || '9999').localeCompare(b.t.prazo || '9999'));
-    if (minhas.length) {
-      const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Com você')); if (minhas.length > 4) { const vt = el('button', 'link', 'Ver todas'); vt.type = 'button'; vt.addEventListener('click', () => ir('#/tarefas')); sh.appendChild(vt); } s.appendChild(sh);
-      const l = el('div', 'lista');
-      minhas.slice(0, 4).forEach(({ p, t }) => {
-        const it = el('div', 'pv-item'); it.tabIndex = 0; it.setAttribute('role', 'button');
-        const tx = el('div', 'pv-tx'); tx.appendChild(el('b', '', t.titulo)); const m = el('span'); const pt = el('i', 'pt'); pt.style.setProperty('--cor', corVar(p.cor)); m.append(pt, document.createTextNode(p.nome));
-        if (t.prazo) { const n = diasEntre(HOJE(), t.prazo); m.appendChild(el('span', n < 0 ? 'atr' : '', '· ' + (n < 0 ? `atrasada (${dm(t.prazo)})` : n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `até ${dm(t.prazo)}`))); }
-        tx.appendChild(m); it.appendChild(tx);
-        const abre = () => { ir(`#/p/${p.id}/tarefas`); setTimeout(() => openTarefa(p.id, t), 120); }; it.addEventListener('click', abre); it.addEventListener('keydown', (e) => { if (e.key === 'Enter') abre(); });
-        l.appendChild(it);
-      });
-      s.appendChild(l); kids.push(s);
-    }
-    // vendas: o que está com você hoje em todos os projetos com o CRM ligado
-    const vds = []; S.projetos.forEach((p) => { if (!ocultasDe(p.id).includes('vendas')) hojeVendas(p).filter((x) => praMim(x.quem)).forEach((x) => vds.push({ p, x })); });
-    if (vds.length) {
-      const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Vendas hoje')); const vt = el('button', 'link', vds.length > 5 ? `Ver todas (${vds.length})` : 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${vds[0].p.id}/vendas`)); sh.appendChild(vt); s.appendChild(sh);
-      const l = el('div', 'lista'); const varios = new Set(vds.map((x) => x.p.id)).size > 1; vds.slice(0, 5).forEach(({ p, x }) => l.appendChild(linhaHoje(p, x, varios))); s.appendChild(l); kids.push(s);
-    }
+    const app = $('#app'); const kids = [];
     // projetos
     const s = el('section', 'sec'); const sh = el('div', 'sec-h'); sh.appendChild(el('h2', '', 'Projetos'));
     const acts = el('div', 'acoes'); const ent = el('button', 'link', 'Recebeu um código? Entrar em um projeto'); ent.type = 'button'; ent.addEventListener('click', openEntrar);
@@ -1152,15 +1130,13 @@ body { overscroll-behavior-y: contain; }
     } else {
       const g = el('div', 'proj-grid');
       S.projetos.forEach((p) => {
-        const st = statsProj(p); const nl = naoLidas(p.id);
+        const nl = naoLidas(p.id);
         const c = el('button', 'card proj'); c.type = 'button'; c.style.setProperty('--cor', corVar(p.cor)); c.addEventListener('click', () => ir('#/p/' + p.id));
         const bn = imgCss(p.banner); if (bn) { const fx = el('span', 'proj-bn'); fx.style.background = bn; c.appendChild(fx); c.classList.add('com-bn'); }
         const hh = el('div', 'proj-h'); hh.appendChild(fotoEl(p.foto, p.nome, p.cor, 'proj-ic'));
         const n = el('div', 'proj-n'); n.appendChild(el('b', '', p.nome)); const sb = el('div', 'ph-m'); sb.appendChild(el('span', 'pill ' + faseCls(p.fase), p.fase)); sb.appendChild(el('span', '', `${membrosDe(p.id).length} ${membrosDe(p.id).length === 1 ? 'pessoa' : 'pessoas'}`)); n.appendChild(sb); hh.appendChild(n);
         if (nl) { const b = el('span', 'badge', String(nl)); b.setAttribute('aria-label', `${nl} mensagens novas`); hh.appendChild(b); }
-        const stt = el('div', 'proj-st');
-        [[f0.format(st.abertas), 'tarefas'], [f0.format(st.campAtivas), 'anúncios'], [isNum(st.fat) ? brl0.format(st.fat) : '—', 'este mês']].forEach(([v, k]) => { const dd = el('div'); dd.append(el('b', '', v), el('span', '', k)); stt.appendChild(dd); });
-        c.append(hh, stt); g.appendChild(c);
+        c.append(hh); g.appendChild(c);
       });
       s.appendChild(g);
     }
@@ -1458,27 +1434,25 @@ body { overscroll-behavior-y: contain; }
 
   /* ---------- vendas: o CRM da dupla (lead → proposta → entrada → material → produção → entrega → mensalidade) ---------- */
   const ETAPAS = [
-    ['prospectar', 'Prospectar', 'Achou, ainda não falou'],
-    ['abordado', 'Mensagem enviada', 'Esperando resposta'],
-    ['respondeu', 'Respondeu', 'Responder no mesmo dia'],
-    ['interessado', 'Interessado', 'Mostrar um exemplo e o pacote certo'],
-    ['proposta', 'Proposta enviada', 'Esperando o sim'],
+    ['site', 'Fazer o site', 'Site de amostra sendo feito'],
+    ['pronto', 'Site pronto', 'Mostrar o site ao cliente'],
+    ['proposta', 'Proposta enviada', 'Viu o site, esperando o sim'],
     ['negociando', 'Negociando', 'Tirar dúvidas, sem desconto de cara'],
     ['fechado', 'Fechado', 'Entrada paga, juntando o material'],
-    ['producao', 'Produção', 'Site sendo feito'],
+    ['producao', 'Produção', 'Ajustes finais com o material'],
     ['entregue', 'Entregue', 'Site no ar'],
     ['perdido', 'Perdido', 'Disse não ou sumiu. Tente de novo em 3 meses']
   ];
   const ETQ = Object.fromEntries(ETAPAS.map(([k, n]) => [k, n]));
-  const ABERTAS = ['prospectar', 'abordado', 'respondeu', 'interessado', 'proposta', 'negociando'];
+  const ABERTAS = ['site', 'pronto', 'proposta', 'negociando'];
   const CLIENTES = ['fechado', 'producao', 'entregue'];
   const PACOTES = [['essencial', 'Essencial'], ['completo', 'Completo'], ['sob', 'Sob medida']];
   const MATERIAL = [['logo', 'Logo e cores'], ['fotos', '5 a 10 fotos'], ['servicos', 'Serviços e preços'], ['endereco', 'Endereço e horários'], ['contatos', 'WhatsApp e Instagram'], ['dominio', 'Domínio desejado']];
-  const PROXIMA = { prospectar: ['Mandei', 'abordado'], abordado: ['Respondeu', 'respondeu'], respondeu: ['Interessou', 'interessado'], interessado: ['Proposta', 'proposta'], proposta: ['Fechou', 'fechado'], negociando: ['Fechou', 'fechado'], fechado: ['Material ok', 'producao'], producao: ['Entregue', 'entregue'] };
+  const PROXIMA = { site: ['Site pronto', 'pronto'], pronto: ['Mostrei', 'proposta'], proposta: ['Fechou', 'fechado'], negociando: ['Fechou', 'fechado'], fechado: ['Material ok', 'producao'], producao: ['Entregue', 'entregue'] };
   const IC_ZAP = svg('M4.5 19.5l1.3-3.7A7.9 7.9 0 1 1 8.6 18.4zM9.2 8.6c.2 2.9 2.6 5.4 5.6 5.8l1-1.3 1.8.8-.3 1.5c-3.9.3-7.6-3.3-7.5-7.4l1.5-.4.8 1.8z', 1.7);
   const IC_AJ = svg('M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', 2);
   const cfgVendas = (p) => { const c = docsDe(p.id).config.find((x) => x.id === 'vendas') || {}; return { producao: c.producao || p.dono, precos: { essencial: 600, completo: 1000, manut: 80, ...(c.precos || {}) }, prazo: isNum(c.prazo) ? c.prazo : 2 }; };
-  const stCls = (k) => (k === 'perdido' ? '' : k === 'entregue' ? 'ok' : CLIENTES.includes(k) ? 'info' : ['interessado', 'proposta', 'negociando'].includes(k) ? 'acc' : 'warn');
+  const stCls = (k) => (k === 'perdido' ? '' : k === 'entregue' ? 'ok' : CLIENTES.includes(k) ? 'info' : ['pronto', 'proposta', 'negociando'].includes(k) ? 'acc' : 'warn');
   const desdeEtapa = (l) => (l.datas && l.datas[l.etapa]) || diaDe(l.criado_em) || HOJE();
   const faltaMaterial = (l) => MATERIAL.filter(([k]) => !(l.material || {})[k]);
   const pago = (x) => !!(x && x.em);
@@ -1503,33 +1477,22 @@ body { overscroll-behavior-y: contain; }
   function hojeVendas(p) {
     const cfg = cfgVendas(p); const hoje = HOJE(); const out = [];
     const add = (l, quem, t, por, atras, acao, interno) => out.push({ l, quem: quem || 'todos', t, por, atras: !!atras, acao, interno: !!interno });
-    const adia = (l, dias, txt) => () => salvaLead(p, l, { prox: txt, prox_data: addDays(hoje, dias) }, `${txt} (${dm(addDays(hoje, dias))})`);
-    docsDe(p.id).leads.forEach((l) => {
+        docsDe(p.id).leads.forEach((l) => {
       const resp = l.resp || 'todos'; const ds = desdeEtapa(l); const n = Math.max(0, diasEntre(ds, hoje)); const ex = l.extra || {};
       if (ex.pedido && ex.status === 'aguardando') add(l, cfg.producao, 'Dar o preço do pedido extra', ex.pedido.slice(0, 90), diasEntre(ex.em || hoje, hoje) >= 1, ['Dar preço', () => openLead(p, l, 'ld-xv')], true);
       if (ex.pedido && ex.status === 'respondido') add(l, resp, `Passar o preço do extra ao cliente (${brl0.format(ex.preco || 0)})`, ex.pedido.slice(0, 90), false, ['Passei', () => salvaLead(p, l, { extra: { ...ex, status: 'passado' } }, 'Preço do extra passado ao cliente')]);
       if (l.prox && l.prox_data && l.prox_data <= hoje) add(l, resp, l.prox, l.prox_data < hoje ? `combinado para ${dm(l.prox_data)}` : 'combinado para hoje', l.prox_data < hoje, ['Feito', () => salvaLead(p, l, { prox: '', prox_data: null }, 'Feito: ' + l.prox)]);
-      if (ABERTAS.includes(l.etapa) && l.prox && l.prox_data) return; // já tem um próximo passo com data
+      if (['pronto', 'proposta', 'negociando'].includes(l.etapa) && l.prox && l.prox_data) return; // já tem um próximo passo com data
       const fu = (l.fu || []).filter((d) => d >= ds);
       switch (l.etapa) {
-        case 'prospectar': add(l, resp, 'Mandar a primeira mensagem', n ? `na lista há ${plural(n, 'dia', 'dias')}` : 'entrou hoje', n >= 1, ['Mandei', () => avancar(p, l, 'abordado')]); break;
-        case 'abordado': {
-          const fiz = () => salvaLead(p, l, { fu: [...(l.fu || []), hoje] }, fu.length ? 'Último toque feito' : 'Follow-up feito');
-          if (!fu.length && n >= 2) add(l, resp, 'Fazer o follow-up', `sem resposta há ${n} dias`, n >= 4, ['Fiz', fiz]);
-          else if (fu.length === 1 && n >= 5) add(l, resp, 'Mandar o último toque', `sem resposta há ${n} dias`, n >= 8, ['Fiz', fiz]);
-          else if (fu.length >= 2 && n >= 8) add(l, resp, 'Sem resposta. Dar como perdido?', `abordado há ${n} dias`, false, ['Perdido', () => avancar(p, l, 'perdido')]);
-          break;
-        }
-        case 'respondeu': add(l, resp, 'Responder e mostrar um site parecido', n ? `respondeu há ${plural(n, 'dia', 'dias')}` : 'respondeu hoje', n >= 1, ['Interessou', () => avancar(p, l, 'interessado')]); break;
-        case 'interessado': if (n >= 1) add(l, resp, 'Explicar o pacote e mandar a proposta', `interessado há ${plural(n, 'dia', 'dias')}`, n >= 3, ['Mandei', () => avancar(p, l, 'proposta')]); break;
-        case 'proposta': if (n >= 2) add(l, resp, 'Cobrar a resposta da proposta', `proposta enviada há ${n} dias`, n >= 4, ['Cobrei', adia(l, 2, 'Ver se respondeu a proposta')]); break;
-        case 'negociando': if (n >= 2) add(l, resp, 'Retomar a conversa', `negociando há ${n} dias`, n >= 4, ['Retomei', adia(l, 2, 'Ver se decidiu')]); break;
+        case 'site': { const pz = addDays(ds, cfg.prazo); const d = diasEntre(hoje, pz); add(l, cfg.producao, 'Fazer o site de amostra', d < 0 ? `atrasado ${plural(-d, 'dia', 'dias')}` : d === 0 ? 'prazo hoje' : `pronto até ${dm(pz)}`, d < 0, ['Site pronto', () => openSitePronto(p, l)], true); break; }
+        case 'pronto': add(l, resp, 'Mostrar o site ao cliente', n ? `pronto há ${plural(n, 'dia', 'dias')}` : 'ficou pronto hoje', n >= 1, ['Mostrei', () => avancar(p, l, 'proposta')]); break;
         case 'fechado': {
           if (!pago(l.entrada)) add(l, resp, 'Confirmar se a entrada caiu', 'sem entrada registrada', true, ['Caiu', () => openEntrada(p, l)]);
           const f = faltaMaterial(l); if (f.length) add(l, resp, 'Pedir o material que falta', f.map((x) => x[1]).join(', '), n >= 2, ['Abrir', () => openLead(p, l, 'ld-mat')]);
           break;
         }
-        case 'producao': { const pz = l.prazo_site || addDays(ds, cfg.prazo); const d = diasEntre(hoje, pz); add(l, cfg.producao, 'Fazer o site', d < 0 ? `atrasado ${plural(-d, 'dia', 'dias')}` : d === 0 ? 'entrega hoje' : `entrega até ${dm(pz)}`, d < 0, ['Entreguei', () => avancar(p, l, 'entregue')], true); break; }
+        case 'producao': { const pz = l.prazo_site || addDays(ds, cfg.prazo); const d = diasEntre(hoje, pz); add(l, cfg.producao, 'Finalizar o site', d < 0 ? `atrasado ${plural(-d, 'dia', 'dias')}` : d === 0 ? 'entrega hoje' : `entrega até ${dm(pz)}`, d < 0, ['Entreguei', () => avancar(p, l, 'entregue')], true); break; }
         case 'entregue':
           if (aReceber(l) > 0) add(l, resp, `Cobrar os 50% finais (${brl0.format(aReceber(l))})`, n ? `entregue há ${plural(n, 'dia', 'dias')}` : 'entregue hoje', n >= 3, ['Recebi', () => recebeuFinal(p, l)]);
           if (manutAtiva(l) && !(l.manut_pagos || []).includes(ymHoje())) add(l, resp, `Cobrar a mensalidade de ${monthName(ymHoje())} (${brl0.format(cfg.precos.manut)})`, 'manutenção', +hoje.slice(8) > 10, ['Recebi', () => pagaMensal(p, l)]);
@@ -1567,6 +1530,7 @@ body { overscroll-behavior-y: contain; }
   async function avancar(p, l, alvo, mud = {}) {
     const atual = docsDe(p.id).leads.find((x) => x.id === l.id) || l;
     if (alvo === 'fechado' && !pago(atual.entrada) && !mud.entrada) { openEntrada(p, atual); return; }
+    if (alvo === 'pronto' && !(linkOk(mud.site || atual.site) && (mud.print || atual.print))) { openSitePronto(p, atual); return; }
     const hist = [...(atual.hist || [])]; const add = (t) => hist.push({ em: new Date().toISOString(), por: S.uid, t });
     const d = { ...limpo(atual), etapa: alvo, datas: { ...(atual.datas || {}), [alvo]: HOJE() }, prox: '', prox_data: null, ...mud };
     if (alvo === 'producao') d.material = Object.fromEntries(MATERIAL.map(([k]) => [k, true]));
@@ -1596,37 +1560,14 @@ body { overscroll-behavior-y: contain; }
   }
 
   function openLead(p, l, foco) {
-    const novo = !l; const cfg = cfgVendas(p); const pid = p.id;
-    l = l || { nome: '', etapa: 'abordado', resp: S.uid, pacote: '', valor: null, manut: false, material: {}, datas: {} };
+    if (!l) { openNovoLead(p); return; }
+    const novo = false; const cfg = cfgVendas(p); const pid = p.id;
     const nome = field('Nome do negócio', 'ld-nome', { maxlength: '80', value: l.nome, placeholder: 'Ex.: Clínica Ana Nutri' });
     const r1 = el('div', 'row2'); r1.append(field('Ramo', 'ld-seg', { maxlength: '60', value: l.segmento || '', placeholder: 'Ex.: Nutricionista' }), field('Cidade', 'ld-cid', { maxlength: '60', value: l.cidade || '' }));
     const r2 = el('div', 'row2'); r2.append(field('WhatsApp', 'ld-wa', { inputmode: 'tel', maxlength: '30', value: l.whats || '', placeholder: '(11) 99999-9999' }), field('Instagram', 'ld-ig', { maxlength: '60', value: l.insta || '', placeholder: '@perfil' }));
     const st = field('Link do site', 'ld-site', { type: 'url', inputmode: 'url', maxlength: '300', value: l.site || '', placeholder: 'Ex.: clinicaananutri.com.br', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
-    // fotos e arquivos do cliente (logo, fotos, prints, cardápio...)
-    let anx = (l.anexos || []).filter((a) => a && nossoArq(a.url)).slice();
-    const fo = el('div', 'row'); fo.appendChild(el('span', 'lbl', 'Fotos e arquivos'));
-    const fg = el('div', 'ld-fotos'); fg.id = 'ld-fotos';
-    const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*,application/pdf'; fi.multiple = true; fi.hidden = true;
-    const fb = el('button', 'btn soft sm ld-add'); fb.type = 'button'; fb.innerHTML = IC.mais + '<span>Adicionar foto ou arquivo</span>'; fb.addEventListener('click', () => fi.click());
-    const desenhaFotos = () => {
-      fg.replaceChildren(); anx.forEach((a, i) => {
-        const c = el('div', 'ld-foto'); const ln = el('a'); ln.href = a.url; ln.target = '_blank'; ln.rel = 'noopener noreferrer';
-        if (a.tipo === 'img') { const im = el('img'); im.src = a.url; im.alt = a.nome || 'Foto'; im.loading = 'lazy'; ln.appendChild(im); } else { ln.classList.add('arq'); ln.append(el('b', '', (String(a.nome || '').split('.').pop() || 'arq').slice(0, 4).toUpperCase()), el('small', '', a.nome || 'Arquivo')); }
-        ln.setAttribute('aria-label', 'Abrir ' + (a.nome || 'arquivo'));
-        const x = el('button', 'ld-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + (a.nome || 'arquivo')); x.addEventListener('click', () => { anx.splice(i, 1); desenhaFotos(); });
-        c.append(ln, x); fg.appendChild(c);
-      });
-      fg.hidden = !anx.length;
-    };
-    fi.addEventListener('change', async () => {
-      const fs = [...(fi.files || [])].slice(0, 12); fi.value = ''; if (!fs.length) return;
-      if (anx.length + fs.length > 20) { toast('Até 20 fotos ou arquivos por cliente'); return; }
-      fb.disabled = true; fb.querySelector('span').textContent = fs.length > 1 ? `Enviando ${fs.length}…` : 'Enviando…';
-      for (const f of fs) { const a = await enviarAnexo(f, 'leads'); if (a) { anx.push(a); desenhaFotos(); } }
-      fb.disabled = false; fb.querySelector('span').textContent = 'Adicionar foto ou arquivo';
-    });
-    fo.append(fg, fb, fi); desenhaFotos();
-    const et = el('div', 'row'); const etl = el('label', '', 'Etapa'); etl.htmlFor = 'ld-et'; const ets = el('select', 'field'); ets.id = 'ld-et'; ETAPAS.forEach(([k, n]) => ets.appendChild(new Option(n, k))); ets.value = l.etapa || 'abordado'; et.append(etl, ets);
+    const prt = campoPrint(l.print); const fot = campoFotos(l.anexos, 'Fotos e logo do cliente');
+    const et = el('div', 'row'); const etl = el('label', '', 'Etapa'); etl.htmlFor = 'ld-et'; const ets = el('select', 'field'); ets.id = 'ld-et'; ETAPAS.forEach(([k, n]) => ets.appendChild(new Option(n, k))); ets.value = ETQ[l.etapa] ? l.etapa : 'site'; et.append(etl, ets);
     const ops = [...membrosDe(pid).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]), ['todos', 'Os dois']];
     const rs = segField('Quem cuida', 'ld-resp', ops.length > 4 ? ops.slice(0, 4) : ops, ops.some((o) => o[0] === l.resp) ? l.resp : S.uid);
     const r3 = el('div', 'row2'); r3.append(field('Próximo passo', 'ld-prox', { maxlength: '120', value: l.prox || '', placeholder: 'Ex.: Mandar o exemplo' }), field('Quando', 'ld-pd', { type: 'date', value: l.prox_data || '' }));
@@ -1655,7 +1596,8 @@ body { overscroll-behavior-y: contain; }
     const nt = field('Anotações', 'ld-nt', { tag: 'textarea', rows: '3', maxlength: '3000', value: l.notas || '', placeholder: 'O que o cliente quer, como acha clientes hoje, objeções…' });
     const hs = el('div', 'row');
     if (!novo && (l.hist || []).length) { hs.appendChild(el('span', 'lbl', 'Histórico')); const ul = el('ul', 'vd-hist'); (l.hist || []).slice().reverse().forEach((h) => { const li = el('li'); li.append(el('small', '', `${dm(diaDe(h.em))} ${hora(h.em)}`), document.createTextNode(`${h.por === S.uid ? 'Você' : nomeDe(pid, h.por)}: ${h.t}`)); ul.appendChild(li); }); hs.appendChild(ul); }
-    const mostra = () => { const i = ETAPAS.findIndex((x) => x[0] === $('#ld-et').value); pg.hidden = i < 4 && !pago(l.entrada); mt.hidden = i < 6 || $('#ld-et').value === 'perdido'; };
+    const pos = (k) => ETAPAS.findIndex((x) => x[0] === k);
+    const mostra = () => { const k = $('#ld-et').value; pg.hidden = pos(k) < pos('proposta') && !pago(l.entrada); mt.hidden = pos(k) < pos('fechado') || k === 'perdido'; };
     ets.addEventListener('change', mostra);
     let extra = null;
     if (!novo) {
@@ -1667,10 +1609,11 @@ body { overscroll-behavior-y: contain; }
       extra.appendChild(cl);
       const del = el('button', 'btn danger', 'Apagar lead'); del.type = 'button'; del.addEventListener('click', () => confirmar(del, () => { fecharSheet(); apagar(pid, 'leads', l.id); })); extra.appendChild(del);
     }
-    sheet(novo ? 'Novo lead' : l.nome, [nome, r1, r2, st, fo, et, rs, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
+    sheet(l.nome, [nome, r1, r2, et, rs, st, prt.el, fot.el, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
       const n = $('#ld-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#ld-nome').focus(); return false; }
       const site = linkOk($('#ld-site').value); if (site === null) { toast('Esse link do site não parece certo'); $('#ld-site').focus(); return false; }
-      if (fb.disabled) { toast('Espere terminar de enviar'); return false; }
+      if (fot.ocupado() || prt.ocupado()) { toast('Espere terminar de enviar'); return false; }
+      if ($('#ld-et').value === 'pronto' && l.etapa !== 'pronto' && !(site && prt.get())) { toast('Para "Site pronto", coloque o link e o print do site'); return false; }
       const etapa = $('#ld-et').value; const hoje = HOJE();
       const ev = lerNum($('#ld-ev').value), ee = $('#ld-ee').value, fv = lerNum($('#ld-fv').value), fe = $('#ld-fe').value;
       const mat = {}; $$('#ld-mat button').forEach((b) => { if (b.getAttribute('aria-pressed') === 'true') mat[b.dataset.k] = true; });
@@ -1679,22 +1622,107 @@ body { overscroll-behavior-y: contain; }
       if (!xped) ext = null;
       else if (!ext || ext.pedido !== xped) ext = { pedido: xped, em: hoje, preco: isNum(xpre) ? xpre : null, status: isNum(xpre) ? 'respondido' : 'aguardando' };
       else if (isNum(xpre) && ext.preco !== xpre) ext = { ...ext, preco: xpre, status: ext.status === 'passado' ? 'passado' : 'respondido' };
-      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), site, anexos: anx, etapa, resp: $('#ld-resp').dataset.value || S.uid,
+      const d = { ...(novo ? {} : limpo(l)), nome: n, segmento: $('#ld-seg').value.trim(), cidade: $('#ld-cid').value.trim(), whats: $('#ld-wa').value.trim(), insta: $('#ld-ig').value.trim(), site, print: prt.get(), anexos: fot.get(), etapa, resp: $('#ld-resp').dataset.value || S.uid,
         prox: $('#ld-prox').value.trim(), prox_data: $('#ld-pd').value || null, pacote: $('#ld-pac').dataset.value || '', valor: lerNum($('#ld-val').value), manut: $('#ld-man').dataset.value === 'sim', material: mat,
         entrada: isNum(ev) || ee ? { valor: ev, em: ee || (isNum(ev) ? hoje : null) } : null, final: isNum(fv) || fe ? { valor: fv, em: fe || (isNum(fv) ? hoje : null) } : null, extra: ext, notas: $('#ld-nt').value.trim() };
       if (d.prox && !d.prox_data) d.prox_data = hoje;
       const hist = [...(l.hist || [])]; const add = (t) => hist.push({ em: new Date().toISOString(), por: S.uid, t });
-      if (novo) { d.datas = { [etapa]: hoje }; add('Lead criado em ' + ETQ[etapa]); }
-      else if (etapa !== l.etapa) { d.datas = { ...(l.datas || {}), [etapa]: hoje }; add(`${ETQ[l.etapa]} → ${ETQ[etapa]}`); }
+      if (etapa !== l.etapa) { d.datas = { ...(l.datas || {}), [etapa]: hoje }; add(`${ETQ[l.etapa]} → ${ETQ[etapa]}`); }
       if (!pago(l.entrada) && pago(d.entrada)) add(`Entrada recebida${isNum(d.entrada.valor) ? ' (' + brl0.format(d.entrada.valor) + ')' : ''}`);
       if (!pago(l.final) && pago(d.final)) add(`Pagamento final recebido${isNum(d.final.valor) ? ' (' + brl0.format(d.final.valor) + ')' : ''}`);
       if (d.etapa === 'proposta' || d.etapa === 'negociando') { if (pago(d.entrada)) { d.etapa = 'fechado'; d.datas = { ...(d.datas || {}), fechado: hoje }; add('Entrada caiu → Fechado'); } }
       const ef = aplicaRegras(p, novo ? null : l, d, add); d.hist = hist.slice(-80);
-      const id = novo ? novoId() : l.id; await salvar(pid, 'leads', id, d, novo); ef.forEach((f) => f());
+      await salvar(pid, 'leads', l.id, d, false); ef.forEach((f) => f());
       if (d.etapa !== etapa) toast(`${n}: ${ETQ[d.etapa]}`); return true;
     }, extra);
     mostra();
     if (foco) setTimeout(() => { const f = $('#' + foco); if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); } }, 280);
+  }
+  // fotos e arquivos do cliente (logo, fotos, cardápio...): campo reaproveitado no cadastro e na ficha
+  function campoFotos(ini, titulo) {
+    const anx = (ini || []).filter((a) => a && nossoArq(a.url)).slice(); let ocup = false;
+    const fo = el('div', 'row'); fo.appendChild(el('span', 'lbl', titulo));
+    const fg = el('div', 'ld-fotos');
+    const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*,application/pdf'; fi.multiple = true; fi.hidden = true;
+    const fb = el('button', 'btn soft sm ld-add'); fb.type = 'button'; fb.innerHTML = IC.mais + '<span>Adicionar foto ou arquivo</span>'; fb.addEventListener('click', () => fi.click());
+    const des = () => {
+      fg.replaceChildren(); anx.forEach((a, i) => {
+        const c = el('div', 'ld-foto'); const ln = el('a'); ln.href = a.url; ln.target = '_blank'; ln.rel = 'noopener noreferrer';
+        if (a.tipo === 'img') { const im = el('img'); im.src = a.url; im.alt = a.nome || 'Foto'; im.loading = 'lazy'; ln.appendChild(im); } else { ln.classList.add('arq'); ln.append(el('b', '', (String(a.nome || '').split('.').pop() || 'arq').slice(0, 4).toUpperCase()), el('small', '', a.nome || 'Arquivo')); }
+        ln.setAttribute('aria-label', 'Abrir ' + (a.nome || 'arquivo'));
+        const x = el('button', 'ld-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + (a.nome || 'arquivo')); x.addEventListener('click', () => { anx.splice(i, 1); des(); });
+        c.append(ln, x); fg.appendChild(c);
+      });
+      fg.hidden = !anx.length; fb.disabled = ocup;
+    };
+    fi.addEventListener('change', async () => {
+      const fs = [...(fi.files || [])].slice(0, 12); fi.value = ''; if (!fs.length) return;
+      if (anx.length + fs.length > 20) { toast('Até 20 fotos ou arquivos por cliente'); return; }
+      ocup = true; des(); fb.querySelector('span').textContent = fs.length > 1 ? `Enviando ${fs.length}…` : 'Enviando…';
+      for (const f of fs) { const a = await enviarAnexo(f, 'leads'); if (a) { anx.push(a); des(); } }
+      ocup = false; des(); fb.querySelector('span').textContent = 'Adicionar foto ou arquivo';
+    });
+    fo.append(fg, fb, fi); des();
+    return { el: fo, get: () => anx.slice(), ocupado: () => ocup };
+  }
+  // print do site inteiro na tela do computador (imagem comprida, guardada na largura de 1440 px)
+  function campoPrint(ini) {
+    let v = ini && nossoArq(ini.url) ? ini : null; let ocup = false;
+    const r = el('div', 'row'); r.appendChild(el('span', 'lbl', 'Print do site inteiro (computador)'));
+    const box = el('div', 'ld-print');
+    const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
+    const b = el('button', 'btn soft sm ld-add'); b.type = 'button'; b.innerHTML = IC.mais + '<span></span>'; b.addEventListener('click', () => fi.click());
+    const x = el('button', 'link', 'Tirar o print'); x.type = 'button'; x.addEventListener('click', () => { v = null; des(); });
+    const des = () => {
+      box.replaceChildren();
+      if (v) { const a = el('a'); a.href = v.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', 'Abrir o print do site inteiro'); const im = el('img'); im.src = v.url; im.alt = 'Print do site'; im.loading = 'lazy'; a.appendChild(im); box.appendChild(a); }
+      box.hidden = !v; x.hidden = !v || ocup; b.disabled = ocup;
+      b.querySelector('span').textContent = ocup ? 'Enviando…' : v ? 'Trocar o print' : 'Pôr o print do site';
+    };
+    fi.addEventListener('change', async () => {
+      const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return;
+      if (!/^image\//.test(f.type || '') && !/\.(heic|heif)$/i.test(f.name || '')) { toast('Escolha uma imagem'); return; }
+      ocup = true; des(); const a = await enviarAnexo(f, 'leads', 1440); ocup = false; if (a) v = a; des();
+    });
+    const ac = el('div', 'ld-pac'); ac.append(b, x);
+    r.append(box, ac, fi); des();
+    return { el: r, get: () => v, ocupado: () => ocup };
+  }
+  // cadastro rápido (quem vende): só o que precisa para fazer o site de amostra
+  function openNovoLead(p) {
+    const pid = p.id; const cfg = cfgVendas(p); const ms = membrosDe(pid);
+    const nome = field('Nome do negócio', 'nl-nome', { maxlength: '80', placeholder: 'Ex.: Clínica Ana Nutri' });
+    const r1 = el('div', 'row2'); r1.append(field('Ramo', 'nl-seg', { maxlength: '60', placeholder: 'Ex.: Nutricionista' }), field('Cidade', 'nl-cid', { maxlength: '60' }));
+    const r2 = el('div', 'row2'); r2.append(field('WhatsApp', 'nl-wa', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999' }), field('Instagram', 'nl-ig', { maxlength: '60', placeholder: '@perfil' }));
+    const qr = field('O que o cliente quer no site', 'nl-quer', { tag: 'textarea', rows: '3', maxlength: '3000', placeholder: 'Ex.: mostrar os serviços, fotos do espaço e um botão de WhatsApp. Cores da logo.' });
+    const fot = campoFotos([], 'Fotos e logo do cliente');
+    const outro = (ms.find((m) => m.user_id !== cfg.producao) || {}).user_id;
+    const ops = ms.slice(0, 3).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]);
+    const rs = segField('Quem mostra o site ao cliente', 'nl-resp', ops, S.uid !== cfg.producao ? S.uid : outro || S.uid);
+    const prod = quemNome(pid, cfg.producao);
+    const dica = el('p', 'vd-dica', `Ao salvar, ${prod === 'Você' ? 'você recebe' : prod + ' recebe'} para fazer o site de amostra em até ${plural(cfg.prazo, 'dia', 'dias')}.`);
+    sheet('Novo lead', [nome, r1, r2, qr, fot.el, rs, dica], async () => {
+      const n = $('#nl-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#nl-nome').focus(); return false; }
+      if (docsDe(pid).leads.some((x) => String(x.nome || '').trim().toLowerCase() === n.toLowerCase())) { toast(`"${n}" já está cadastrado`); return false; }
+      if (fot.ocupado()) { toast('Espere terminar de enviar'); return false; }
+      const hoje = HOJE();
+      const d = { nome: n, segmento: $('#nl-seg').value.trim(), cidade: $('#nl-cid').value.trim(), whats: $('#nl-wa').value.trim(), insta: $('#nl-ig').value.trim(), notas: $('#nl-quer').value.trim(), anexos: fot.get(),
+        etapa: 'site', resp: $('#nl-resp').dataset.value || S.uid, pacote: '', valor: null, manut: false, material: {}, datas: { site: hoje }, hist: [{ em: new Date().toISOString(), por: S.uid, t: 'Lead cadastrado: fazer o site de amostra' }] };
+      await salvar(pid, 'leads', novoId(), d, true); toast(`${n}: ${prod === 'Você' ? 'você faz' : prod + ' faz'} o site`); return true;
+    }, null, 'Cadastrar');
+    setTimeout(() => { const f = $('#nl-nome'); if (f) f.focus(); }, 280);
+  }
+  // quem faz o site: marca como pronto com o link e o print, e passa para quem vende mostrar
+  function openSitePronto(p, l) {
+    const st = field('Link do site', 'sp-link', { type: 'url', inputmode: 'url', maxlength: '300', value: l.site || '', placeholder: 'Ex.: clinicaananutri.com.br', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+    const prt = campoPrint(l.print);
+    const dica = el('p', 'vd-dica', `${quemNome(p.id, l.resp) === 'Você' ? 'Você recebe' : quemNome(p.id, l.resp) + ' recebe'} para mostrar ao cliente. O link abre no celular e no computador.`);
+    sheet('Site pronto: ' + l.nome, [st, prt.el, dica], async () => {
+      const site = linkOk($('#sp-link').value); if (!site) { toast(site === null ? 'Esse link do site não parece certo' : 'Coloque o link do site'); $('#sp-link').focus(); return false; }
+      if (prt.ocupado()) { toast('Espere terminar de enviar'); return false; }
+      if (!prt.get()) { toast('Coloque o print do site inteiro'); return false; }
+      await avancar(p, l, 'pronto', { site, print: prt.get() }); return true;
+    }, null, 'Pronto');
   }
   function openAjustesVendas(p) {
     const cfg = cfgVendas(p); const ms = membrosDe(p.id);
@@ -1713,6 +1741,7 @@ body { overscroll-behavior-y: contain; }
     tx.append(el('b', '', it.l.nome), el('span', 'vd-o', it.t));
     const m = el('span', 'tf-m'); m.appendChild(el('span', 'pill ' + stCls(it.l.etapa), ETQ[it.l.etapa])); if (it.por) m.appendChild(el('span', it.atras ? 'atr' : '', it.por)); if (comProjeto) m.appendChild(el('span', '', '· ' + p.nome)); tx.appendChild(m);
     const ac = el('div', 'vd-ac'); const wa = it.interno ? null : zap(it.l.whats);
+    const sl = it.l.etapa === 'pronto' && linkOk(it.l.site); if (sl) { const a = el('a', 'ic-btn'); a.href = sl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.innerHTML = IC_SITE; a.setAttribute('aria-label', 'Abrir o site de ' + it.l.nome); ac.appendChild(a); }
     if (wa) { const a = el('a', 'ic-btn wa'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP; a.setAttribute('aria-label', 'Abrir o WhatsApp de ' + it.l.nome); ac.appendChild(a); }
     if (it.acao) { const b = el('button', 'btn sm', it.acao[0]); b.type = 'button'; b.addEventListener('click', it.acao[1]); ac.appendChild(b); }
     r.append(tx, ac); return r;
@@ -1745,7 +1774,7 @@ body { overscroll-behavior-y: contain; }
     const h = el('div', 'sec-h'); h.appendChild(el('h2', '', 'Vendas'));
     const ac = el('div', 'acoes'); const aj = el('button', 'ic-btn'); aj.type = 'button'; aj.innerHTML = IC_AJ; aj.setAttribute('aria-label', 'Ajustes de vendas: preços, prazo e quem faz os sites'); aj.addEventListener('click', () => openAjustesVendas(p));
     const nv = el('button', 'btn sm'); nv.type = 'button'; nv.innerHTML = IC.mais + '<span>Novo lead</span>'; nv.addEventListener('click', () => openLead(p, null)); ac.append(aj, nv); h.appendChild(ac); w.appendChild(h);
-    if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre cada negócio que vocês abordarem. O app avisa quem precisa fazer o quê: follow-up, proposta, material, entrega e cobrança.')); const b = el('button', 'btn', 'Cadastrar o primeiro lead'); b.type = 'button'; b.addEventListener('click', () => openLead(p, null)); v.appendChild(b); w.appendChild(v); return w; }
+    if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre cada cliente interessado. Quem faz os sites recebe para fazer a amostra, e o app avisa quem precisa fazer o quê: mostrar o site, proposta, material, entrega e cobrança.')); const b = el('button', 'btn', 'Cadastrar o primeiro lead'); b.type = 'button'; b.addEventListener('click', () => openLead(p, null)); v.appendChild(b); w.appendChild(v); return w; }
     w.append(vdDinheiro(p), vdHoje(p, hj), vdLeads(p));
     return w;
   }
@@ -1795,6 +1824,8 @@ body { overscroll-behavior-y: contain; }
       const hh = el('div', 'vd-eh'); hh.append(el('b', '', n), el('span', 'n', String(it.length)), el('small', '', ds)); s.appendChild(hh);
       const ls = el('div', 'lista'); it.forEach((l) => ls.appendChild(linhaLead(p, l))); s.appendChild(ls);
     });
+    const velhos = L.filter((l) => !ETQ[l.etapa] && acha(l));
+    if (velhos.length) { algum = true; const hh = el('div', 'vd-eh'); hh.append(el('b', '', 'Sem etapa'), el('span', 'n', String(velhos.length)), el('small', '', 'Abra e escolha a etapa')); s.appendChild(hh); const ls = el('div', 'lista'); velhos.forEach((l) => ls.appendChild(linhaLead(p, l))); s.appendChild(ls); }
     if (!algum) s.appendChild(el('p', 'vazio', termo ? 'Nada encontrado.' : 'Nenhum lead aqui.'));
     return s;
   }
@@ -2004,11 +2035,11 @@ body { overscroll-behavior-y: contain; }
 
   // anexos do chat: imagens ficam leves (reduzidas no aparelho); outros arquivos vão como estão, até 15 MB
   const tamTxt = (n) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
-  async function enviarAnexo(fl, pasta = 'chat') {
+  async function enviarAnexo(fl, pasta = 'chat', larg = 0) {
     if (fl.size > 15 * 1048576) { toast('Arquivo grande demais (máximo 15 MB)'); return null; }
     let blob = fl, tipo = fl.type || 'application/octet-stream', nome = (fl.name || 'arquivo').replace(/[^\w.\-À-ú ]+/g, '').slice(-80) || 'arquivo';
     const img = /^image\/(jpeg|png|webp|heic|heif)$/.test(tipo) || (!fl.type && /\.(heic|heif)$/i.test(fl.name || ''));
-    if (img) { try { const bmp = await createImageBitmap(fl); const esc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * esc); cv.height = Math.round(bmp.height * esc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); const b2 = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.85)); if (b2) { blob = b2; tipo = 'image/jpeg'; nome = nome.replace(/\.\w+$/, '') + '.jpg'; } } catch (e) { /* manda como está */ } }
+    if (img) { try { const bmp = await createImageBitmap(fl); let esc = larg ? Math.min(1, larg / bmp.width) : Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); if (bmp.width * bmp.height * esc * esc > 16e6) esc = Math.sqrt(16e6 / (bmp.width * bmp.height)); esc = Math.min(esc, 16000 / bmp.height); const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * esc); cv.height = Math.round(bmp.height * esc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); const b2 = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.85)); if (b2) { blob = b2; tipo = 'image/jpeg'; nome = nome.replace(/\.\w+$/, '') + '.jpg'; } } catch (e) { /* manda como está */ } }
     const caminho = `${S.uid}/${pasta}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}-${nome.replace(/\s+/g, '-')}`;
     const { error } = await S.sb.storage.from('neg-imagens').upload(caminho, blob, { contentType: tipo, upsert: false });
     if (error) { toast(/mime|type/i.test(error.message || '') ? 'Esse tipo de arquivo não é aceito' : 'Não consegui enviar o anexo'); return null; }
