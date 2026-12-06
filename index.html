@@ -1245,7 +1245,6 @@ body { overscroll-behavior-y: contain; }
     const s1 = el('section', 'sec'); const h1 = el('div', 'sec-h'); h1.appendChild(el('h2', '', 'Este mês')); const vm = el('button', 'btn soft sm', 'Ver métricas'); vm.type = 'button'; vm.addEventListener('click', () => ir(`#/p/${p.id}/metricas`)); h1.appendChild(vm); s1.appendChild(h1);
     const kp = el('div', 'kpis'); k.slice(0, 4).forEach((x) => kp.appendChild(kpi(x))); s1.appendChild(kp); if (!oc.includes('metricas')) w.appendChild(s1);
     const g = el('div', 'vg-grid sec');
-    if (!oc.includes('vendas')) g.appendChild(cartaoVendas(p));
     // próximas tarefas
     const ct = el('div', 'card'); const cth = el('div', 'sec-h'); cth.appendChild(el('h3', '', 'Próximas tarefas')); const vt = el('button', 'link', 'Ver todas'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${p.id}/tarefas`)); cth.appendChild(vt); ct.appendChild(cth);
     const ab = d.tarefas.filter((t) => t.status !== 'feito').sort(ordTarefa).slice(0, 5);
@@ -1512,6 +1511,11 @@ body { overscroll-behavior-y: contain; }
   function aplicaRegras(p, antes, d, add) {
     const cfg = cfgVendas(p); const hoje = HOJE(); const ef = [];
     const fechaTarefa = (tid) => { const t = tid && docsDe(p.id).tarefas.find((x) => x.id === tid); if (t && t.status !== 'feito') ef.push(() => salvar(p.id, 'tarefas', t.id, { ...limpo(t), status: 'feito', feito_em: hoje, feito_por: S.uid }, false)); };
+    const novaTarefa = (campo, titulo, resp, prazo, notas) => { const tid = novoId(); d[campo] = tid; ef.push(() => salvar(p.id, 'tarefas', tid, { titulo, status: 'afazer', resp: resp || 'todos', prazo, notas, lista: [] }, true)); };
+    if (d.etapa === 'site' && !d.tarefa_amostra) novaTarefa('tarefa_amostra', `Site de amostra: ${d.nome}`, cfg.producao, addDays(hoje, cfg.prazo), [d.notas ? 'O cliente quer: ' + d.notas : '', [d.segmento, d.cidade].filter(Boolean).join(' · '), (d.anexos || []).length ? `Fotos e logo: ${(d.anexos || []).length} na ficha do cliente` : '', 'Quando terminar: Vendas > abrir o cliente > Site pronto (link e print do site inteiro).'].filter(Boolean).join('\n'));
+    if (d.etapa !== 'site') fechaTarefa(d.tarefa_amostra);
+    if (d.etapa === 'pronto' && !d.tarefa_mostrar) novaTarefa('tarefa_mostrar', `Mostrar o site: ${d.nome}`, d.resp, hoje, [d.site ? 'Site: ' + d.site : '', d.whats ? 'WhatsApp: ' + d.whats : '', 'Depois de mostrar: Vendas > abrir o cliente > Mostrei.'].filter(Boolean).join('\n'));
+    if (d.etapa !== 'pronto') fechaTarefa(d.tarefa_mostrar);
     if (d.etapa === 'fechado' && pago(d.entrada) && !faltaMaterial(d).length) { d.etapa = 'producao'; d.datas = { ...(d.datas || {}), producao: hoje }; add('Entrada e material completos → Produção'); }
     if (d.etapa === 'producao' && !d.tarefa_id) {
       d.prazo_site = addDays(hoje, cfg.prazo); const tid = novoId(); d.tarefa_id = tid;
@@ -1519,6 +1523,8 @@ body { overscroll-behavior-y: contain; }
       add(`Tarefa "Site de ${d.nome}" para ${nomeDe(p.id, cfg.producao)}, até ${dm(d.prazo_site)}`);
     }
     if (d.etapa === 'entregue') { fechaTarefa(d.tarefa_id); if (!d.entregue_em) d.entregue_em = hoje; if (d.manut && !d.manut_desde) d.manut_desde = ymAdd(hoje.slice(0, 7), 1); }
+    if (d.etapa === 'entregue' && aReceber(d) > 0 && !d.tarefa_cobrar) novaTarefa('tarefa_cobrar', `Cobrar os 50% finais: ${d.nome} (${brl0.format(aReceber(d))})`, d.resp, addDays(hoje, 1), [d.whats ? 'WhatsApp: ' + d.whats : '', 'Quando cair: Vendas > abrir o cliente > pagamento final.'].filter(Boolean).join('\n'));
+    if (pago(d.final)) fechaTarefa(d.tarefa_cobrar);
     const ex = d.extra; const exA = antes && antes.extra;
     if (ex && ex.status === 'aguardando' && !ex.tarefa_id) {
       const tid = novoId(); ex.tarefa_id = tid; add(`Pediu preço a ${nomeDe(p.id, cfg.producao)}: ${ex.pedido.slice(0, 60)}`);
@@ -1539,7 +1545,10 @@ body { overscroll-behavior-y: contain; }
     await salvar(p.id, 'leads', l.id, d, false); ef.forEach((f) => f());
     toast(`${d.nome}: ${ETQ[d.etapa]}`);
   }
-  function recebeuFinal(p, l) { salvaLead(p, l, { final: { valor: aReceber(l), em: HOJE() } }, `Recebeu os 50% finais (${brl0.format(aReceber(l))})`); toast('Pagamento final registrado'); }
+  function recebeuFinal(p, l) {
+    const t = l.tarefa_cobrar && docsDe(p.id).tarefas.find((x) => x.id === l.tarefa_cobrar); if (t && t.status !== 'feito') salvar(p.id, 'tarefas', t.id, { ...limpo(t), status: 'feito', feito_em: HOJE(), feito_por: S.uid }, false);
+    salvaLead(p, l, { final: { valor: aReceber(l), em: HOJE() } }, `Recebeu os 50% finais (${brl0.format(aReceber(l))})`); toast('Pagamento final registrado');
+  }
   function pagaMensal(p, l, ym = ymHoje()) {
     const pg = (l.manut_pagos || []).slice(); const i = pg.indexOf(ym); if (i >= 0) pg.splice(i, 1); else pg.push(ym);
     salvaLead(p, l, { manut_pagos: pg }, i >= 0 ? `Mensalidade de ${monthName(ym)} desmarcada` : `Recebeu a mensalidade de ${monthName(ym)}`);
@@ -1700,7 +1709,7 @@ body { overscroll-behavior-y: contain; }
     const ops = ms.slice(0, 3).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]);
     const rs = segField('Quem mostra o site ao cliente', 'nl-resp', ops, S.uid !== cfg.producao ? S.uid : outro || S.uid);
     const prod = quemNome(pid, cfg.producao);
-    const dica = el('p', 'vd-dica', `Ao salvar, ${prod === 'Você' ? 'você recebe' : prod + ' recebe'} para fazer o site de amostra em até ${plural(cfg.prazo, 'dia', 'dias')}.`);
+    const dica = el('p', 'vd-dica', `Ao salvar, ${prod === 'Você' ? 'você recebe' : prod + ' recebe'} a tarefa de fazer o site de amostra em até ${plural(cfg.prazo, 'dia', 'dias')}.`);
     sheet('Novo lead', [nome, r1, r2, qr, fot.el, rs, dica], async () => {
       const n = $('#nl-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#nl-nome').focus(); return false; }
       if (docsDe(pid).leads.some((x) => String(x.nome || '').trim().toLowerCase() === n.toLowerCase())) { toast(`"${n}" já está cadastrado`); return false; }
@@ -1708,7 +1717,8 @@ body { overscroll-behavior-y: contain; }
       const hoje = HOJE();
       const d = { nome: n, segmento: $('#nl-seg').value.trim(), cidade: $('#nl-cid').value.trim(), whats: $('#nl-wa').value.trim(), insta: $('#nl-ig').value.trim(), notas: $('#nl-quer').value.trim(), anexos: fot.get(),
         etapa: 'site', resp: $('#nl-resp').dataset.value || S.uid, pacote: '', valor: null, manut: false, material: {}, datas: { site: hoje }, hist: [{ em: new Date().toISOString(), por: S.uid, t: 'Lead cadastrado: fazer o site de amostra' }] };
-      await salvar(pid, 'leads', novoId(), d, true); toast(`${n}: ${prod === 'Você' ? 'você faz' : prod + ' faz'} o site`); return true;
+      const ef = aplicaRegras(p, null, d, () => {});
+      await salvar(pid, 'leads', novoId(), d, true); ef.forEach((f) => f()); toast(`${n}: ${prod === 'Você' ? 'você faz' : prod + ' faz'} o site`); return true;
     }, null, 'Cadastrar');
     setTimeout(() => { const f = $('#nl-nome'); if (f) f.focus(); }, 280);
   }
@@ -1735,17 +1745,6 @@ body { overscroll-behavior-y: contain; }
     });
   }
 
-  function linhaHoje(p, it, comProjeto) {
-    const r = el('div', 'vd-it');
-    const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, it.l));
-    tx.append(el('b', '', it.l.nome), el('span', 'vd-o', it.t));
-    const m = el('span', 'tf-m'); m.appendChild(el('span', 'pill ' + stCls(it.l.etapa), ETQ[it.l.etapa])); if (it.por) m.appendChild(el('span', it.atras ? 'atr' : '', it.por)); if (comProjeto) m.appendChild(el('span', '', '· ' + p.nome)); tx.appendChild(m);
-    const ac = el('div', 'vd-ac'); const wa = it.interno ? null : zap(it.l.whats);
-    const sl = it.l.etapa === 'pronto' && linkOk(it.l.site); if (sl) { const a = el('a', 'ic-btn'); a.href = sl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.innerHTML = IC_SITE; a.setAttribute('aria-label', 'Abrir o site de ' + it.l.nome); ac.appendChild(a); }
-    if (wa) { const a = el('a', 'ic-btn wa'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP; a.setAttribute('aria-label', 'Abrir o WhatsApp de ' + it.l.nome); ac.appendChild(a); }
-    if (it.acao) { const b = el('button', 'btn sm', it.acao[0]); b.type = 'button'; b.addEventListener('click', it.acao[1]); ac.appendChild(b); }
-    r.append(tx, ac); return r;
-  }
   function linhaLead(p, l) {
     const r = el('div', 'vd-it');
     const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.appendChild(el('b', '', l.nome));
@@ -1766,16 +1765,16 @@ body { overscroll-behavior-y: contain; }
     r.append(tx, ac); return r;
   }
 
-  // Vendas numa tela só: dinheiro no topo, o que fazer hoje, e todos os leads por etapa.
-  let vdTodos = false, vdDin = false, vdPerdidos = false;
+  // Vendas: dinheiro no topo e todos os leads por etapa. O que fazer fica na aba Tarefas.
+  let vdDin = false, vdPerdidos = false;
   const secao = (tit, n, sub) => { const s = el('section', 'sec'); const hh = el('div', 'sec-h'); const ht = el('div'); const h3 = el('h3', '', tit); if (n !== null && n !== undefined) h3.appendChild(el('span', 'vd-n', String(n))); ht.appendChild(h3); if (sub) ht.appendChild(el('p', 'sub', sub)); hh.appendChild(ht); s.appendChild(hh); return s; };
   function secVendas(p) {
-    const w = el('div'); const L = docsDe(p.id).leads; const hj = hojeVendas(p);
+    const w = el('div'); const L = docsDe(p.id).leads;
     const h = el('div', 'sec-h'); h.appendChild(el('h2', '', 'Vendas'));
     const ac = el('div', 'acoes'); const aj = el('button', 'ic-btn'); aj.type = 'button'; aj.innerHTML = IC_AJ; aj.setAttribute('aria-label', 'Ajustes de vendas: preços, prazo e quem faz os sites'); aj.addEventListener('click', () => openAjustesVendas(p));
     const nv = el('button', 'btn sm'); nv.type = 'button'; nv.innerHTML = IC.mais + '<span>Novo lead</span>'; nv.addEventListener('click', () => openLead(p, null)); ac.append(aj, nv); h.appendChild(ac); w.appendChild(h);
-    if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre cada cliente interessado. Quem faz os sites recebe para fazer a amostra, e o app avisa quem precisa fazer o quê: mostrar o site, proposta, material, entrega e cobrança.')); const b = el('button', 'btn', 'Cadastrar o primeiro lead'); b.type = 'button'; b.addEventListener('click', () => openLead(p, null)); v.appendChild(b); w.appendChild(v); return w; }
-    w.append(vdDinheiro(p), vdHoje(p, hj), vdLeads(p));
+    if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre cada cliente interessado. Quem faz os sites recebe a tarefa de fazer a amostra, e cada passo seguinte vira tarefa para quem precisa fazer.')); const b = el('button', 'btn', 'Cadastrar o primeiro lead'); b.type = 'button'; b.addEventListener('click', () => openLead(p, null)); v.appendChild(b); w.appendChild(v); return w; }
+    w.append(vdDinheiro(p), vdLeads(p));
     return w;
   }
   function vdDinheiro(p) {
@@ -1798,18 +1797,6 @@ body { overscroll-behavior-y: contain; }
     bloco('Entrou em ' + monthName(ym), mov.sort((x, y) => y.d.localeCompare(x.d)).map((x) => linha(x.l, `${x.t}: ${brl.format(x.v)}`, x.t === 'Mensalidade' ? 'manutenção' : dm(x.d))), 'Nada recebido neste mês ainda.');
     return w;
   }
-  function vdHoje(p, hj) {
-    const mine = hj.filter((x) => praMim(x.quem)); const outros = hj.filter((x) => !praMim(x.quem));
-    const s = secao('Fazer hoje', mine.length);
-    const ls = el('div', 'lista'); if (!mine.length) ls.appendChild(el('p', 'vazio', 'Nada para você hoje.')); mine.forEach((x) => ls.appendChild(linhaHoje(p, x))); s.appendChild(ls);
-    if (outros.length) {
-      const quem = [...new Set(outros.map((x) => x.quem))];
-      const nomes = quem.map((u) => nomeDe(p.id, u)).join(' e ');
-      const t = el('button', 'link vd-mais', vdTodos ? 'Esconder o que está com ' + nomes : `Ver o que está com ${nomes} (${outros.length})`); t.type = 'button'; t.addEventListener('click', () => { vdTodos = !vdTodos; render(); }); s.appendChild(t);
-      if (vdTodos) quem.forEach((u) => { const hh = el('div', 'vd-quem'); hh.appendChild(fotoUser(u, nomeDe(p.id, u))); hh.append(el('span', '', 'Com ' + nomeDe(p.id, u)), el('span', 'n', String(outros.filter((x) => x.quem === u).length))); s.appendChild(hh); const l2 = el('div', 'lista'); outros.filter((x) => x.quem === u).forEach((x) => l2.appendChild(linhaHoje(p, x))); s.appendChild(l2); });
-    }
-    return s;
-  }
   function vdLeads(p) {
     const L = docsDe(p.id).leads; const s = secao('Todos os leads', L.length);
     const bs = el('div', 'busca'); const q = el('input', 'field'); q.id = 'cd-q'; q.type = 'search'; q.placeholder = 'Buscar lead, ramo ou cidade'; q.setAttribute('aria-label', 'Buscar lead'); q.addEventListener('input', () => render()); bs.appendChild(q); s.appendChild(bs);
@@ -1829,15 +1816,6 @@ body { overscroll-behavior-y: contain; }
     if (!algum) s.appendChild(el('p', 'vazio', termo ? 'Nada encontrado.' : 'Nenhum lead aqui.'));
     return s;
   }
-  function cartaoVendas(p) {
-    const c = el('div', 'card'); const hh = el('div', 'sec-h'); hh.appendChild(el('h3', '', 'Vendas hoje')); const vt = el('button', 'link', 'Abrir'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${p.id}/vendas`)); hh.appendChild(vt); c.appendChild(hh);
-    const its = hojeVendas(p).filter((x) => praMim(x.quem));
-    if (!its.length) c.appendChild(el('p', 'sub', 'Nada pendente com você.'));
-    its.slice(0, 5).forEach((x) => { const mi = el('button', 'nt'); mi.type = 'button'; mi.style.padding = '8px 0'; mi.append(el('b', '', x.l.nome), el('p', '', x.t + (x.por ? ' · ' + x.por : ''))); mi.addEventListener('click', () => openLead(p, x.l)); c.appendChild(mi); });
-    if (its.length > 5) c.appendChild(el('p', 'sub', `e mais ${its.length - 5}`));
-    return c;
-  }
-
   /* ---------- métricas ---------- */
   const MET_PADRAO = [{ id: 'fat', nome: 'Faturamento', tipo: 'R$' }, { id: 'gas', nome: 'Gastos', tipo: 'R$' }, { id: 'cli', nome: 'Clientes ativos', tipo: 'n' }, { id: 'nov', nome: 'Clientes novos', tipo: 'n' }];
   const cfgMetricas = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'metricas'); return c && Array.isArray(c.lista) ? c.lista : MET_PADRAO; };
