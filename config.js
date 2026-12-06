@@ -8,5 +8,8 @@ window.PAINEL_CONFIG = {
   anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxwbnpjeHh4eXdha25naHhjcGFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDMzMTQsImV4cCI6MjEwODc3OTMxNH0.9Nudntqbrs-Dp7yFuUp-_o9rvW9eLvUrbwZMFVU7-0w',
   // Mude para true depois de ativar o login com Google no Supabase
   // (Authentication > Sign In / Providers > Google).
-  google: false
+  google: false,
+  // Endereço do site de prévias (repositório previas no GitHub Pages), ex.: 'https://nome.github.io/previas/'.
+  // Vazio: a aba Biblioteca pede para preencher. No teste local é usado /previas/ sozinho.
+  previas: 'https://previas-sites.github.io/previas/'
 };

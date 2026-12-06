@@ -557,6 +557,47 @@ body { overscroll-behavior-y: contain; }
 .ld-print { margin: 4px 0 8px; border-radius: 12px; overflow: hidden; background: var(--panel-2); }
 .ld-print a { display: block; } .ld-print img { display: block; width: 100%; max-height: 280px; object-fit: cover; object-position: top; }
 .ld-pac { display: flex; align-items: center; gap: 14px; }
+/* biblioteca de prévias */
+.pv-intro { margin: -4px 0 16px; }
+.pv-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; background: var(--accent-soft); font-weight: 600; }
+.pv-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.pv-cart { display: grid; gap: 12px; padding: 12px; }
+.pv-th { appearance: none; border: 0; padding: 0; cursor: pointer; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 11; background: var(--panel-2); display: block; width: 100%; }
+.pv-th img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .3s var(--ease); }
+.pv-th:hover img { transform: scale(1.03); }
+.pv-tx { display: grid; gap: 3px; padding: 0 4px; }
+.pv-ac { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html.pv-aberto, html.pv-aberto body { overflow: hidden; }
+.pv-ed { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: grid; grid-template-rows: auto 1fr; }
+.pv-ed-h { display: flex; align-items: center; gap: 12px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--sep); }
+.pv-ed-t { flex: 1; min-width: 0; display: grid; } .pv-ed-t small { color: var(--fg-2); font-size: 12px; }
+.pv-ed-c { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; min-height: 0; }
+.pv-form { overflow-y: auto; padding: 16px 16px 40px; border-right: 1px solid var(--sep); align-content: start; }
+.pv-vista { display: grid; grid-template-rows: auto 1fr; min-height: 0; padding: 12px; gap: 10px; }
+.pv-barra { display: flex; justify-content: center; } .pv-barra .row { margin: 0; }
+.pv-moldura { min-height: 0; display: flex; justify-content: center; }
+.pv-moldura iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #fff; box-shadow: var(--shadow); transition: width .25s var(--ease); }
+.pv-moldura.cel iframe { width: 390px; max-width: 100%; border-radius: 24px; }
+.pv-img { min-height: 54px; border-radius: 12px; background: var(--panel-2); display: grid; place-items: center; padding: 8px; }
+.pv-img img { max-height: 120px; max-width: 100%; object-fit: contain; border-radius: 8px; }
+.pv-tira { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; }
+.pv-op { appearance: none; border: 2px solid transparent; padding: 0; border-radius: 10px; overflow: hidden; width: 64px; height: 64px; flex: none; cursor: pointer; background: var(--panel-2); }
+.pv-op[aria-pressed="true"] { border-color: var(--accent); }
+.pv-op img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-cores { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pv-cores input[type="color"] { width: 44px; height: 36px; border: 0; padding: 0; background: none; cursor: pointer; }
+.pv-cor { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--sep); cursor: pointer; padding: 0; }
+.pv-servs { display: grid; gap: 8px; }
+.pv-serv { position: relative; display: grid; gap: 6px; padding: 10px; padding-right: 40px; border-radius: 12px; background: var(--panel); }
+.pv-serv .ld-x { top: 10px; right: 8px; background: var(--fill-2); color: var(--fg); }
+.pv-oculto { position: fixed; left: -20000px; top: 0; width: 1440px; height: 900px; border: 0; visibility: visible; pointer-events: none; }
+@media (max-width: 860px) {
+  .pv-ed { overflow-y: auto; display: block; }
+  .pv-ed-h { position: sticky; top: 0; z-index: 2; }
+  .pv-ed-c { display: block; }
+  .pv-form { overflow: visible; border-right: 0; }
+  .pv-vista { height: 80vh; }
+}
 </style>
 </head>
 <body>
@@ -736,8 +777,8 @@ body { overscroll-behavior-y: contain; }
   // a aba Vendas (CRM) só aparece nos projetos em que foi ligada
   const ocultasDe = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'secoes'); const l = c && Array.isArray(c.ocultas) ? c.ocultas.filter((k) => OPCIONAIS.includes(k) && k !== 'vendas') : []; if (!(c && c.vendas)) l.push('vendas'); return l; };
   const dadosSecoes = (oc) => ({ ocultas: oc.filter((k) => k !== 'vendas'), vendas: !oc.includes('vendas') });
-  const secoesDe = (pid) => { const o = ocultasDe(pid); return SECOES.filter(([k]) => !o.includes(k)); };
-  const SECOES = [['visao', 'Visão geral'], ['vendas', 'Vendas'], ['tarefas', 'Tarefas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['metas', 'Metas'], ['caderno', 'Caderno'], ['links', 'Links'], ['conversa', 'Conversa']];
+  const secoesDe = (pid) => { const o = ocultasDe(pid); return SECOES.filter(([k]) => !o.includes(k) && !(k === 'biblioteca' && o.includes('vendas'))); };
+  const SECOES = [['visao', 'Visão geral'], ['vendas', 'Vendas'], ['biblioteca', 'Biblioteca'],['tarefas', 'Tarefas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['metas', 'Metas'], ['caderno', 'Caderno'], ['links', 'Links'], ['conversa', 'Conversa']];
   const rota = () => { const m = /^#\/p\/([^/]+)(?:\/(\w+))?/.exec(location.hash); return m ? { pid: m[1], sec: SECOES.some((x) => x[0] === m[2]) ? m[2] : 'visao' } : { pid: null, sec: null }; };
   const naSaber = () => /^#\/saber/.test(location.hash);
   const vista = () => (/^#\/saber/.test(location.hash) ? 'saber' : /^#\/tarefas/.test(location.hash) ? 'tarefas' : /^#\/conversas/.test(location.hash) ? 'conversas' : rota().pid ? 'projeto' : 'inicio');
@@ -1203,7 +1244,7 @@ body { overscroll-behavior-y: contain; }
     if (!secoesDe(p.id).some(([k]) => k === sec)) sec = 'visao';
     secoesDe(p.id).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const corpo = el('div', 'corpo');
-    const fn = { visao: secVisao, vendas: secVendas, tarefas: secTarefas, campanhas: secCampanhas, metricas: secMetricas, metas: secMetas, caderno: secCaderno, links: secLinks, conversa: secConversa }[sec];
+    const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, tarefas: secTarefas, campanhas: secCampanhas, metricas: secMetricas, metas: secMetas, caderno: secCaderno, links: secLinks, conversa: secConversa }[sec];
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
@@ -1613,6 +1654,7 @@ body { overscroll-behavior-y: contain; }
       extra = el('div', 'acoes');
       const wa = zap(l.whats); if (wa) { const a = el('a', 'btn soft'); a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC_ZAP + '<span>Abrir o WhatsApp</span>'; extra.appendChild(a); }
       if (linkOk(l.site)) { const a = el('a', 'btn soft'); a.href = linkOk(l.site); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.innerHTML = IC_SITE + '<span>Abrir o site</span>'; extra.appendChild(a); }
+      if (pvBase() && (l.previa || l.etapa === 'site')) { const pb = el('button', 'btn soft'); pb.type = 'button'; pb.textContent = l.previa ? 'Editar a prévia' : 'Gerar prévia na Biblioteca'; pb.addEventListener('click', () => { fecharSheet(); if (l.previa) pvEditar(p, l); else pvGerarDoLead(p, l); }); extra.appendChild(pb); }
       const cl = el('button', 'btn claude'); cl.type = 'button'; cl.innerHTML = IC.claude + '<span>Pedir a mensagem ao Claude</span>';
       cl.addEventListener('click', () => pedirAoClaude(`Vendemos sites para pequenos negócios (Essencial ${brl0.format(cfg.precos.essencial)}, Completo ${brl0.format(cfg.precos.completo)}, manutenção ${brl0.format(cfg.precos.manut)}/mês, 50% de entrada e 50% na entrega, pronto em até ${cfg.prazo} dias depois da entrada e do material). Lead: ${l.nome}${l.segmento ? ' (' + l.segmento + ')' : ''}${l.cidade ? ' em ' + l.cidade : ''}. Etapa: ${ETQ[l.etapa]} desde ${dm(desdeEtapa(l))}. ${l.notas ? 'Anotações: ' + l.notas + '. ' : ''}Escreva a próxima mensagem de WhatsApp para ele, curta e natural, em português do Brasil.`));
       extra.appendChild(cl);
@@ -1727,7 +1769,9 @@ body { overscroll-behavior-y: contain; }
     const st = field('Link do site', 'sp-link', { type: 'url', inputmode: 'url', maxlength: '300', value: l.site || '', placeholder: 'Ex.: clinicaananutri.com.br', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const prt = campoPrint(l.print);
     const dica = el('p', 'vd-dica', `${quemNome(p.id, l.resp) === 'Você' ? 'Você recebe' : quemNome(p.id, l.resp) + ' recebe'} para mostrar ao cliente. O link abre no celular e no computador.`);
-    sheet('Site pronto: ' + l.nome, [st, prt.el, dica], async () => {
+    let bib = null;
+    if (pvBase() && !l.previa) { bib = el('button', 'btn soft'); bib.type = 'button'; bib.textContent = 'Gerar pela Biblioteca'; bib.addEventListener('click', () => { fecharSheet(); pvGerarDoLead(p, l); }); }
+    sheet('Site pronto: ' + l.nome, [bib, st, prt.el, dica], async () => {
       const site = linkOk($('#sp-link').value); if (!site) { toast(site === null ? 'Esse link do site não parece certo' : 'Coloque o link do site'); $('#sp-link').focus(); return false; }
       if (prt.ocupado()) { toast('Espere terminar de enviar'); return false; }
       if (!prt.get()) { toast('Coloque o print do site inteiro'); return false; }
@@ -1816,6 +1860,288 @@ body { overscroll-behavior-y: contain; }
     if (!algum) s.appendChild(el('p', 'vazio', termo ? 'Nada encontrado.' : 'Nenhum lead aqui.'));
     return s;
   }
+  /* ---------- biblioteca de prévias ---------- */
+  // Os modelos, o motor e a página pública ficam no repositório "previas" (GitHub Pages).
+  // Cada prévia é uma linha na tabela "previas" do Supabase; o link é <previas>/?p=<código>.
+  const PV = { cat: null, carregando: null, erro: '', tpl: new Map(), lead: null };
+  const pvBase = () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return location.origin + '/previas/'; const u = String((window.PAINEL_CONFIG || {}).previas || '').trim(); return u ? u.replace(/\/?$/, '/') : ''; };
+  const pvScript = (src) => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+  const pvLink = (slug) => pvBase() + '?p=' + slug;
+  const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const pvNicho = (s) => { s = semAcento(s); return /dent|odont|orto|sorriso|implant/.test(s) ? 'odonto' : /estet|harmoniz|pele|derma|botox|depil|spa\b/.test(s) ? 'estetica' : /salao|cabel|beleza|unha|manicure|barb|maqui|sobrancel|cilio/.test(s) ? 'salao' : ''; };
+  // código do link: nome + 4 letras sorteadas, para ninguém adivinhar a prévia de outro
+  const pvSlug = (n) => (semAcento(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'previa') + '-' + Math.random().toString(36).slice(2, 6);
+  // imagens da biblioteca ficam com o caminho relativo (funciona em qualquer endereço das prévias)
+  const pvAbs = (u) => (!u ? '' : /^https?:\/\//i.test(u) ? u : pvBase() + String(u).replace(/^\//, ''));
+  const pvRel = (u) => (u && pvBase() && u.startsWith(pvBase()) ? u.slice(pvBase().length) : u || '');
+  function pvCarrega() {
+    if (PV.cat) return Promise.resolve(PV.cat); if (PV.carregando) return PV.carregando;
+    const b = pvBase(); if (!b) { PV.erro = 'sem-base'; return Promise.resolve(null); }
+    PV.carregando = (async () => {
+      try { if (!window.Previa) await pvScript(b + 'motor.js'); PV.cat = await (await fetch(b + 'catalogo.json', { cache: 'no-cache' })).json(); PV.erro = ''; } catch (e) { PV.erro = 'falhou'; }
+      PV.carregando = null; render(); return PV.cat;
+    })();
+    return PV.carregando;
+  }
+  async function pvTemplate(id) {
+    if (!PV.tpl.has(id)) { const r = await fetch(`${pvBase()}templates/${id}/index.html`, { cache: 'no-cache' }); if (!r.ok) throw new Error('sem modelo'); PV.tpl.set(id, await r.text()); }
+    return PV.tpl.get(id);
+  }
+
+  function secBiblioteca(p) {
+    const w = el('div');
+    const h = el('div', 'sec-h'); h.appendChild(el('h2', '', 'Biblioteca')); w.appendChild(h);
+    w.appendChild(el('p', 'vd-dica pv-intro', 'Escolha um modelo, puxe os dados do lead e gere o link da prévia. O lead vai sozinho para "Site pronto", com o link e o print.'));
+    if (!pvBase()) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Falta o endereço das prévias'), document.createTextNode('Coloque o endereço do site de prévias em config.js, no campo "previas".')); w.appendChild(v); return w; }
+    if (!PV.cat) {
+      const v = el('div', 'card vazio');
+      if (PV.erro) { v.append(el('b', '', 'Não consegui abrir a biblioteca'), document.createTextNode('Confira a internet e tente de novo.')); const b = el('button', 'btn sm', 'Tentar de novo'); b.type = 'button'; b.addEventListener('click', () => { PV.erro = ''; pvCarrega(); render(); }); v.appendChild(b); }
+      else { v.appendChild(el('b', '', 'Abrindo a biblioteca…')); pvCarrega(); }
+      w.appendChild(v); return w;
+    }
+    const L = docsDe(p.id).leads; const escolhendo = PV.lead && L.find((x) => x.id === PV.lead);
+    if (escolhendo) { const c = el('div', 'card pv-aviso'); c.append(el('span', '', `Escolha o modelo para ${escolhendo.nome}.`)); const x = el('button', 'link', 'Cancelar'); x.type = 'button'; x.addEventListener('click', () => { PV.lead = null; render(); }); c.appendChild(x); w.appendChild(c); }
+    const esperando = L.filter((l) => l.etapa === 'site' && !l.previa);
+    if (esperando.length && !escolhendo) {
+      const s = secao('Esperando prévia', esperando.length); const ls = el('div', 'lista');
+      esperando.forEach((l) => {
+        const r = el('div', 'vd-it'); const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.appendChild(el('b', '', l.nome));
+        const sub = [l.segmento, l.cidade].filter(Boolean).join(' · '); if (sub) tx.appendChild(el('span', 'vd-s', sub));
+        const bt = el('button', 'btn sm', 'Gerar prévia'); bt.type = 'button'; bt.addEventListener('click', () => pvGerarDoLead(p, l)); r.append(tx, bt); ls.appendChild(r);
+      });
+      s.appendChild(ls); w.appendChild(s);
+    }
+    PV.cat.nichos.forEach((n) => {
+      const ts = PV.cat.templates.filter((t) => t.nicho === n.id); const s = secao(n.nome, ts.length || null);
+      const g = el('div', 'pv-grade');
+      if (!ts.length) g.appendChild(el('p', 'vd-dica', 'Modelos deste nicho em breve.'));
+      ts.forEach((t) => {
+        const c = el('div', 'card pv-cart');
+        const th = el('button', 'pv-th'); th.type = 'button'; th.setAttribute('aria-label', 'Usar o modelo ' + t.nome); th.addEventListener('click', () => openGerador(p, t));
+        if (t.thumb) { const im = el('img'); im.src = pvAbs(t.thumb); im.alt = ''; im.loading = 'lazy'; th.appendChild(im); }
+        const tx = el('div', 'pv-tx'); tx.append(el('b', '', t.nome)); if (t.descricao) tx.appendChild(el('span', 'vd-s', t.descricao));
+        const ac = el('div', 'pv-ac'); const u = el('button', 'btn sm', 'Usar este modelo'); u.type = 'button'; u.addEventListener('click', () => openGerador(p, t));
+        const v = el('a', 'btn soft sm', 'Ver'); v.href = pvBase() + '?demo=' + encodeURIComponent(t.id); v.target = '_blank'; v.rel = 'noopener'; ac.append(u, v);
+        c.append(th, tx, ac); g.appendChild(c);
+      });
+      s.appendChild(g); w.appendChild(s);
+    });
+    const feitas = L.filter((l) => l.previa);
+    if (feitas.length) {
+      const s = secao('Prévias feitas', feitas.length); const ls = el('div', 'lista');
+      feitas.forEach((l) => {
+        const r = el('div', 'vd-it'); const tx = el('button', 'vd-tx'); tx.type = 'button'; tx.addEventListener('click', () => openLead(p, l)); tx.append(el('b', '', l.nome), el('span', 'vd-s', ETQ[l.etapa] || ''));
+        const ed = el('button', 'btn soft sm', 'Editar'); ed.type = 'button'; ed.addEventListener('click', () => pvEditar(p, l));
+        const ab = el('a', 'btn soft sm', 'Abrir'); ab.href = pvLink(l.previa); ab.target = '_blank'; ab.rel = 'noopener'; r.append(tx, ed, ab); ls.appendChild(r);
+      });
+      s.appendChild(ls); w.appendChild(s);
+    }
+    return w;
+  }
+  // do lead direto para o modelo: se o nicho só tem um modelo, abre ele; senão, pede para escolher
+  async function pvGerarDoLead(p, l) {
+    if (l.previa) return pvEditar(p, l);
+    await pvCarrega(); if (!PV.cat) { toast('Não consegui abrir a biblioteca'); return; }
+    const ts = PV.cat.templates.filter((t) => t.nicho === pvNicho(l.segmento));
+    if (ts.length === 1) return openGerador(p, ts[0], l);
+    PV.lead = l.id; ir(`#/p/${p.id}/biblioteca`); render();
+  }
+  async function pvEditar(p, l) {
+    await pvCarrega(); if (!PV.cat) { toast('Não consegui abrir a biblioteca'); return; }
+    const { data, error } = await S.sb.from('previas').select('slug,template,dados,vendedor_whats').eq('slug', l.previa).maybeSingle();
+    const t = data && PV.cat.templates.find((x) => x.id === data.template);
+    if (error || !t) { toast('Não achei essa prévia. Escolha o modelo de novo.'); PV.lead = l.id; ir(`#/p/${p.id}/biblioteca`); render(); return; }
+    openGerador(p, t, l, data);
+  }
+  // logo e fotos: reduz no aparelho e mantém o fundo transparente da logo
+  async function pvEnviarImg(file, larg) {
+    if (!file || !/^image\//.test(file.type || '')) { toast('Escolha uma imagem'); return ''; }
+    if (file.size > 15 * 1048576) { toast('Imagem grande demais (máximo 15 MB)'); return ''; }
+    let bmp; try { bmp = await createImageBitmap(file); } catch (e) { toast('Não consegui abrir essa imagem'); return ''; }
+    const esc = Math.min(1, larg / bmp.width); const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * esc); cv.height = Math.round(bmp.height * esc); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    let blob = await new Promise((r) => cv.toBlob(r, 'image/webp', 0.86)); let ext = 'webp';
+    if (!blob || blob.type !== 'image/webp') { blob = await new Promise((r) => cv.toBlob(r, 'image/png')); ext = 'png'; }
+    const caminho = `${S.uid}/previas/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const { error } = await S.sb.storage.from('neg-imagens').upload(caminho, blob, { contentType: blob.type, upsert: false });
+    if (error) { toast('Não consegui enviar a imagem'); return ''; }
+    return S.sb.storage.from('neg-imagens').getPublicUrl(caminho).data.publicUrl;
+  }
+
+  // editor da prévia: dados à esquerda, site ao vivo à direita
+  async function openGerador(p, t, lead, ex) {
+    if (!window.Previa) await pvCarrega();
+    let tpl; try { if (!window.Previa) throw new Error('sem motor'); tpl = await pvTemplate(t.id); } catch (e) { toast('Não consegui abrir o modelo'); return; }
+    if (!lead && PV.lead) lead = docsDe(p.id).leads.find((x) => x.id === PV.lead) || null;
+    PV.lead = null; render();
+    const copia = (o) => JSON.parse(JSON.stringify(o || {}));
+    const D = ex && ex.dados ? copia(ex.dados) : copia(t.padrao);
+    D.cores = D.cores || {}; D.fotos = D.fotos || {}; D.servicos = D.servicos || [];
+    let slug = (ex && ex.slug) || (lead && lead.previa) || '';
+    const cfgRaw = docsDe(p.id).config.find((x) => x.id === 'vendas') || {};
+    let vendedor = (ex && ex.vendedor_whats) || cfgRaw.whats_venda || '';
+    const doLead = (l) => { D.nome = l.nome || D.nome; D.cidade = l.cidade || ''; D.whats = l.whats || ''; D.insta = l.insta || ''; };
+    if (lead && !ex) doLead(lead);
+
+    const raiz = el('div', 'pv-ed'); raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Prévia: ' + t.nome);
+    const topo = el('div', 'pv-ed-h');
+    const fechar = el('button', 'link', 'Fechar'); fechar.type = 'button';
+    const tit = el('div', 'pv-ed-t'); tit.append(el('b', '', t.nome), el('small', '', (PV.cat.nichos.find((n) => n.id === t.nicho) || {}).nome || ''));
+    const exp = el('button', 'btn soft sm', 'Exportar .zip'); exp.type = 'button'; exp.title = 'Baixar o site pronto para publicar';
+    const gerar = el('button', 'btn', slug ? 'Atualizar prévia' : 'Gerar prévia'); gerar.type = 'button';
+    const acs = el('div', 'acoes'); acs.append(exp, gerar); topo.append(fechar, tit, acs);
+    const fecharEd = () => { raiz.remove(); document.documentElement.classList.remove('pv-aberto'); };
+    fechar.addEventListener('click', fecharEd);
+
+    // vista ao vivo (mantém a rolagem quando o site é redesenhado)
+    const vista = el('div', 'pv-vista'); const barra = el('div', 'pv-barra');
+    const disp = segField('', 'pv-disp', [['pc', 'Computador'], ['cel', 'Celular']], 'pc'); barra.appendChild(disp);
+    const moldura = el('div', 'pv-moldura'); const fr = el('iframe'); fr.title = 'Prévia ao vivo'; fr.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox'); moldura.appendChild(fr); vista.append(barra, moldura);
+    $('.seg', disp).addEventListener('change', (e) => moldura.classList.toggle('cel', e.target.dataset.value === 'cel'));
+    let sy = 0, tm = null;
+    fr.addEventListener('load', () => { try { fr.contentWindow.scrollTo(0, sy); } catch (e) { /* sem acesso */ } });
+    const desenha = () => { try { sy = fr.contentWindow.scrollY || 0; } catch (e) { sy = 0; } fr.srcdoc = Previa.render(tpl, D, pvBase(), t); };
+    const atualiza = () => { clearTimeout(tm); tm = setTimeout(desenha, 220); };
+
+    // formulário
+    const form = el('form', 'form pv-form'); form.addEventListener('submit', (e) => e.preventDefault());
+    const leads = docsDe(p.id).leads.filter((l) => l.etapa !== 'perdido').sort((a, b) => (a.etapa === 'site' ? 0 : 1) - (b.etapa === 'site' ? 0 : 1) || String(a.nome).localeCompare(String(b.nome)));
+    const lr = el('div', 'row'); const ll = el('label', '', 'Lead'); ll.htmlFor = 'pv-lead'; const ls = el('select', 'field'); ls.id = 'pv-lead';
+    ls.appendChild(new Option('Sem lead (só testar o modelo)', '')); leads.forEach((l) => ls.appendChild(new Option(l.nome + (l.etapa === 'site' ? ' · esperando prévia' : ''), l.id)));
+    ls.value = lead ? lead.id : ''; lr.append(ll, ls);
+    const CAMPOS = [];
+    const campo = (rot, k, at = {}) => { const r = field(rot, 'pv-' + k, { value: D[k] || '', ...at }); const i = $('input, textarea', r); i.addEventListener('input', () => { D[k] = i.value; atualiza(); }); CAMPOS.push([k, i]); return r; };
+    const nome = campo('Nome do negócio', 'nome', { maxlength: '80' });
+    const r1 = el('div', 'row2'); r1.append(campo('Cidade', 'cidade', { maxlength: '60' }), campo('WhatsApp', 'whats', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999' }));
+    const r2 = el('div', 'row2'); r2.append(campo('Instagram', 'insta', { maxlength: '60', placeholder: '@perfil' }), campo('Horário', 'horario', { maxlength: '120' }));
+    const end = campo('Endereço (mostra o mapa)', 'endereco', { maxlength: '160', placeholder: 'Rua, número, bairro' });
+    const r3 = el('div', 'row2'); r3.append(campo('Responsável', 'responsavel', { maxlength: '80', placeholder: 'Ex.: Dra. Ana Souza' }), campo('Registro', 'registro', { maxlength: '40', placeholder: 'Ex.: CRO-SP 12345' }));
+
+    // imagens: do lead, do banco do nicho ou enviadas agora
+    const opcoes = () => [...((lead && lead.anexos) || []).filter((a) => a && a.tipo === 'img' && nossoArq(a.url)).map((a) => a.url), ...(t.fotos || []).map(pvAbs)];
+    const campoImg = (rot, get, set, larg, vazio) => {
+      const r = el('div', 'row'); r.appendChild(el('span', 'lbl', rot));
+      const atual = el('div', 'pv-img'); const tira = el('div', 'pv-tira');
+      const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
+      const env = el('button', 'btn soft sm'); env.type = 'button'; env.innerHTML = IC.mais + '<span>Enviar imagem</span>'; env.addEventListener('click', () => fi.click());
+      const tirar = el('button', 'link', 'Tirar'); tirar.type = 'button'; tirar.addEventListener('click', () => { set(''); des(); });
+      fi.addEventListener('change', async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return; env.disabled = true; $('span', env).textContent = 'Enviando…'; const u = await pvEnviarImg(f, larg); env.disabled = false; $('span', env).textContent = 'Enviar imagem'; if (u) { set(u); des(); } });
+      const des = () => {
+        const v = pvAbs(get()); atual.replaceChildren();
+        if (v) { const im = el('img'); im.src = v; im.alt = rot; atual.appendChild(im); } else atual.appendChild(el('span', 'vd-s', vazio));
+        tirar.hidden = !v; tira.replaceChildren();
+        opcoes().forEach((u) => { const b = el('button', 'pv-op'); b.type = 'button'; b.setAttribute('aria-pressed', String(u === v)); b.setAttribute('aria-label', 'Usar esta imagem em ' + rot); const im = el('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; b.appendChild(im); b.addEventListener('click', () => { set(u); des(); }); tira.appendChild(b); });
+        tira.hidden = !tira.children.length;
+      };
+      const ac = el('div', 'pv-ac'); ac.append(env, tirar); r.append(atual, tira, ac, fi); des(); return { el: r, des };
+    };
+    const ci = el('input'); ci.type = 'color'; ci.value = /^#[0-9a-f]{6}$/i.test(D.cores.primaria || '') ? D.cores.primaria : '#1f8a9e'; ci.setAttribute('aria-label', 'Cor principal');
+    const poeCor = (c) => { D.cores.primaria = c; ci.value = c; atualiza(); };
+    const corDaLogo = async (avisa) => { if (!D.logo) { if (avisa) toast('Coloque a logo primeiro'); return; } try { const c = await Previa.corDaLogo(pvAbs(D.logo)); if (c) { poeCor(c); if (avisa) toast('Cor tirada da logo'); } else if (avisa) toast('A logo não tem uma cor forte. Escolha à mão.'); } catch (e) { if (avisa) toast('Não consegui ler a cor da logo'); } };
+    const logo = campoImg('Logo', () => D.logo, (u) => { D.logo = pvRel(u); atualiza(); if (u) corDaLogo(false); }, 800, 'Sem logo: o nome aparece em letras');
+    const cr = el('div', 'row'); cr.appendChild(el('span', 'lbl', 'Cor principal'));
+    const cw = el('div', 'pv-cores'); cw.appendChild(ci); ci.addEventListener('input', () => poeCor(ci.value));
+    ['#1f8a9e', '#2563eb', '#0f766e', '#7c3aed', '#db2777', '#b45309', '#334155'].forEach((c) => { const b = el('button', 'pv-cor'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Usar a cor ' + c); b.addEventListener('click', () => poeCor(c)); cw.appendChild(b); });
+    const dl = el('button', 'link', 'Tirar da logo'); dl.type = 'button'; dl.addEventListener('click', () => corDaLogo(true)); cw.appendChild(dl); cr.appendChild(cw);
+    const hero = campoImg('Foto do topo', () => D.fotos.hero, (u) => { D.fotos.hero = pvRel(u); atualiza(); }, 1600, 'Sem foto: mostra um desenho na cor da marca');
+    const sobre = campoImg('Foto da clínica', () => D.fotos.sobre, (u) => { D.fotos.sobre = pvRel(u); atualiza(); }, 1400, 'Sem foto: mostra um desenho na cor da marca');
+
+    // serviços
+    const sr = el('div', 'row'); sr.appendChild(el('span', 'lbl', 'Serviços'));
+    const sl = el('div', 'pv-servs'); const add = el('button', 'btn soft sm'); add.type = 'button'; add.innerHTML = IC.mais + '<span>Adicionar serviço</span>';
+    const desS = () => {
+      sl.replaceChildren();
+      D.servicos.forEach((s, i) => {
+        const c = el('div', 'pv-serv');
+        const n = el('input', 'field'); n.value = s.nome || ''; n.placeholder = 'Nome do serviço'; n.maxLength = 60; n.setAttribute('aria-label', 'Nome do serviço ' + (i + 1)); n.addEventListener('input', () => { s.nome = n.value; atualiza(); });
+        const d = el('textarea', 'field'); d.rows = 2; d.value = s.desc || ''; d.placeholder = 'Descrição curta'; d.maxLength = 200; d.setAttribute('aria-label', 'Descrição do serviço ' + (i + 1)); d.addEventListener('input', () => { s.desc = d.value; atualiza(); });
+        const x = el('button', 'ld-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + (s.nome || 'o serviço')); x.addEventListener('click', () => { D.servicos.splice(i, 1); desS(); atualiza(); });
+        c.append(n, d, x); sl.appendChild(c);
+      });
+      add.disabled = D.servicos.length >= 9;
+    };
+    add.addEventListener('click', () => { D.servicos.push({ nome: '', desc: '', ic: 'dente' }); desS(); const ns = $$('.pv-serv input', sl); if (ns.length) ns[ns.length - 1].focus(); });
+    desS(); sr.append(sl, add);
+
+    const vd = field('WhatsApp de quem vende (botão "Quero este site" na prévia)', 'pv-vend', { inputmode: 'tel', maxlength: '30', value: vendedor, placeholder: '(11) 99999-9999' });
+    $('input', vd).addEventListener('input', (e) => { vendedor = e.target.value.trim(); });
+
+    ls.addEventListener('change', () => {
+      lead = docsDe(p.id).leads.find((x) => x.id === ls.value) || null;
+      if (lead) { slug = lead.previa || slug; doLead(lead); CAMPOS.forEach(([k, i]) => { i.value = D[k] || ''; }); }
+      [logo, hero, sobre].forEach((c) => c.des()); gerar.textContent = slug ? 'Atualizar prévia' : 'Gerar prévia'; atualiza();
+    });
+    form.append(lr, nome, r1, r2, logo.el, cr, hero.el, sobre.el, end, r3, sr, vd);
+    const corpo = el('div', 'pv-ed-c'); corpo.append(form, vista);
+    raiz.append(topo, corpo); document.body.appendChild(raiz); document.documentElement.classList.add('pv-aberto');
+    desenha(); setTimeout(() => ls.focus(), 60);
+
+    exp.addEventListener('click', async () => { exp.disabled = true; exp.textContent = 'Exportando…'; await pvExportar(Previa.render(tpl, D, pvBase(), t), D.nome); exp.disabled = false; exp.textContent = 'Exportar .zip'; });
+    gerar.addEventListener('click', async () => {
+      if (!String(D.nome || '').trim()) { toast('Escreva o nome do negócio'); $('#pv-nome').focus(); return; }
+      const txt0 = gerar.textContent; gerar.disabled = true; gerar.textContent = 'Salvando…';
+      try {
+        if (!slug) slug = pvSlug(D.nome);
+        const dados = copia(D); dados.servicos = dados.servicos.filter((s) => String(s.nome || '').trim());
+        const { error } = await S.sb.from('previas').upsert({ slug, projeto_id: p.id, lead_id: lead ? lead.id : null, template: t.id, dados, vendedor_whats: vendedor || null }, { onConflict: 'slug' });
+        if (error) throw error;
+        if (vendedor !== (cfgRaw.whats_venda || '')) salvar(p.id, 'config', 'vendas', { ...limpo(cfgRaw), whats_venda: vendedor }, !docsDe(p.id).config.some((x) => x.id === 'vendas'));
+        const link = pvLink(slug);
+        if (!lead) { fecharEd(); pvPronto(link, null); return; }
+        gerar.textContent = 'Tirando o print…';
+        const prt = await pvPrint(Previa.render(tpl, dados, pvBase(), t));
+        const atual = docsDe(p.id).leads.find((x) => x.id === lead.id) || lead;
+        const mud = { site: link, previa: slug, ...(prt ? { print: prt } : {}) };
+        fecharEd();
+        if (atual.etapa === 'site' && prt) { await avancar(p, atual, 'pronto', mud); pvPronto(link, atual); return; }
+        await salvaLead(p, atual, mud, atual.previa ? 'Prévia atualizada' : 'Prévia gerada na Biblioteca');
+        if (atual.etapa === 'site') { openSitePronto(p, { ...atual, ...mud }); toast('Não consegui tirar o print. Ponha o print à mão.'); return; }
+        pvPronto(link, atual); if (!prt) toast('Prévia atualizada, mas sem print novo');
+      } catch (e) { toast('Não consegui salvar a prévia'); gerar.disabled = false; gerar.textContent = txt0; }
+    });
+  }
+  function pvPronto(link, l) {
+    const lk = field('Link da prévia', 'pvp-link', { value: link, readonly: 'readonly' });
+    const ac = el('div', 'acoes');
+    const cp = el('button', 'btn', 'Copiar o link'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado'); } catch (e) { $('#pvp-link').select(); } });
+    const ab = el('a', 'btn soft', 'Abrir a prévia'); ab.href = link; ab.target = '_blank'; ab.rel = 'noopener'; ac.append(cp, ab);
+    sheet('Prévia pronta', [el('p', 'vd-dica', l ? `Link e print salvos na ficha de ${l.nome}. ${quemNome(currentPid(), l.resp) === 'Você' ? 'Você manda' : quemNome(currentPid(), l.resp) + ' manda'} o link para o cliente.` : 'Prévia salva. Este link funciona no celular e no computador.'), lk], null, ac);
+  }
+  const currentPid = () => rota().pid;
+  // print do site inteiro na largura de computador (1440 px), num quadro escondido
+  async function pvPrint(html) {
+    const fr = el('iframe', 'pv-oculto'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+    try {
+      if (!window.html2canvas) await pvScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+      document.body.appendChild(fr);
+      await new Promise((ok) => { fr.onload = ok; fr.srcdoc = html.replace(/<iframe[^>]*google\.com\/maps[^>]*><\/iframe>/g, ''); });
+      const doc = fr.contentDocument; try { await doc.fonts.ready; } catch (e) { /* sem fontes */ }
+      await Promise.all([...doc.images].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+      const st = doc.createElement('style'); st.textContent = '.zap{display:none!important}*{transition:none!important;box-shadow:none!important}'; // sombras saem tortas no print doc.head.appendChild(st);
+      fr.style.height = doc.documentElement.scrollHeight + 'px'; await new Promise((r) => setTimeout(r, 150));
+      const H = Math.min(doc.documentElement.scrollHeight, 16000);
+      const cv = await window.html2canvas(doc.documentElement, { useCORS: true, backgroundColor: '#ffffff', width: 1440, height: H, windowWidth: 1440, windowHeight: H, scale: 1, logging: false });
+      const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.85)); if (!blob) return null;
+      return await enviarAnexo(new File([blob], 'print-previa.jpg', { type: 'image/jpeg' }), 'leads', 1440);
+    } catch (e) { return null; } finally { fr.remove(); }
+  }
+  // site completo num .zip (index.html + imagens), para publicar quando o cliente fechar
+  async function pvExportar(html, nome) {
+    try {
+      if (!window.JSZip) await pvScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+      const zip = new window.JSZip(); const pasta = zip.folder('img'); const feitos = new Map(); let i = 0;
+      const urls = [...html.matchAll(/<img[^>]+src="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
+      for (const u of urls) {
+        if (feitos.has(u)) continue;
+        try { const r = await fetch(u.replace(/&amp;/g, '&')); if (!r.ok) continue; const b = await r.blob(); const ext = ((b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '').slice(0, 4)) || 'jpg'; i++; pasta.file(`${i}.${ext}`, b); feitos.set(u, `img/${i}.${ext}`); } catch (e) { /* fica o endereço de fora */ }
+      }
+      feitos.forEach((loc, u) => { html = html.split(`src="${u}"`).join(`src="${loc}"`); });
+      zip.file('index.html', html);
+      const blob = await zip.generateAsync({ type: 'blob' }); const a = el('a'); a.href = URL.createObjectURL(blob);
+      a.download = (semAcento(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { toast('Não consegui exportar o site'); }
+  }
+
   /* ---------- métricas ---------- */
   const MET_PADRAO = [{ id: 'fat', nome: 'Faturamento', tipo: 'R$' }, { id: 'gas', nome: 'Gastos', tipo: 'R$' }, { id: 'cli', nome: 'Clientes ativos', tipo: 'n' }, { id: 'nov', nome: 'Clientes novos', tipo: 'n' }];
   const cfgMetricas = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'metricas'); return c && Array.isArray(c.lista) ? c.lista : MET_PADRAO; };
