@@ -1986,8 +1986,6 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     const D = ex && ex.dados ? copia(ex.dados) : copia(t.padrao);
     D.cores = D.cores || {}; D.fotos = D.fotos || {}; D.servicos = D.servicos || [];
     let slug = (ex && ex.slug) || (lead && lead.previa) || '';
-    const cfgRaw = docsDe(p.id).config.find((x) => x.id === 'vendas') || {};
-    let vendedor = (ex && ex.vendedor_whats) || cfgRaw.whats_venda || '';
     const doLead = (l) => { D.nome = l.nome || D.nome; D.cidade = l.cidade || ''; D.whats = l.whats || ''; D.insta = l.insta || ''; };
     if (lead && !ex) doLead(lead);
 
@@ -2073,15 +2071,12 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     add.addEventListener('click', () => { D.servicos.push({ nome: '', desc: '', ic: 'dente' }); desS(); const ns = $$('.pv-serv input', sl); if (ns.length) ns[ns.length - 1].focus(); });
     desS(); sr.append(sl, add);
 
-    const vd = field('WhatsApp de quem vende (botão "Quero este site" na prévia)', 'pv-vend', { inputmode: 'tel', maxlength: '30', value: vendedor, placeholder: '(11) 99999-9999' });
-    $('input', vd).addEventListener('input', (e) => { vendedor = e.target.value.trim(); });
-
     ls.addEventListener('change', () => {
       lead = docsDe(p.id).leads.find((x) => x.id === ls.value) || null;
       if (lead) { slug = lead.previa || slug; doLead(lead); CAMPOS.forEach(([k, i]) => { i.value = D[k] || ''; }); }
       [logo, hero, sobre].forEach((c) => c.des()); gerar.textContent = slug ? 'Atualizar prévia' : 'Gerar prévia'; atualiza();
     });
-    form.append(lr, nome, r1, r2, logo.el, cr, hero.el, sobre.el, end, r3, sr, vd);
+    form.append(lr, nome, r1, r2, logo.el, cr, hero.el, sobre.el, end, r3, sr);
     const corpo = el('div', 'pv-ed-c'); corpo.append(form, vista);
     raiz.append(topo, corpo); document.body.appendChild(raiz); document.documentElement.classList.add('pv-aberto');
     desenha(); setTimeout(() => ls.focus(), 60);
@@ -2093,9 +2088,8 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       try {
         if (!slug) slug = pvSlug(D.nome);
         const dados = copia(D); dados.servicos = dados.servicos.filter((s) => String(s.nome || '').trim());
-        const { error } = await S.sb.from('previas').upsert({ slug, projeto_id: p.id, lead_id: lead ? lead.id : null, template: t.id, dados, vendedor_whats: vendedor || null }, { onConflict: 'slug' });
+        const { error } = await S.sb.from('previas').upsert({ slug, projeto_id: p.id, lead_id: lead ? lead.id : null, template: t.id, dados, vendedor_whats: null }, { onConflict: 'slug' });
         if (error) throw error;
-        if (vendedor !== (cfgRaw.whats_venda || '')) salvar(p.id, 'config', 'vendas', { ...limpo(cfgRaw), whats_venda: vendedor }, !docsDe(p.id).config.some((x) => x.id === 'vendas'));
         const link = pvLink(slug);
         if (!lead) { fecharEd(); pvPronto(link, null); return; }
         gerar.textContent = 'Tirando o print…';
