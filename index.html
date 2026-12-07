@@ -728,17 +728,17 @@ h1, h2 { letter-spacing: -.02em; }
   .lat-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lat-it .lat-pic { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
   .lat-it .lat-av { width: 28px; height: 28px; font-size: 12px; }
-  .lat-it.aberto { font-weight: 800; }
   .lat-it.fraco { color: var(--fg-2); font-weight: 600; } .lat-it.fraco .lat-ic { color: var(--fg-2); }
-  .lat-sub { display: grid; gap: 1px; margin: 2px 0 6px 26px; padding-left: 12px; border-left: 1px solid var(--sep); }
-  .lat-sub .lat-it { min-height: 38px; font-size: 14px; font-weight: 600; color: var(--fg-2); }
-  .lat-sub .lat-it[aria-current="page"] { color: var(--fg); font-weight: 800; }
-  .lat-sub .lat-chat { color: var(--fg); }
-  .lat-sub .lat-chat .lat-ic { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: #fff; }
-  .lat-sub .lat-chat .lat-ic svg { width: 16px; height: 16px; }
   /* o conteúdo ocupa o resto da tela */
   .wrap { max-width: none; margin: 0 0 0 252px; padding: 28px clamp(24px, 3vw, 48px) 48px; }
-  .menu-btn, .head .tabs, .nav-sec { display: none !important; }
+  .menu-btn, .head .tabs { display: none !important; }
+  .nav-sec { position: sticky; top: 0; z-index: 25; display: flex; gap: 4px; margin: 0 calc(-1 * clamp(24px, 3vw, 48px)) 0; padding: 0 clamp(24px, 3vw, 48px); background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--sep); border-radius: 0; overflow-x: auto; }
+  .nav-sec button { min-height: 52px; padding: 0 16px; border-radius: 0; background: none; color: var(--fg-2); font-size: 15px; font-weight: 700; box-shadow: inset 0 -2px 0 transparent; }
+  .nav-sec button:hover { color: var(--fg); }
+  .nav-sec button[aria-current="page"] { background: none; color: var(--fg); box-shadow: inset 0 -2px 0 var(--fg); }
+  .nav-sec button:active { transform: none; }
+  .head { margin-bottom: 10px; }
+  .ph { margin-bottom: 4px; }
   .head-l { padding-left: 0; }
   .vg-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
 }
@@ -752,7 +752,7 @@ h1, h2 { letter-spacing: -.02em; }
   .vd-grps { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: 8px 24px; align-items: start; }
   .vd-grp .vd-eh small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (min-width: 90rem) { .wrap { padding-left: 56px; padding-right: 56px; } }
+@media (min-width: 90rem) { .wrap { padding-left: 56px; padding-right: 56px; } .nav-sec { margin: 0 -56px; padding: 0 56px; } }
 </style>
 </head>
 <body>
@@ -989,10 +989,7 @@ h1, h2 { letter-spacing: -.02em; }
     const pj = el('div', 'lat-grupo'); pj.appendChild(el('p', 'lat-tit', 'Projetos'));
     S.projetos.forEach((p) => {
       const aberto = r.pid === p.id; const ic = fotoEl(p.foto, p.nome, p.cor, 'proj-ic lat-pic');
-      pj.appendChild(it(ic, p.nome, () => ir(`#/p/${p.id}`), aberto && false, aberto ? 0 : naoLidas(p.id), aberto ? 'aberto' : ''));
-      if (aberto) { const sub = el('div', 'lat-sub'); const sec = secoesDe(p.id).some(([k]) => k === r.sec) ? r.sec : 'visao';
-        secoesDe(p.id).forEach(([k, n]) => { const c = k === 'conversa' ? naoLidas(p.id) : k === 'saber' ? novosSaber(p.id) : 0; sub.appendChild(it(k === 'conversa' ? IC2.conversa : '', n, () => ir(`#/p/${p.id}/${k}`), sec === k, sec === k ? 0 : c, k === 'conversa' ? 'lat-chat' : 'lat-sec')); });
-        pj.appendChild(sub); }
+      pj.appendChild(it(ic, p.nome, () => ir(`#/p/${p.id}`), aberto, naoLidas(p.id)));
     });
     pj.append(it(IC.mais, 'Novo projeto', () => openProjeto(null), false, 0, 'fraco'), it(IC2.codigo, 'Entrar com código', openEntrar, false, 0, 'fraco'));
     const base = el('div', 'lat-grupo lat-base');
@@ -1367,13 +1364,14 @@ h1, h2 { letter-spacing: -.02em; }
     const fotoR = escolhaImagem('Foto ou ícone', 'pj-foto', 'foto', p.foto, () => $('#pj-nome').value || 'P', () => $('#pj-cor').dataset.value);
     const banR = escolhaImagem('Fundo da conversa', 'pj-ban', 'banner', p.banner);
     corR.addEventListener('change', () => fotoR.repinta()); nome.addEventListener('input', () => fotoR.repinta());
+    const faseR = segField('Fase do projeto', 'pj-fase', FASES.map((f) => [f, f]), p.fase || 'Ideia');
     const ocAtual = novo ? ['vendas'] : ocultasDe(p.id);
     const abasR = el('div', 'row'); abasR.appendChild(el('span', 'lbl', 'Abas deste projeto')); abasR.appendChild(el('p', 'sub', 'Desligue o que este projeto não usa. Os outros projetos não mudam e nada é apagado.'));
     const ab = el('div', 'chips abas-pj'); ab.id = 'pj-abas'; ab.setAttribute('role', 'group'); ab.setAttribute('aria-label', 'Abas deste projeto');
     SECOES.filter(([k]) => OPCIONAIS.includes(k)).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!ocAtual.includes(k))); b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))); ab.appendChild(b); });
     abasR.appendChild(ab);
     const leAbas = () => $$('#pj-abas button').filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => b.dataset.k);
-    sheet(novo ? 'Novo projeto' : 'Editar projeto', [nome, fotoR, corR, banR, desc, abasR, eu], async () => {
+    sheet(novo ? 'Novo projeto' : 'Editar projeto', [nome, fotoR, corR, banR, desc, ...(novo ? [] : [faseR]), abasR, eu], async () => {
       const n = $('#pj-nome').value.trim(); if (!n) { toast('Dê um nome ao projeto'); $('#pj-nome').focus(); return false; }
       const cor = $('#pj-cor').dataset.value; const d = $('#pj-desc').value.trim(); const foto = $('#pj-foto').dataset.value || null; const banner = $('#pj-ban').dataset.value || null;
       if (novo) {
@@ -1383,8 +1381,9 @@ h1, h2 { letter-spacing: -.02em; }
         const ocN = leAbas(); if (ocN.length !== 1 || ocN[0] !== 'vendas') await S.sb.from('neg_docs').insert({ projeto_id: data.id, colecao: 'config', id: 'secoes', data: dadosSecoes(ocN) });
         await carregar(); ir('#/p/' + data.id); return true;
       }
-      const { error } = await S.sb.from('neg_projetos').update({ nome: n, cor, descricao: d, foto, banner }).eq('id', p.id);
-      if (error) { toast('Não salvou'); return false; } Object.assign(p, { nome: n, cor, descricao: d, foto, banner });
+      const fase = $('#pj-fase').dataset.value || p.fase;
+      const { error } = await S.sb.from('neg_projetos').update({ nome: n, cor, descricao: d, foto, banner, fase }).eq('id', p.id);
+      if (error) { toast('Não salvou'); return false; } Object.assign(p, { nome: n, cor, descricao: d, foto, banner, fase });
       const ocN = leAbas(); if (ocN.slice().sort().join() !== ocAtual.slice().sort().join()) salvar(p.id, 'config', 'secoes', dadosSecoes(ocN), !docsDe(p.id).config.some((x) => x.id === 'secoes')); else render(); return true;
     }, extra, novo ? 'Criar' : 'Salvar');
   }
@@ -1451,9 +1450,7 @@ h1, h2 { letter-spacing: -.02em; }
   /* ---------- visão geral ---------- */
   function secVisao(p) {
     const w = el('div'); const d = docsDe(p.id);
-    const fs = segField('', 'vg-fase', FASES.map((f) => [f, f]), p.fase); fs.classList.add('fase-seg'); fs.querySelector('.seg').setAttribute('aria-label', 'Fase do projeto');
-    fs.querySelector('.seg').addEventListener('change', async (e) => { const f = e.target.dataset.value; p.fase = f; render(); const { error } = await S.sb.from('neg_projetos').update({ fase: f }).eq('id', p.id); if (error) toast('Não salvou a fase'); });
-    const oc = ocultasDe(p.id); const fl = el('p', 'lbl fase-l', 'Fase do projeto'); w.append(fl, fs);
+    const oc = ocultasDe(p.id);
     // números do mês
     const ym = HOJE().slice(0, 7); const k = kpisMes(p, ym);
     const s1 = el('section', 'sec'); const h1 = el('div', 'sec-h'); h1.appendChild(el('h2', '', 'Este mês')); const vm = el('button', 'btn soft sm', 'Ver métricas'); vm.type = 'button'; vm.addEventListener('click', () => ir(`#/p/${p.id}/metricas`)); h1.appendChild(vm); s1.appendChild(h1);
