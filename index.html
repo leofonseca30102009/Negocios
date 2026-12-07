@@ -91,7 +91,7 @@ h3 { margin: 0; font-size: 16px; font-weight: 650; }
 .vazio .btn { margin-top: 12px; }
 
 /* botões */
-.btn { appearance: none; border: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--accent); color: var(--on-accent); text-decoration: none; transition: transform .15s var(--ease), opacity .15s; }
+.btn { appearance: none; border: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--accent-fill, var(--accent)); color: var(--on-accent); text-decoration: none; transition: transform .15s var(--ease), opacity .15s; }
 .btn:hover { opacity: .9; } .btn:active { transform: scale(.97); } .btn:disabled { opacity: .45; cursor: default; }
 .btn.soft { background: var(--fill); color: var(--fg); }
 .btn.danger { background: color-mix(in srgb, var(--bad) 13%, transparent); color: var(--bad); }
@@ -169,7 +169,7 @@ h3 { margin: 0; font-size: 16px; font-weight: 650; }
 .mini-h { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .mini-h b { font-weight: 600; overflow-wrap: anywhere; }
 .barra { height: 7px; border-radius: 4px; background: var(--fill); overflow: hidden; margin-top: 6px; }
-.barra i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .4s var(--ease); }
+.barra i { display: block; height: 100%; border-radius: inherit; background: var(--accent-fill, var(--accent)); transition: width .4s var(--ease); }
 .barra i.cheio { background: var(--ok); }
 
 /* tarefas */
@@ -235,10 +235,10 @@ h3 { margin: 0; font-size: 16px; font-weight: 650; }
 .bcol.at span { color: var(--fg); font-weight: 700; }
 .bpar { display: flex; align-items: flex-end; gap: 3px; height: 100%; width: 100%; justify-content: center; }
 .bpar i { width: min(14px, 40%); border-radius: 4px 4px 0 0; }
-.bpar i.f { background: var(--accent); } .bpar i.l { background: var(--ok); } .bpar i.l.neg { background: var(--bad); }
+.bpar i.f { background: var(--accent-fill, var(--accent)); } .bpar i.l { background: var(--ok); } .bpar i.l.neg { background: var(--bad); }
 .leg { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--fg-2); }
 .leg span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.leg .f::before { background: var(--accent); } .leg .l::before { background: var(--ok); }
+.leg .f::before { background: var(--accent-fill, var(--accent)); } .leg .l::before { background: var(--ok); }
 .mdef { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: .5px solid var(--sep); }
 .mdef:first-child { border-top: 0; }
 .mdef span { flex: 1; }
@@ -271,7 +271,7 @@ textarea.field { min-height: 44px; padding: 10px 12px; line-height: 1.45; resize
 .chat-l { height: 50vh; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 3px; overscroll-behavior: contain; }
 .chat-dia { align-self: center; margin: 10px 0 6px; font-size: 12px; font-weight: 600; color: var(--fg-3); background: var(--fill); padding: 3px 10px; border-radius: 10px; }
 .msg { align-self: flex-start; max-width: min(80%, 34rem); background: var(--fill); padding: 7px 11px 6px; border-radius: 16px 16px 16px 5px; }
-.msg.meu { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-radius: 16px 16px 5px 16px; cursor: pointer; }
+.msg.meu { align-self: flex-end; background: var(--accent-fill, var(--accent)); color: var(--on-accent); border-radius: 16px 16px 5px 16px; cursor: pointer; }
 .msg-a { margin: 0 0 2px; font-size: 12px; font-weight: 700; color: var(--accent); }
 .msg-t { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.38; }
 .msg-h { display: block; text-align: right; font-size: 11px; opacity: .7; margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -325,7 +325,7 @@ textarea.field { min-height: 44px; padding: 10px 12px; line-height: 1.45; resize
 .sb-cartao { appearance: none; border: 0; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--panel)), var(--panel) 70%); transition: transform .3s cubic-bezier(.34,1.4,.64,1); }
 .sb-cartao:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) { .sb-cartao:hover { transform: translateY(-2px); } }
-.sb-ic { width: 46px; height: 46px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+.sb-ic { width: 46px; height: 46px; border-radius: 14px; background: var(--accent-fill, var(--accent)); color: #fff; display: grid; place-items: center; flex: none; }
 .sb-ic svg { width: 24px; height: 24px; }
 .sb-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .sb-tx b { font-size: 17px; }
@@ -424,13 +424,13 @@ body { overscroll-behavior-y: contain; }
   .bnav button[aria-current="page"] { color: var(--accent); }
   .bnav .badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; line-height: 18px; font-size: 11px; padding: 0 5px; }
   .bnav button.casa { flex: 0 0 72px; align-content: start; }
-  .bnav button.casa i { width: 58px; height: 58px; margin-top: -26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 0 5px var(--bg); }
+  .bnav button.casa i { width: 58px; height: 58px; margin-top: -26px; border-radius: 50%; background: var(--accent-fill, var(--accent)); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 0 5px var(--bg); }
   .bnav button.casa i svg { width: 27px; height: 27px; }
   .nav-sec { top: calc(env(safe-area-inset-top) + 8px); transition: padding-left .2s ease; }
   .nav-sec.presa { padding-left: 70px; }
 }
 .lead { margin: 0; font-size: 17px; line-height: 1.45; color: var(--fg-2); }
-.lead b { color: var(--fg); background: linear-gradient(90deg, var(--accent), #5ac8fa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead b { color: var(--fg); font-weight: 700; }
 .ola-box.com-banner .lead, .ola-box.com-banner .lead b { color: #fff; -webkit-text-fill-color: #fff; background: none; }
 .ph-n { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 /* gaveta */
@@ -509,7 +509,7 @@ body { overscroll-behavior-y: contain; }
 .pr-et { display: grid; gap: 8px; padding: 10px; border-radius: 14px; background: var(--fill); }
 .pr-et-h { display: flex; align-items: center; gap: 8px; } .pr-et-h .field { flex: 1; min-width: 0; background: var(--panel); }
 .pr-et .field { background: var(--panel); }
-.st-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; flex: none; }
+.st-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill, var(--accent)); color: #fff; font-weight: 700; font-size: 13px; flex: none; }
 .pr-prog { display: grid; gap: 8px; } .pr-prog > div { display: grid; gap: 4px; font-size: 13px; color: var(--fg-2); font-weight: 600; }
 .pr-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .pr-v { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--fill); }
@@ -675,6 +675,40 @@ h1, h2 { letter-spacing: -.02em; }
 .field { border-color: var(--sep); background: var(--fill); }
 .field:focus { background: var(--fill); }
 .mini.cp { padding: 10px 0; gap: 6px; }
+/* contraste: texto azul mais claro no escuro, cinzas mais firmes no claro */
+:root { --fg-2: #5c5c5c; --fg-3: #6a6a6a; --accent: #3d4ee6; --accent-fill: #3d4ee6; --accent-soft: rgba(61, 78, 230, .1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg-2: #b0b3b8; --fg-3: #9da0a6; --accent: #93a0ff; --accent-fill: #4a5df9; --accent-soft: rgba(110, 125, 255, .16); } }
+:root[data-theme="dark"] { --fg-2: #b0b3b8; --fg-3: #9da0a6; --accent: #93a0ff; --accent-fill: #4a5df9; --accent-soft: rgba(110, 125, 255, .16); }
+.badge { background: #df2a1f; }
+.btn.claude { color: #a24c2c; }
+:root[data-theme="dark"] .btn.claude { color: #f0a383; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.claude { color: #f0a383; } }
+/* conversa em destaque, fora das abas */
+.cv-card { appearance: none; font: inherit; color: var(--fg); text-align: left; cursor: pointer; width: 100%; margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--sep); background: var(--panel-2); position: relative; isolation: isolate; overflow: hidden; transition: transform .32s var(--pop), border-color .2s; -webkit-tap-highlight-color: transparent; }
+.cv-card:active { transform: scale(.98); }
+.cv-card.novo { border-color: var(--accent-fill); box-shadow: 0 0 0 1px var(--accent-fill) inset; }
+.cv-card-ic { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill); color: #fff; }
+.cv-card-ic svg { width: 22px; height: 22px; }
+.cv-card-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cv-card-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cv-card-l1 b { font-size: 16px; }
+.cv-card-l1 small { font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.cv-card-l2 { font-size: 14px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-card.novo .cv-card-l2 { color: var(--fg); font-weight: 600; }
+.cv-card-vai { flex: none; color: var(--fg-3); display: grid; } .cv-card-vai svg { width: 18px; height: 18px; }
+.cv-card.com-bn { color: #fff; border-color: transparent; }
+.cv-card.com-bn::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bn); }
+.cv-card.com-bn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.5)); }
+.cv-card.com-bn .cv-card-l1 small, .cv-card.com-bn .cv-card-l2, .cv-card.com-bn .cv-card-vai { color: rgba(255,255,255,.86); }
+.cv-card.com-bn.novo .cv-card-l2 { color: #fff; }
+.cv-card.com-bn .cv-card-ic { background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* o banner do projeto vira o fundo da conversa */
+.chat.com-bn .chat-l { background: linear-gradient(color-mix(in srgb, var(--panel) 80%, transparent), color-mix(in srgb, var(--panel) 80%, transparent)), var(--bn); }
+.chat.com-bn .msg:not(.meu) { background: var(--panel); border: 1px solid var(--sep); }
+.chat.com-bn .chat-dia { background: var(--panel); border: 1px solid var(--sep); color: var(--fg-2); }
+.chat-dia { color: var(--fg-2); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) :is(.av-in, .av, .proj-ic):not(.com-ic):not(.com-img) { color: color-mix(in srgb, var(--cor, var(--accent)) 78%, #000); } }
+:root[data-theme="light"] :is(.av-in, .av, .proj-ic):not(.com-ic):not(.com-img) { color: color-mix(in srgb, var(--cor, var(--accent)) 78%, #000); }
 </style>
 </head>
 <body>
@@ -868,7 +902,7 @@ h1, h2 { letter-spacing: -.02em; }
   // casca no estilo do Painel: botão de vidro flutuante, título grande e barra de baixo com o Início no meio
   function renderTopo() {
     const v = vista(); const mb = $('#menu-btn'); mb.hidden = false;
-    if (v === 'projeto') { mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', 'Voltar para o início'); mb.onclick = () => ir('#/'); }
+    if (v === 'projeto') { const r0 = rota(); const doChat = r0.sec === 'conversa'; mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', doChat ? 'Voltar para o projeto' : 'Voltar para o início'); mb.onclick = () => ir(doChat ? `#/p/${r0.pid}` : '#/'); }
     else { mb.innerHTML = IC2.menu; mb.setAttribute('aria-label', 'Menu'); mb.onclick = abreGaveta; }
     const nav = $('#bnav'); nav.hidden = false;
     const nT = minhasAbertas().length;
@@ -1265,7 +1299,7 @@ h1, h2 { letter-spacing: -.02em; }
     if (!novo && p.dono === S.uid) { extra = el('button', 'btn danger', 'Apagar projeto'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, async () => { const { error } = await S.sb.from('neg_projetos').delete().eq('id', p.id); if (error) { toast('Não consegui apagar'); return; } fecharSheet(); ir('#/'); carregar(); toast('Projeto apagado'); }, 'Apaga tudo do projeto. Tocar de novo')); }
     const corR = corSelLivre('pj-cor', p.cor || 'azul');
     const fotoR = escolhaImagem('Foto ou ícone', 'pj-foto', 'foto', p.foto, () => $('#pj-nome').value || 'P', () => $('#pj-cor').dataset.value);
-    const banR = escolhaImagem('Banner', 'pj-ban', 'banner', p.banner);
+    const banR = escolhaImagem('Fundo da conversa', 'pj-ban', 'banner', p.banner);
     corR.addEventListener('change', () => fotoR.repinta()); nome.addEventListener('input', () => fotoR.repinta());
     const ocAtual = novo ? ['vendas'] : ocultasDe(p.id);
     const abasR = el('div', 'row'); abasR.appendChild(el('span', 'lbl', 'Abas deste projeto')); abasR.appendChild(el('p', 'sub', 'Desligue o que este projeto não usa. Os outros projetos não mudam e nada é apagado.'));
@@ -1302,7 +1336,7 @@ h1, h2 { letter-spacing: -.02em; }
   /* ---------- projeto ---------- */
   function renderProjeto(p, sec) {
     const app = $('#app'); const ms = membrosDe(p.id);
-    const ph = el('div', 'ph'); ph.style.setProperty('--cor', corVar(p.cor)); const pbn = imgCss(p.banner); if (pbn) { ph.classList.add('com-bn'); ph.style.setProperty('--bn', pbn); } ph.appendChild(fotoEl(p.foto, p.nome, p.cor, 'proj-ic'));
+    const ph = el('div', 'ph'); ph.style.setProperty('--cor', corVar(p.cor)); ph.appendChild(fotoEl(p.foto, p.nome, p.cor, 'proj-ic'));
     const t = el('div', 'ph-t'); if (p.descricao) t.appendChild(el('b', 'ph-n', p.descricao.split('\n')[0].slice(0, 90))); const m = el('div', 'ph-m'); m.appendChild(el('span', 'pill ' + faseCls(p.fase), p.fase)); m.appendChild(el('span', '', ms.map((x) => (x.user_id === S.uid ? 'você' : x.nome)).join(', '))); t.appendChild(m); ph.appendChild(t);
     const bts = el('div', 'acoes');
     const conv = el('button', 'ic-btn'); conv.type = 'button'; conv.innerHTML = IC.pessoas; conv.setAttribute('aria-label', 'Pessoas e convite'); conv.addEventListener('click', () => openPessoas(p));
@@ -1311,19 +1345,33 @@ h1, h2 { letter-spacing: -.02em; }
     const nav = el('nav', 'nav-sec'); nav.setAttribute('aria-label', 'Partes do projeto');
     const nl = naoLidas(p.id);
     if (!secoesDe(p.id).some(([k]) => k === sec)) sec = 'visao';
-    secoesDe(p.id).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'saber' && sec !== 'saber' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
+    const temChat = secoesDe(p.id).some(([k]) => k === 'conversa'); const naConversa = sec === 'conversa';
+    secoesDe(p.id).filter(([k]) => k !== 'conversa').forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'saber' && sec !== 'saber' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const corpo = el('div', 'corpo');
     const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, tarefas: secTarefas, saber: secSaber, campanhas: secCampanhas, metricas: secMetricas, conversa: secConversa }[sec];
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
     corpo.appendChild(fn(p));
-    app.replaceChildren(ph, nav, corpo);
+    app.replaceChildren(...(naConversa ? [ph, corpo] : [ph, ...(temChat ? [cartaoConversa(p)] : []), nav, corpo]));
     nav.scrollLeft = sx; const at = nav.querySelector('[aria-current]'); if (at) { const alvo = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2; if (at.offsetLeft < nav.scrollLeft || at.offsetLeft + at.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, alvo); }
     if (rasc !== null && $('#chat-txt')) { $('#chat-txt').value = rasc; if (foco) $('#chat-txt').focus(); }
     if (busca !== null && $('#cd-q')) { $('#cd-q').value = busca; if (focoB) { $('#cd-q').focus(); $('#cd-q').setSelectionRange(busca.length, busca.length); } }
     if (sec === 'conversa') { marcaVisto(p.id); requestAnimationFrame(chatAltura); }
     if (sec === 'saber') pintaLista();
+  }
+  // a conversa fica fora das abas, num cartão de destaque logo abaixo do projeto
+  function cartaoConversa(p) {
+    const ms = docsDe(p.id).mural; const u = ms.reduce((a, m) => (!a || String(m.criado_em) > String(a.criado_em) ? m : a), null); const n = naoLidas(p.id);
+    const b = el('button', 'cv-card' + (n ? ' novo' : '')); b.type = 'button'; b.addEventListener('click', () => ir(`#/p/${p.id}/conversa`));
+    const bn = imgCss(p.banner); if (bn) { b.classList.add('com-bn'); b.style.setProperty('--bn', bn); }
+    const ic = el('span', 'cv-card-ic'); ic.innerHTML = IC2.conversa;
+    const tx = el('span', 'cv-card-tx'); const l1 = el('span', 'cv-card-l1'); l1.append(el('b', '', 'Conversa'), el('small', '', u ? (diaDe(u.criado_em) === HOJE() ? hora(u.criado_em) : dm(diaDe(u.criado_em))) : ''));
+    const prev = u ? (u.texto || (u.anexo ? (u.anexo.tipo === 'img' ? 'Foto' : 'Arquivo: ' + (u.anexo.nome || 'anexo')) : '')) : '';
+    tx.append(l1, el('span', 'cv-card-l2', u ? `${u.autor === S.uid ? 'Você' : nomeDe(p.id, u.autor)}: ${prev}` : 'Combine aqui o que for deste projeto'));
+    b.append(ic, tx); if (n) { const bd = el('span', 'badge', String(n)); bd.setAttribute('aria-label', `${n} ${n === 1 ? 'mensagem nova' : 'mensagens novas'}`); b.appendChild(bd); }
+    const vai = el('span', 'cv-card-vai'); vai.innerHTML = IC.dir; b.appendChild(vai);
+    return b;
   }
   function openPessoas(p) {
     const dono = p.dono === S.uid; const ms = membrosDe(p.id);
@@ -2600,7 +2648,7 @@ h1, h2 { letter-spacing: -.02em; }
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => requestAnimationFrame(() => { chatAltura(); const l = $('#chat-l'); if (l && document.activeElement && document.activeElement.id === 'chat-txt') l.scrollTop = l.scrollHeight; }));
   let fimPend = -1;
   function secConversa(p) {
-    const w = el('div', 'chat'); const ms = docsDe(p.id).mural.slice().sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em))).slice(-400);
+    const w = el('div', 'chat'); const cbn = imgCss(p.banner); if (cbn) { w.classList.add('com-bn'); w.style.setProperty('--bn', cbn); } const ms = docsDe(p.id).mural.slice().sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em))).slice(-400);
     const l = el('div', 'chat-l'); l.id = 'chat-l'; l.setAttribute('role', 'log'); l.setAttribute('aria-live', 'polite'); l.setAttribute('aria-label', 'Conversa do projeto');
     if (!ms.length) l.appendChild(el('p', 'vazio', 'Nenhuma mensagem ainda. Combine aqui o que for deste projeto.'));
     let diaA = '', autA = '';
