@@ -588,6 +588,11 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
 .pv-cores input[type="color"] { width: 44px; height: 36px; border: 0; padding: 0; background: none; cursor: pointer; }
 .pv-cor { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--sep); cursor: pointer; padding: 0; }
 .pv-servs { display: grid; gap: 8px; }
+.pv-gal { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; align-items: center; }
+.pv-gal-it { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+.pv-gal-it img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-gal-it .ld-x { position: absolute; top: 2px; right: 2px; }
+.pv-secs { flex-wrap: wrap; }
 .pv-serv { position: relative; display: grid; gap: 6px; padding: 10px; padding-right: 40px; border-radius: 12px; background: var(--panel); }
 .pv-serv .ld-x { top: 10px; right: 8px; background: var(--fill-2); color: var(--fg); }
 .pv-oculto { position: fixed; left: -20000px; top: 0; width: 1440px; height: 900px; border: 0; visibility: visible; pointer-events: none; }
@@ -1888,10 +1893,17 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     })();
     return PV.carregando;
   }
-  async function pvTemplate(id) {
-    if (!PV.tpl.has(id)) { const r = await fetch(`${pvBase()}templates/${id}/index.html`, { cache: 'no-cache' }); if (!r.ok) throw new Error('sem modelo'); PV.tpl.set(id, await r.text()); }
-    return PV.tpl.get(id);
+  // modelo "site" (pasta com config.js e script.js) ou modelo antigo de um arquivo só
+  const pvSite = (t) => t && t.formato === 'site';
+  async function pvTemplate(t) {
+    if (!PV.tpl.has(t.id)) {
+      if (pvSite(t)) PV.tpl.set(t.id, await Previa.baixaSite(pvBase(), t.id));
+      else { const r = await fetch(`${pvBase()}templates/${t.id}/index.html`, { cache: 'no-cache' }); if (!r.ok) throw new Error('sem modelo'); PV.tpl.set(t.id, await r.text()); }
+    }
+    return PV.tpl.get(t.id);
   }
+  const pvMonta = (tpl, D, t, modo) => (pvSite(t) ? Previa.montaSite(tpl, D, t, modo) : Previa.render(tpl, D, pvBase(), t));
+  const pvVisiveis = () => PV.cat.templates.filter((t) => !t.oculto);
 
   function secBiblioteca(p) {
     const w = el('div');
@@ -1907,7 +1919,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     const L = docsDe(p.id).leads; const escolhendo = PV.lead && L.find((x) => x.id === PV.lead);
     if (escolhendo) {
       const ni = escolhendo.nicho || pvNicho(escolhendo.segmento); const nn = (PV.cat.nichos.find((x) => x.id === ni) || {}).nome;
-      const temModelo = PV.cat.templates.some((t) => t.nicho === ni);
+      const temModelo = pvVisiveis().some((t) => t.nicho === ni);
       const c = el('div', 'card pv-aviso'); c.append(el('span', '', nn && !temModelo ? `Ainda não há modelo de ${nn}. Escolha outro modelo para ${escolhendo.nome} ou faça o site à mão.` : `Escolha o modelo para ${escolhendo.nome}.`)); const x = el('button', 'link', 'Cancelar'); x.type = 'button'; x.addEventListener('click', () => { PV.lead = null; render(); }); c.appendChild(x); w.appendChild(c); }
     const esperando = L.filter((l) => l.etapa === 'site' && !l.previa);
     if (esperando.length && !escolhendo) {
@@ -1921,7 +1933,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       s.appendChild(ls); w.appendChild(s);
     }
     PV.cat.nichos.forEach((n) => {
-      const ts = PV.cat.templates.filter((t) => t.nicho === n.id); const s = secao(n.nome, ts.length || null);
+      const ts = pvVisiveis().filter((t) => t.nicho === n.id); const s = secao(n.nome, ts.length || null);
       const g = el('div', 'pv-grade');
       if (!ts.length) g.appendChild(el('p', 'vd-dica', 'Modelos deste nicho em breve.'));
       ts.forEach((t) => {
@@ -1951,7 +1963,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
   async function pvGerarDoLead(p, l) {
     if (l.previa) return pvEditar(p, l);
     await pvCarrega(); if (!PV.cat) { toast('Não consegui abrir a biblioteca'); return; }
-    const ts = PV.cat.templates.filter((t) => t.nicho === (l.nicho || pvNicho(l.segmento)));
+    const ts = pvVisiveis().filter((t) => t.nicho === (l.nicho || pvNicho(l.segmento)));
     if (ts.length === 1) return openGerador(p, ts[0], l);
     PV.lead = l.id; ir(`#/p/${p.id}/biblioteca`); render();
   }
@@ -1979,7 +1991,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
   // editor da prévia: dados à esquerda, site ao vivo à direita
   async function openGerador(p, t, lead, ex) {
     if (!window.Previa) await pvCarrega();
-    let tpl; try { if (!window.Previa) throw new Error('sem motor'); tpl = await pvTemplate(t.id); } catch (e) { toast('Não consegui abrir o modelo'); return; }
+    let tpl; try { if (!window.Previa) throw new Error('sem motor'); tpl = await pvTemplate(t); } catch (e) { toast('Não consegui abrir o modelo'); return; }
     if (!lead && PV.lead) lead = docsDe(p.id).leads.find((x) => x.id === PV.lead) || null;
     PV.lead = null; render();
     const copia = (o) => JSON.parse(JSON.stringify(o || {}));
@@ -2002,11 +2014,11 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     // vista ao vivo (mantém a rolagem quando o site é redesenhado)
     const vista = el('div', 'pv-vista'); const barra = el('div', 'pv-barra');
     const disp = segField('', 'pv-disp', [['pc', 'Computador'], ['cel', 'Celular']], 'pc'); barra.appendChild(disp);
-    const moldura = el('div', 'pv-moldura'); const fr = el('iframe'); fr.title = 'Prévia ao vivo'; fr.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox'); moldura.appendChild(fr); vista.append(barra, moldura);
+    const moldura = el('div', 'pv-moldura'); const fr = el('iframe'); fr.title = 'Prévia ao vivo'; fr.setAttribute('sandbox', (pvSite(t) ? 'allow-scripts ' : '') + 'allow-same-origin allow-popups allow-popups-to-escape-sandbox'); moldura.appendChild(fr); vista.append(barra, moldura);
     $('.seg', disp).addEventListener('change', (e) => moldura.classList.toggle('cel', e.target.dataset.value === 'cel'));
     let sy = 0, tm = null;
     fr.addEventListener('load', () => { try { fr.contentWindow.scrollTo(0, sy); } catch (e) { /* sem acesso */ } });
-    const desenha = () => { try { sy = fr.contentWindow.scrollY || 0; } catch (e) { sy = 0; } fr.srcdoc = Previa.render(tpl, D, pvBase(), t); };
+    const desenha = () => { try { sy = fr.contentWindow.scrollY || 0; } catch (e) { sy = 0; } fr.srcdoc = pvMonta(tpl, D, t, 'editor'); };
     const atualiza = () => { clearTimeout(tm); tm = setTimeout(desenha, 220); };
 
     // formulário
@@ -2076,12 +2088,38 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       if (lead) { slug = lead.previa || slug; doLead(lead); CAMPOS.forEach(([k, i]) => { i.value = D[k] || ''; }); }
       [logo, hero, sobre].forEach((c) => c.des()); gerar.textContent = slug ? 'Atualizar prévia' : 'Gerar prévia'; atualiza();
     });
-    form.append(lr, nome, r1, r2, logo.el, cr, hero.el, sobre.el, end, r3, sr);
+    const extras = [];
+    if (pvSite(t)) {
+      D.tipo = D.tipo === 'profissional' ? 'profissional' : 'clinica'; D.secoes = D.secoes || {}; D.fotos.galeria = (D.fotos.galeria || []).filter(Boolean);
+      const tipo = segField('O site destaca', 'pv-tipo', [['clinica', 'A clínica'], ['profissional', 'O dentista']], D.tipo);
+      const esp = campo('Especialidade', 'especialidade', { maxlength: '60', placeholder: 'Ex.: Ortodontista' }); esp.hidden = D.tipo !== 'profissional';
+      $('.seg', tipo).addEventListener('change', (e) => { D.tipo = e.target.dataset.value; esp.hidden = D.tipo !== 'profissional'; atualiza(); });
+      // fotos do espaço (galeria): até 5
+      const gr = el('div', 'row'); gr.appendChild(el('span', 'lbl', 'Fotos do espaço'));
+      const gl = el('div', 'pv-gal'); const gt = el('div', 'pv-tira'); const gfi = el('input'); gfi.type = 'file'; gfi.accept = 'image/*'; gfi.hidden = true;
+      const genv = el('button', 'btn soft sm'); genv.type = 'button'; genv.innerHTML = IC.mais + '<span>Enviar imagem</span>'; genv.addEventListener('click', () => gfi.click());
+      const desG = () => {
+        gl.replaceChildren(); const G = D.fotos.galeria;
+        if (!G.length) gl.appendChild(el('span', 'vd-s', 'Sem fotos: a seção O espaço não aparece'));
+        G.forEach((u, i) => { const c = el('div', 'pv-gal-it'); const im = el('img'); im.src = pvAbs(u); im.alt = 'Foto do espaço ' + (i + 1); const x = el('button', 'ld-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tirar a foto ' + (i + 1)); x.addEventListener('click', () => { G.splice(i, 1); desG(); atualiza(); }); c.append(im, x); gl.appendChild(c); });
+        gt.replaceChildren(); opcoes().filter((u) => !G.map(pvAbs).includes(u)).forEach((u) => { const b = el('button', 'pv-op'); b.type = 'button'; b.setAttribute('aria-label', 'Pôr esta imagem nas fotos do espaço'); const im = el('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; b.appendChild(im); b.addEventListener('click', () => { if (G.length >= 5) { toast('No máximo 5 fotos'); return; } G.push(pvRel(u)); desG(); atualiza(); }); gt.appendChild(b); });
+        gt.hidden = !gt.children.length; genv.disabled = G.length >= 5;
+      };
+      gfi.addEventListener('change', async () => { const f = gfi.files && gfi.files[0]; gfi.value = ''; if (!f) return; genv.disabled = true; $('span', genv).textContent = 'Enviando…'; const u = await pvEnviarImg(f, 1200); $('span', genv).textContent = 'Enviar imagem'; if (u) { D.fotos.galeria.push(pvRel(u)); atualiza(); } desG(); });
+      const gac = el('div', 'pv-ac'); gac.appendChild(genv); gr.append(gl, gt, gac, gfi); desG();
+      // seções que aparecem
+      const sr2 = el('div', 'row'); const sl2 = el('span', 'lbl', 'Seções'); sl2.id = 'pv-secs-l'; const sg = el('div', 'seg pv-secs'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-labelledby', 'pv-secs-l');
+      [['sobre', 'Sobre'], ['tratamentos', 'Tratamentos'], ['espaco', 'O espaço'], ['faq', 'Perguntas']].forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); b.addEventListener('click', () => { D.secoes[k] = D.secoes[k] === false; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); atualiza(); }); sg.appendChild(b); });
+      sr2.append(sl2, sg);
+      extras.push(tipo, esp, gr, sr2);
+      ls.addEventListener('change', desG);
+    }
+    form.append(lr, nome, ...extras.slice(0, 2), r1, r2, logo.el, cr, hero.el, sobre.el, ...extras.slice(2, 3), end, r3, sr, ...extras.slice(3));
     const corpo = el('div', 'pv-ed-c'); corpo.append(form, vista);
     raiz.append(topo, corpo); document.body.appendChild(raiz); document.documentElement.classList.add('pv-aberto');
     desenha(); setTimeout(() => ls.focus(), 60);
 
-    exp.addEventListener('click', async () => { exp.disabled = true; exp.textContent = 'Exportando…'; await pvExportar(Previa.render(tpl, D, pvBase(), t), D.nome); exp.disabled = false; exp.textContent = 'Exportar .zip'; });
+    exp.addEventListener('click', async () => { exp.disabled = true; exp.textContent = 'Exportando…'; if (pvSite(t)) await pvExportarSite(tpl, D, t); else await pvExportar(Previa.render(tpl, D, pvBase(), t), D.nome); exp.disabled = false; exp.textContent = 'Exportar .zip'; });
     gerar.addEventListener('click', async () => {
       if (!String(D.nome || '').trim()) { toast('Escreva o nome do negócio'); $('#pv-nome').focus(); return; }
       const txt0 = gerar.textContent; gerar.disabled = true; gerar.textContent = 'Salvando…';
@@ -2093,7 +2131,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
         const link = pvLink(slug);
         if (!lead) { fecharEd(); pvPronto(link, null); return; }
         gerar.textContent = 'Tirando o print…';
-        const prt = await pvPrint(Previa.render(tpl, dados, pvBase(), t));
+        const prt = await pvPrint(pvMonta(tpl, dados, t, 'print'));
         const atual = docsDe(p.id).leads.find((x) => x.id === lead.id) || lead;
         const mud = { site: link, previa: slug, ...(prt ? { print: prt } : {}) };
         fecharEd();
@@ -2119,9 +2157,18 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       if (!window.html2canvas) await pvScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
       document.body.appendChild(fr);
       await new Promise((ok) => { fr.onload = ok; fr.srcdoc = html.replace(/<iframe[^>]*google\.com\/maps[^>]*><\/iframe>/g, ''); });
-      const doc = fr.contentDocument; try { await doc.fonts.ready; } catch (e) { /* sem fontes */ }
+      // carrega todas as fontes antes de medir: com a fonte reserva o html2canvas erra os espaços
+      const doc = fr.contentDocument; try { await Promise.race([Promise.all([...doc.fonts].map((f) => f.load().catch(() => 0))), new Promise((r) => setTimeout(r, 6000))]); await doc.fonts.ready; } catch (e) { /* sem fontes */ }
       await Promise.all([...doc.images].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
-      const st = doc.createElement('style'); st.textContent = '.zap{display:none!important}*{transition:none!important;box-shadow:none!important}'; // sombras saem tortas no print doc.head.appendChild(st);
+      // o html2canvas desenha com as fontes desta página: carrega aqui as mesmas fontes do site
+      const fams = [];
+      for (const lk of doc.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis.com"]')) {
+        if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((x) => x.href === lk.href)) { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = lk.href; await new Promise((r) => { n.onload = n.onerror = r; document.head.appendChild(n); }); }
+        for (const m of lk.href.matchAll(/family=([^:&]+)/g)) fams.push(decodeURIComponent(m[1].replace(/\+/g, ' ')));
+      }
+      if (fams.length) await Promise.race([Promise.all([...document.fonts].filter((f) => fams.includes(f.family.replace(/["']/g, ''))).map((f) => f.load().catch(() => 0))), new Promise((r) => setTimeout(r, 6000))]);
+      // sombras saem tortas no print; o botão do WhatsApp não aparece
+      const st = doc.createElement('style'); st.textContent = '.zap,.agendar-fixo{display:none!important}*{transition:none!important;box-shadow:none!important}'; doc.head.appendChild(st);
       fr.style.height = doc.documentElement.scrollHeight + 'px'; await new Promise((r) => setTimeout(r, 150));
       const H = Math.min(doc.documentElement.scrollHeight, 16000);
       const cv = await window.html2canvas(doc.documentElement, { useCORS: true, backgroundColor: '#ffffff', width: 1440, height: H, windowWidth: 1440, windowHeight: H, scale: 1, logging: false });
@@ -2143,6 +2190,29 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       zip.file('index.html', html);
       const blob = await zip.generateAsync({ type: 'blob' }); const a = el('a'); a.href = URL.createObjectURL(blob);
       a.download = (semAcento(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { toast('Não consegui exportar o site'); }
+  }
+
+  // modelo "site": a pasta do modelo + dados.js com o cliente + as imagens em assets/
+  async function pvExportarSite(arqs, D, t) {
+    try {
+      if (!window.JSZip) await pvScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+      const zip = new window.JSZip(); const dados = Previa.paraConfig(D, pvBase(), t, { marcas: true });
+      const baixa = async (u) => { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? await r.blob() : null; } catch (e) { return null; } };
+      const ext = (b) => ((b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace('svg+xml', 'svg').replace(/[^a-z0-9]/g, '').slice(0, 4)) || 'jpg';
+      const feitos = new Map();
+      const guarda = async (u, nome) => { if (!u || !/^https?:/.test(u)) return u; if (feitos.has(u)) return feitos.get(u); const b = await baixa(u); if (!b) return u; const f = `assets/${nome}.${ext(b)}`; zip.file(f, b); feitos.set(u, f); return f; };
+      const im = dados.imagens;
+      im.logo = await guarda(im.logo, 'logo'); im.hero = await guarda(im.hero, 'hero'); im.sobre = await guarda(im.sobre, 'sobre'); im.compartilhar = await guarda(im.compartilhar, 'hero');
+      for (let i = 0; i < im.espaco.length; i++) im.espaco[i] = await guarda(im.espaco[i], 'espaco-' + (i + 1));
+      const fimTag = '</' + 'script>'; // escrito em partes para não fechar o script deste app
+      zip.file('index.html', arqs.html.replace(`<script id="site-config" src="config.js">${fimTag}`, `<script id="site-config" src="config.js">${fimTag}\n  <script src="dados.js">${fimTag}`));
+      zip.file('style.css', arqs.css); zip.file('script.js', arqs.script); zip.file('config.js', arqs.config);
+      zip.file('dados.js', `// Dados de ${D.nome || 'cliente'}, preenchidos na Biblioteca do app Negócios.\n// Valem por cima do config.js: o que não está aqui sai do config.js.\n// Antes de publicar: confira tudo marcado [CONFIRMAR COM O CLIENTE] e o CRO.\n// Depoimentos só com autorização por escrito de cada paciente (regra do CFO).\nwindow.SITE_DADOS = ${JSON.stringify(dados, null, 2)};\n`);
+      for (const f of ['README.md', 'DESIGN.md', 'assets/favicon.svg']) { const b = await baixa(arqs.base + f); if (b) zip.file(f, b); }
+      const blob = await zip.generateAsync({ type: 'blob' }); const a = el('a'); a.href = URL.createObjectURL(blob);
+      a.download = (semAcento(D.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site') + '.zip';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) { toast('Não consegui exportar o site'); }
   }
