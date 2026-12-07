@@ -574,7 +574,46 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
 .pv-ed-c { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; min-height: 0; }
 .pv-form { overflow-y: auto; padding: 16px 16px 40px; border-right: 1px solid var(--sep); align-content: start; }
 .pv-vista { display: grid; grid-template-rows: auto 1fr; min-height: 0; padding: 12px; gap: 10px; }
-.pv-barra { display: flex; justify-content: center; } .pv-barra .row { margin: 0; }
+.pv-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .pv-barra .row { margin: 0; min-width: 220px; }
+.pv-barra-d { flex: 1; text-align: center; font-size: 13px; color: var(--fg-2); min-width: 0; }
+@media (max-width: 640px) { .pv-barra-d { order: 3; flex-basis: 100%; } }
+.pv-form { display: grid; gap: 10px; }
+.pv-lead { padding: 4px 2px 6px; }
+.pv-dica { font-size: 12.5px; line-height: 1.4; color: var(--fg-3); }
+.pv-grupo { border-radius: 14px; background: var(--panel); }
+.pv-grupo > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; cursor: pointer; border-radius: 14px; }
+.pv-grupo > summary::-webkit-details-marker { display: none; }
+.pv-grupo > summary::after { content: ''; width: 8px; height: 8px; flex: none; margin-left: auto; border-right: 2px solid var(--fg-3); border-bottom: 2px solid var(--fg-3); transform: rotate(45deg) translateY(-2px); transition: transform .25s var(--ease); }
+.pv-grupo[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.pv-grupo > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pv-g-tx { display: grid; gap: 2px; min-width: 0; } .pv-g-tx b { font-size: 15px; } .pv-g-tx small { font-size: 12.5px; color: var(--fg-2); }
+.pv-g-c { display: grid; gap: 14px; padding: 2px 16px 18px; }
+.pv-g-c .field { background: var(--fill); }
+.pv-flash { animation: pvFlash 1.4s var(--ease); border-radius: 12px; }
+@keyframes pvFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent, 0 0 0 1px transparent; } }
+.pv-lapis { appearance: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--sep); background: var(--panel); color: var(--fg); font-weight: 600; font-size: 14px; cursor: pointer; justify-self: start; }
+.pv-lapis:hover { border-color: var(--fg-3); }
+.pv-lapis svg { width: 16px; height: 16px; color: var(--fg-2); }
+.pv-amostra { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.pv-pop { position: fixed; z-index: 95; width: 292px; display: grid; gap: 14px; padding: 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--sep); box-shadow: 0 18px 48px rgba(0,0,0,.22); }
+.pv-pop[hidden] { display: none; }
+.pv-pop-t { display: grid; gap: 2px; } .pv-pop-t small { font-size: 12.5px; color: var(--fg-2); }
+.pv-pop-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center; }
+.pv-pop .pv-cor { width: 40px; height: 40px; }
+.pv-cor[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--fg); }
+.pv-pop-a { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pv-outra { position: relative; overflow: hidden; cursor: pointer; }
+.pv-outra input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.pv-outra:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pv-hex { width: 92px; min-height: 36px; font-family: ui-monospace, monospace; font-size: 13px; }
+.pv-sws { display: grid; gap: 6px; }
+.pv-sw { appearance: none; border: 0; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border-radius: 12px; background: var(--fill); color: var(--fg); text-align: left; cursor: pointer; }
+.pv-sw-tx { display: grid; gap: 2px; flex: 1; min-width: 0; } .pv-sw-tx b { font-size: 14px; } .pv-sw-tx small { font-size: 12.5px; color: var(--fg-2); }
+.pv-sw-bt { position: relative; width: 44px; height: 26px; flex: none; border-radius: 999px; background: var(--fg-3); opacity: .45; transition: background-color .2s var(--ease), opacity .2s var(--ease); }
+.pv-sw-bt::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s var(--ease); }
+.pv-sw[aria-checked="true"] .pv-sw-bt { background: #34c759; opacity: 1; }
+.pv-sw[aria-checked="true"] .pv-sw-bt::after { transform: translateX(18px); }
+.pv-sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pv-moldura { min-height: 0; display: flex; justify-content: center; }
 .pv-moldura iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #fff; box-shadow: var(--shadow); transition: width .25s var(--ease); }
 .pv-moldura.cel iframe { width: 390px; max-width: 100%; border-radius: 24px; }
@@ -2021,21 +2060,30 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     const desenha = () => { try { sy = fr.contentWindow.scrollY || 0; } catch (e) { sy = 0; } fr.srcdoc = pvMonta(tpl, D, t, 'editor'); };
     const atualiza = () => { clearTimeout(tm); tm = setTimeout(desenha, 220); };
 
-    // formulário
+    // formulário: grupos na ordem em que as coisas aparecem no site; clicar no site abre o grupo certo
     const form = el('form', 'form pv-form'); form.addEventListener('submit', (e) => e.preventDefault());
+    const ALVO = {};
+    const reg = (k, r) => { ALVO[k] = r; return r; };
+    const grupo = (tit, sub, aberto) => {
+      const d = el('details', 'pv-grupo'); d.open = !!aberto;
+      const s = el('summary'); const tx = el('span', 'pv-g-tx'); tx.append(el('b', '', tit), el('small', '', sub)); s.appendChild(tx);
+      const c = el('div', 'pv-g-c'); d.append(s, c); form.appendChild(d); return c;
+    };
+    const dica = (r, txt) => { r.appendChild(el('small', 'pv-dica', txt)); return r; };
     // primeiro os leads do mesmo nicho do modelo que esperam prévia
     const peso = (l) => ((l.nicho || pvNicho(l.segmento)) === t.nicho ? 0 : 2) + (l.etapa === 'site' ? 0 : 1);
     const leads = docsDe(p.id).leads.filter((l) => l.etapa !== 'perdido').sort((a, b) => peso(a) - peso(b) || String(a.nome).localeCompare(String(b.nome)));
-    const lr = el('div', 'row'); const ll = el('label', '', 'Lead'); ll.htmlFor = 'pv-lead'; const ls = el('select', 'field'); ls.id = 'pv-lead';
-    ls.appendChild(new Option('Sem lead (só testar o modelo)', '')); leads.forEach((l) => ls.appendChild(new Option(l.nome + (l.etapa === 'site' ? ' · esperando prévia' : ''), l.id)));
-    ls.value = lead ? lead.id : ''; lr.append(ll, ls);
+    const lr = el('div', 'row pv-lead'); const ll = el('label', '', 'Para qual cliente é este site?'); ll.htmlFor = 'pv-lead'; const ls = el('select', 'field'); ls.id = 'pv-lead';
+    ls.appendChild(new Option('Nenhum (só testar o modelo)', '')); leads.forEach((l) => ls.appendChild(new Option(l.nome + (l.etapa === 'site' ? ' · esperando prévia' : ''), l.id)));
+    ls.value = lead ? lead.id : ''; lr.append(ll, ls); dica(lr, 'Puxa o nome, a cidade, o WhatsApp e o Instagram do lead.');
+    form.appendChild(lr);
     const CAMPOS = [];
-    const campo = (rot, k, at = {}) => { const r = field(rot, 'pv-' + k, { value: D[k] || '', ...at }); const i = $('input, textarea', r); i.addEventListener('input', () => { D[k] = i.value; atualiza(); }); CAMPOS.push([k, i]); return r; };
-    const nome = campo('Nome do negócio', 'nome', { maxlength: '80' });
-    const r1 = el('div', 'row2'); r1.append(campo('Cidade', 'cidade', { maxlength: '60' }), campo('WhatsApp', 'whats', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999' }));
-    const r2 = el('div', 'row2'); r2.append(campo('Instagram', 'insta', { maxlength: '60', placeholder: '@perfil' }), campo('Horário', 'horario', { maxlength: '120' }));
-    const end = campo('Endereço (mostra o mapa)', 'endereco', { maxlength: '160', placeholder: 'Rua, número, bairro' });
-    const r3 = el('div', 'row2'); r3.append(campo('Responsável', 'responsavel', { maxlength: '80', placeholder: 'Ex.: Dra. Ana Souza' }), campo('Registro', 'registro', { maxlength: '40', placeholder: 'Ex.: CRO-SP 12345' }));
+    const campo = (rot, k, at = {}) => {
+      const { dica: dc, ...resto } = at;
+      const r = field(rot, 'pv-' + k, { value: D[k] || '', ...resto }); const i = $('input, textarea', r);
+      i.addEventListener('input', () => { D[k] = i.value; atualiza(); }); CAMPOS.push([k, i]);
+      if (dc) dica(r, dc); return reg(k, r);
+    };
 
     // imagens: do lead, do banco do nicho ou enviadas agora
     const opcoes = () => [...((lead && lead.anexos) || []).filter((a) => a && a.tipo === 'img' && nossoArq(a.url)).map((a) => a.url), ...(t.fotos || []).map(pvAbs)];
@@ -2055,19 +2103,58 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       };
       const ac = el('div', 'pv-ac'); ac.append(env, tirar); r.append(atual, tira, ac, fi); des(); return { el: r, des };
     };
-    const ci = el('input'); ci.type = 'color'; ci.value = /^#[0-9a-f]{6}$/i.test(D.cores.primaria || '') ? D.cores.primaria : '#1f8a9e'; ci.setAttribute('aria-label', 'Cor principal');
-    const poeCor = (c) => { D.cores.primaria = c; ci.value = c; atualiza(); };
+
+    // cor: o lápis abre um painel com cores prontas, a cor da logo e qualquer outra
+    const CORES = ['#1f5aa6', '#1f8a9e', '#2563eb', '#0f766e', '#7c3aed', '#db2777', '#b45309', '#334155'];
+    const hexOk = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+    if (!hexOk(D.cores.primaria)) D.cores.primaria = hexOk(t.padrao && t.padrao.cores && t.padrao.cores.primaria) ? t.padrao.cores.primaria : '#1f8a9e';
+    const lapisBts = [];
+    const pop = el('div', 'pv-pop'); pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Cor principal');
+    const popT = el('div', 'pv-pop-t'); popT.append(el('b', '', 'Cor principal'), el('small', '', 'Pinta botões, ícones e detalhes do site.'));
+    const popG = el('div', 'pv-pop-g');
+    CORES.forEach((c) => { const b = el('button', 'pv-cor'); b.type = 'button'; b.dataset.cor = c; b.style.background = c; b.setAttribute('aria-label', 'Usar a cor ' + c); b.addEventListener('click', () => poeCor(c)); popG.appendChild(b); });
+    const outra = el('label', 'btn soft sm pv-outra'); const ci = el('input'); ci.type = 'color'; ci.value = D.cores.primaria; ci.setAttribute('aria-label', 'Escolher outra cor'); outra.append(ci, el('span', '', 'Outra cor'));
+    ci.addEventListener('input', () => poeCor(ci.value));
+    const hx = el('input', 'field pv-hex'); hx.maxLength = 7; hx.setAttribute('aria-label', 'Código da cor'); hx.spellcheck = false;
+    hx.addEventListener('input', () => { const v = hx.value.trim(); const c = v.startsWith('#') ? v : '#' + v; if (hexOk(c)) poeCor(c.toLowerCase(), true); });
+    const dl = el('button', 'link', 'Tirar da logo'); dl.type = 'button'; dl.addEventListener('click', () => corDaLogo(true));
+    const popA = el('div', 'pv-pop-a'); popA.append(outra, hx, dl);
+    pop.append(popT, popG, popA);
+    let popDe = null;
+    const pinta = (semHex) => {
+      const c = D.cores.primaria; lapisBts.forEach((b) => { $('.pv-amostra', b).style.background = c; });
+      $$('.pv-cor', popG).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cor.toLowerCase() === c.toLowerCase())));
+      ci.value = c; if (!semHex) hx.value = c; dl.hidden = !D.logo;
+    };
+    const poeCor = (c, semHex) => { D.cores.primaria = c; pinta(semHex); atualiza(); };
+    const fechaPop = (volta) => { if (pop.hidden) return; pop.hidden = true; if (popDe) { popDe.setAttribute('aria-expanded', 'false'); if (volta) popDe.focus(); } popDe = null; };
+    const abrePop = (b) => {
+      if (!pop.hidden && popDe === b) { fechaPop(true); return; }
+      fechaPop(); popDe = b; b.setAttribute('aria-expanded', 'true'); pinta(); pop.hidden = false;
+      const r = b.getBoundingClientRect(); const w = pop.offsetWidth; const h = pop.offsetHeight;
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+      pop.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+      const sel = $('.pv-cor[aria-pressed="true"]', popG) || $('.pv-cor', popG); sel.focus();
+    };
+    const lapis = (rot) => {
+      const b = el('button', 'pv-lapis'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = `<i class="pv-amostra" aria-hidden="true"></i><span>${rot}</span>${IC.edit}`;
+      b.addEventListener('click', (e) => { e.stopPropagation(); abrePop(b); }); lapisBts.push(b); return b;
+    };
+    pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechaPop(true); } });
+    raiz.addEventListener('scroll', () => fechaPop(), { passive: true, capture: true });
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !lapisBts.some((b) => b.contains(e.target))) fechaPop(); }, true);
     const corDaLogo = async (avisa) => { if (!D.logo) { if (avisa) toast('Coloque a logo primeiro'); return; } try { const c = await Previa.corDaLogo(pvAbs(D.logo)); if (c) { poeCor(c); if (avisa) toast('Cor tirada da logo'); } else if (avisa) toast('A logo não tem uma cor forte. Escolha à mão.'); } catch (e) { if (avisa) toast('Não consegui ler a cor da logo'); } };
-    const logo = campoImg('Logo', () => D.logo, (u) => { D.logo = pvRel(u); atualiza(); if (u) corDaLogo(false); }, 800, 'Sem logo: o nome aparece em letras');
-    const cr = el('div', 'row'); cr.appendChild(el('span', 'lbl', 'Cor principal'));
-    const cw = el('div', 'pv-cores'); cw.appendChild(ci); ci.addEventListener('input', () => poeCor(ci.value));
-    ['#1f8a9e', '#2563eb', '#0f766e', '#7c3aed', '#db2777', '#b45309', '#334155'].forEach((c) => { const b = el('button', 'pv-cor'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Usar a cor ' + c); b.addEventListener('click', () => poeCor(c)); cw.appendChild(b); });
-    const dl = el('button', 'link', 'Tirar da logo'); dl.type = 'button'; dl.addEventListener('click', () => corDaLogo(true)); cw.appendChild(dl); cr.appendChild(cw);
+
+    const logo = campoImg('Logo', () => D.logo, (u) => { D.logo = pvRel(u); atualiza(); pinta(); if (u) corDaLogo(false); }, 800, 'Sem logo: o nome aparece em letras');
+    const cr = reg('cor', el('div', 'row')); cr.appendChild(el('span', 'lbl', 'Cor principal')); cr.appendChild(lapis('Trocar a cor')); dica(cr, 'Com logo, a cor sai dela sozinha. Dá para trocar quando quiser.');
+    reg('logo', logo.el);
     const hero = campoImg('Foto do topo', () => D.fotos.hero, (u) => { D.fotos.hero = pvRel(u); atualiza(); }, 1600, pvSite(t) ? 'Sem foto do cliente: usa a foto padrão do modelo' : 'Sem foto: mostra um desenho na cor da marca');
-    const sobre = campoImg('Foto da clínica', () => D.fotos.sobre, (u) => { D.fotos.sobre = pvRel(u); atualiza(); }, 1400, 'Sem foto: mostra um desenho na cor da marca');
+    const sobre = campoImg(pvSite(t) ? 'Foto da seção Sobre' : 'Foto da clínica', () => D.fotos.sobre, (u) => { D.fotos.sobre = pvRel(u); atualiza(); }, 1400, 'Sem foto: mostra um desenho na cor da marca');
+    reg('hero', hero.el); reg('sobre', sobre.el);
 
     // serviços
-    const sr = el('div', 'row'); sr.appendChild(el('span', 'lbl', 'Serviços'));
+    const sr = reg('servicos', el('div', 'row'));
     const sl = el('div', 'pv-servs'); const add = el('button', 'btn soft sm'); add.type = 'button'; add.innerHTML = IC.mais + '<span>Adicionar serviço</span>';
     const desS = () => {
       sl.replaceChildren();
@@ -2081,21 +2168,38 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       add.disabled = D.servicos.length >= 9;
     };
     add.addEventListener('click', () => { D.servicos.push({ nome: '', desc: '', ic: 'dente' }); desS(); const ns = $$('.pv-serv input', sl); if (ns.length) ns[ns.length - 1].focus(); });
-    desS(); sr.append(sl, add);
+    desS(); sr.append(sl, add); dica(sr, 'Serviço sem nome não aparece. Também dá para editar clicando no cartão do site.');
 
-    ls.addEventListener('change', () => {
-      lead = docsDe(p.id).leads.find((x) => x.id === ls.value) || null;
-      if (lead) { slug = lead.previa || slug; doLead(lead); CAMPOS.forEach(([k, i]) => { i.value = D[k] || ''; }); }
-      [logo, hero, sobre].forEach((c) => c.des()); gerar.textContent = slug ? 'Atualizar prévia' : 'Gerar prévia'; atualiza();
-    });
-    const extras = [];
+    // grupos
+    const gN = grupo('Negócio', 'Nome, cidade e quem aparece em destaque', true);
+    gN.appendChild(campo('Nome do negócio', 'nome', { maxlength: '80' }));
+    let tipo = null, esp = null;
     if (pvSite(t)) {
       D.tipo = D.tipo === 'profissional' ? 'profissional' : 'clinica'; D.secoes = D.secoes || {}; D.fotos.galeria = (D.fotos.galeria || []).filter(Boolean);
-      const tipo = segField('O site destaca', 'pv-tipo', [['clinica', 'A clínica'], ['profissional', 'O dentista']], D.tipo);
-      const esp = campo('Especialidade', 'especialidade', { maxlength: '60', placeholder: 'Ex.: Ortodontista' }); esp.hidden = D.tipo !== 'profissional';
+      tipo = reg('tipo', segField('Quem aparece em destaque', 'pv-tipo', [['clinica', 'A clínica'], ['profissional', 'O dentista']], D.tipo));
+      dica(tipo, 'Muda o título e os textos do site para "nós" ou "eu".');
+      esp = campo('Especialidade do dentista', 'especialidade', { maxlength: '60', placeholder: 'Ex.: Ortodontista' }); esp.hidden = D.tipo !== 'profissional';
       $('.seg', tipo).addEventListener('change', (e) => { D.tipo = e.target.dataset.value; esp.hidden = D.tipo !== 'profissional'; atualiza(); });
+      gN.append(tipo, esp);
+    }
+    gN.appendChild(campo('Cidade', 'cidade', { maxlength: '60' }));
+
+    const gC = grupo('Contato e endereço', 'WhatsApp, horário, endereço e Instagram');
+    gC.append(
+      campo('WhatsApp', 'whats', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999', dica: 'Todos os botões de agendar levam para este número.' }),
+      campo('Horário de atendimento', 'horario', { maxlength: '120', placeholder: 'Segunda a sexta, 8h às 18h · Sábado, 8h às 12h', dica: 'Escreva assim: dias, horas, e separe com · . O site mostra "Aberto agora" sozinho.' }),
+      campo('Endereço', 'endereco', { maxlength: '160', placeholder: 'Rua, número, bairro', dica: 'Aparece no mapa e na pergunta "Onde fica?".' }),
+      campo('Instagram', 'insta', { maxlength: '60', placeholder: '@perfil' })
+    );
+
+    const gV = grupo('Cor e logo', 'A cor principal pinta botões e detalhes');
+    gV.append(cr, logo.el);
+
+    const gF = grupo('Fotos', pvSite(t) ? 'Topo, seção Sobre e fotos do espaço' : 'Topo e foto da clínica');
+    gF.append(hero.el, sobre.el);
+    if (pvSite(t)) {
       // fotos do espaço (galeria): até 5
-      const gr = el('div', 'row'); gr.appendChild(el('span', 'lbl', 'Fotos do espaço'));
+      const gr = reg('galeria', el('div', 'row')); gr.appendChild(el('span', 'lbl', 'Fotos do espaço (até 5)'));
       const gl = el('div', 'pv-gal'); const gt = el('div', 'pv-tira'); const gfi = el('input'); gfi.type = 'file'; gfi.accept = 'image/*'; gfi.hidden = true;
       const genv = el('button', 'btn soft sm'); genv.type = 'button'; genv.innerHTML = IC.mais + '<span>Enviar imagem</span>'; genv.addEventListener('click', () => gfi.click());
       const desG = () => {
@@ -2107,16 +2211,107 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       };
       gfi.addEventListener('change', async () => { const f = gfi.files && gfi.files[0]; gfi.value = ''; if (!f) return; genv.disabled = true; $('span', genv).textContent = 'Enviando…'; const u = await pvEnviarImg(f, 1200); $('span', genv).textContent = 'Enviar imagem'; if (u) { D.fotos.galeria.push(pvRel(u)); atualiza(); } desG(); });
       const gac = el('div', 'pv-ac'); gac.appendChild(genv); gr.append(gl, gt, gac, gfi); desG();
-      // seções que aparecem
-      const sr2 = el('div', 'row'); const sl2 = el('span', 'lbl', 'Seções'); sl2.id = 'pv-secs-l'; const sg = el('div', 'seg pv-secs'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-labelledby', 'pv-secs-l');
-      [['sobre', 'Sobre'], ['tratamentos', 'Tratamentos'], ['espaco', 'O espaço'], ['depoimentos', 'Depoimentos'], ['faq', 'Perguntas']].forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); b.addEventListener('click', () => { D.secoes[k] = D.secoes[k] === false; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); atualiza(); }); sg.appendChild(b); });
-      sr2.append(sl2, sg);
-      extras.push(tipo, esp, gr, sr2);
+      gF.appendChild(gr);
       ls.addEventListener('change', desG);
     }
-    form.append(lr, nome, ...extras.slice(0, 2), r1, r2, logo.el, cr, hero.el, sobre.el, ...extras.slice(2, 3), end, r3, sr, ...extras.slice(3));
+
+    const gS = grupo('Serviços', pvSite(t) ? 'Os cartões da seção Tratamentos' : 'Os serviços do site');
+    gS.appendChild(sr);
+
+    const gR = grupo('Responsável técnico', 'Obrigatório pelo conselho: aparece no rodapé');
+    const r3 = el('div', 'row2'); r3.append(campo('Nome', 'responsavel', { maxlength: '80', placeholder: 'Ex.: Dra. Ana Souza' }), campo('Registro (CRO)', 'registro', { maxlength: '40', placeholder: 'Ex.: CRO-SP 12345' }));
+    gR.appendChild(r3); dica(gR, 'Sem esses dados, o site esconde o bloco na prévia.');
+
+    if (pvSite(t)) {
+      const gX = grupo('Seções do site', 'Ligue ou desligue partes inteiras');
+      const lista = reg('secoes', el('div', 'pv-sws'));
+      [['sobre', 'Sobre', 'Apresentação com foto e diferenciais'], ['tratamentos', 'Tratamentos', 'Os cartões dos serviços'], ['espaco', 'O espaço', 'Galeria: só aparece com fotos'], ['depoimentos', 'Depoimentos', 'Exemplos fictícios até ter os reais'], ['faq', 'Perguntas', 'Dúvidas comuns, com endereço e horário']].forEach(([k, n, s]) => {
+        const b = el('button', 'pv-sw'); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(D.secoes[k] !== false));
+        const tx = el('span', 'pv-sw-tx'); tx.append(el('b', '', n), el('small', '', s)); b.append(tx, el('i', 'pv-sw-bt'));
+        b.addEventListener('click', () => { D.secoes[k] = D.secoes[k] === false; b.setAttribute('aria-checked', String(D.secoes[k] !== false)); atualiza(); });
+        lista.appendChild(b);
+      });
+      gX.appendChild(lista);
+    }
+
+    ls.addEventListener('change', () => {
+      lead = docsDe(p.id).leads.find((x) => x.id === ls.value) || null;
+      if (lead) { slug = lead.previa || slug; doLead(lead); CAMPOS.forEach(([k, i]) => { i.value = D[k] || ''; }); }
+      [logo, hero, sobre].forEach((c) => c.des()); gerar.textContent = slug ? 'Atualizar prévia' : 'Gerar prévia'; atualiza();
+    });
+
+    // vai até o campo: abre o grupo, rola e destaca
+    const vaiPara = (k, i, soMostra) => {
+      let r = ALVO[k]; if (k === 'servico') r = sl.children[i] || ALVO.servicos; if (!r) return;
+      const g = r.closest('details'); if (g) g.open = true;
+      // escrevendo no site: só mostra o campo, sem roubar o foco nem tirar o site da tela
+      if (!soMostra || getComputedStyle(form).overflowY === 'auto') r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      r.classList.remove('pv-flash'); void r.offsetWidth; r.classList.add('pv-flash');
+      if (soMostra) return;
+      if (k === 'cor') { abrePop($('.pv-lapis', r)); return; }
+      const f = $('input:not([type="file"]):not([hidden]), textarea, select, .seg button[aria-pressed="true"], button', r); if (f) f.focus({ preventScroll: true });
+    };
+
+    // clicar no site: cada parte leva ao seu campo; nome e serviços dá para escrever direto no site
+    const MAPA = [['.c-trat', 'servico'], ['.btn, .agendar-fixo', 'cor'], ['.zap, .link-zap', 'whats'], ['.redes', 'insta'], ['.topo .marca, .rodape .marca', 'nome'],
+      ['.cartao-resp, .rodape .resp', 'responsavel'], ['.hero-foto', 'hero'], ['.vidro', 'horario'], ['.hero-txt', 'tipo'], ['.sobre-foto', 'sobre'], ['.sobre-txt', 'tipo'],
+      ['#tratamentos', 'servicos'], ['#espaco', 'galeria'], ['#depoimentos', 'secoes'], ['#perguntas', 'secoes'], ['.mapa, #contato .info', 'endereco'], ['#contato', 'whats'], ['.hero', 'hero']];
+    const ROT = { servico: 'Serviço: clique no texto para escrever', cor: 'Cor principal', whats: 'WhatsApp', insta: 'Instagram', nome: 'Nome: clique para escrever', responsavel: 'Responsável técnico', hero: 'Foto do topo', horario: 'Horário e endereço', tipo: 'Quem aparece em destaque', sobre: 'Foto da seção Sobre', servicos: 'Serviços', galeria: 'Fotos do espaço', secoes: 'Ligar ou desligar seções', endereco: 'Endereço' };
+    const ligaEdicao = () => {
+      if (!pvSite(t)) return;
+      let doc; try { doc = fr.contentDocument; } catch (e) { return; } if (!doc || !doc.body) return;
+      const css = doc.createElement('style'); css.textContent = '.pv-alvo{outline:2px solid #0a84ff!important;outline-offset:3px;cursor:pointer!important}.pv-et{position:fixed;z-index:2147483647;pointer-events:none;display:flex;align-items:center;gap:6px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;background:#0a84ff;padding:6px 9px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}.pv-et svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}[data-pv-esc]{outline:2px dashed #0a84ff!important;outline-offset:4px;cursor:text!important;-webkit-user-select:text;user-select:text}';
+      doc.head.appendChild(css);
+      const et = doc.createElement('div'); et.className = 'pv-et'; et.hidden = true; doc.body.appendChild(et);
+      const acha = (n) => { for (let x = n; x && x !== doc.body; x = x.parentElement) { if (!x.matches) continue; const m = MAPA.find(([s]) => x.matches(s)); if (m) return [x, m[1]]; } return null; };
+      let ativo = null, escrevendo = null;
+      const solta = () => { if (ativo) ativo.classList.remove('pv-alvo'); ativo = null; et.hidden = true; };
+      doc.addEventListener('mouseover', (e) => {
+        if (escrevendo) return; const a = acha(e.target); if (!a) { solta(); return; }
+        if (a[0] === ativo) return; solta(); ativo = a[0]; ativo.classList.add('pv-alvo');
+        et.innerHTML = IC.edit + '<span></span>'; et.lastChild.textContent = ROT[a[1]] || 'Editar'; et.hidden = false;
+        const r = ativo.getBoundingClientRect(); const top = r.top > 34 ? r.top - 32 : Math.max(4, r.top + 6);
+        et.style.top = top + 'px'; et.style.left = Math.max(6, Math.min(doc.documentElement.clientWidth - et.offsetWidth - 6, r.left)) + 'px';
+      });
+      doc.addEventListener('mouseleave', solta); doc.defaultView.addEventListener('scroll', solta, { passive: true });
+      // escrever direto no site (nome e serviços), sem redesenhar até terminar
+      const escreve = (alvo, salva, campoForm) => {
+        escrevendo = alvo; solta(); alvo.setAttribute('data-pv-esc', '');
+        try { alvo.contentEditable = 'plaintext-only'; } catch (e) { alvo.contentEditable = 'true'; }
+        if (alvo.contentEditable !== 'plaintext-only') alvo.contentEditable = 'true';
+        alvo.focus(); const sel = doc.getSelection(); const rg = doc.createRange(); rg.selectNodeContents(alvo); rg.collapse(false); sel.removeAllRanges(); sel.addRange(rg);
+        const ent = () => { const v = alvo.textContent.replace(/\s+/g, ' ').trim(); salva(v); if (campoForm) campoForm.value = v; };
+        const tecla = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); alvo.blur(); } };
+        const fim = () => { alvo.removeEventListener('input', ent); alvo.removeEventListener('keydown', tecla); alvo.removeAttribute('contenteditable'); alvo.removeAttribute('data-pv-esc'); escrevendo = null; atualiza(); };
+        alvo.addEventListener('input', ent); alvo.addEventListener('keydown', tecla); alvo.addEventListener('blur', fim, { once: true });
+      };
+      doc.addEventListener('click', (e) => {
+        if (escrevendo && escrevendo.contains(e.target)) { e.preventDefault(); return; }
+        const a = acha(e.target); const ln = e.target.closest && e.target.closest('a, button, input, select, textarea, label');
+        if (ln || a) { e.preventDefault(); e.stopPropagation(); }
+        if (!a) return; const [x, k] = a;
+        if (k === 'servico') {
+          const j = [...doc.querySelectorAll('.c-trat')].indexOf(x); const vis = D.servicos.map((s, i) => (String(s.nome || '').trim() ? i : -1)).filter((i) => i >= 0); const i = vis[j];
+          const tx = e.target.closest('h3, p'); const s = D.servicos[i];
+          if (s && tx && x.contains(tx)) { const linha = sl.children[i]; escreve(tx, (v) => { if (tx.tagName === 'H3') s.nome = v; else s.desc = v; }, linha && $(tx.tagName === 'H3' ? 'input' : 'textarea', linha)); }
+          vaiPara('servico', i ?? 0, !!(s && tx && x.contains(tx))); return;
+        }
+        if (k === 'nome' && D.tipo !== 'profissional') { const b = e.target.closest('b'); if (b && x.contains(b)) { escreve(b, (v) => { D.nome = v; }, $('#pv-nome')); vaiPara('nome', 0, true); return; } }
+        if (k === 'cor') { abrePop(lapisBts[0]); return; }
+        vaiPara(k);
+      }, true);
+      doc.addEventListener('submit', (e) => e.preventDefault(), true);
+    };
+    fr.addEventListener('load', ligaEdicao);
+
+    // barra da vista: aparelho, lápis da cor e a dica de clicar no site
+    const lapisV = lapis('Cor'); lapisBts.unshift(lapisBts.pop());
+    if (pvSite(t)) barra.append(el('span', 'pv-barra-d', 'Clique em qualquer parte do site para editar'));
+    barra.appendChild(lapisV);
+    pinta();
+
     const corpo = el('div', 'pv-ed-c'); corpo.append(form, vista);
-    raiz.append(topo, corpo); document.body.appendChild(raiz); document.documentElement.classList.add('pv-aberto');
+    raiz.append(topo, corpo, pop); document.body.appendChild(raiz); document.documentElement.classList.add('pv-aberto');
     desenha(); setTimeout(() => ls.focus(), 60);
 
     exp.addEventListener('click', async () => { exp.disabled = true; exp.textContent = 'Exportando…'; if (pvSite(t)) await pvExportarSite(tpl, D, t); else await pvExportar(Previa.render(tpl, D, pvBase(), t), D.nome); exp.disabled = false; exp.textContent = 'Exportar .zip'; });
