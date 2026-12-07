@@ -2109,7 +2109,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       const gac = el('div', 'pv-ac'); gac.appendChild(genv); gr.append(gl, gt, gac, gfi); desG();
       // seções que aparecem
       const sr2 = el('div', 'row'); const sl2 = el('span', 'lbl', 'Seções'); sl2.id = 'pv-secs-l'; const sg = el('div', 'seg pv-secs'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-labelledby', 'pv-secs-l');
-      [['sobre', 'Sobre'], ['tratamentos', 'Tratamentos'], ['espaco', 'O espaço'], ['faq', 'Perguntas']].forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); b.addEventListener('click', () => { D.secoes[k] = D.secoes[k] === false; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); atualiza(); }); sg.appendChild(b); });
+      [['sobre', 'Sobre'], ['tratamentos', 'Tratamentos'], ['espaco', 'O espaço'], ['depoimentos', 'Depoimentos'], ['faq', 'Perguntas']].forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); b.addEventListener('click', () => { D.secoes[k] = D.secoes[k] === false; b.setAttribute('aria-pressed', String(D.secoes[k] !== false)); atualiza(); }); sg.appendChild(b); });
       sr2.append(sl2, sg);
       extras.push(tipo, esp, gr, sr2);
       ls.addEventListener('change', desG);
