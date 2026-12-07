@@ -683,25 +683,25 @@ h1, h2 { letter-spacing: -.02em; }
 .btn.claude { color: #a24c2c; }
 :root[data-theme="dark"] .btn.claude { color: #f0a383; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.claude { color: #f0a383; } }
-/* conversa em destaque, fora das abas */
-.cv-card { appearance: none; font: inherit; color: var(--fg); text-align: left; cursor: pointer; width: 100%; margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--sep); background: var(--panel-2); position: relative; isolation: isolate; overflow: hidden; transition: transform .32s var(--pop), border-color .2s; -webkit-tap-highlight-color: transparent; }
-.cv-card:active { transform: scale(.98); }
-.cv-card.novo { border-color: var(--accent-fill); box-shadow: 0 0 0 1px var(--accent-fill) inset; }
-.cv-card-ic { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill); color: #fff; }
-.cv-card-ic svg { width: 22px; height: 22px; }
-.cv-card-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.cv-card-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.cv-card-l1 b { font-size: 16px; }
-.cv-card-l1 small { font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.cv-card-l2 { font-size: 14px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cv-card.novo .cv-card-l2 { color: var(--fg); font-weight: 600; }
-.cv-card-vai { flex: none; color: var(--fg-3); display: grid; } .cv-card-vai svg { width: 18px; height: 18px; }
-.cv-card.com-bn { color: #fff; border-color: transparent; }
-.cv-card.com-bn::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bn); }
-.cv-card.com-bn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.5)); }
-.cv-card.com-bn .cv-card-l1 small, .cv-card.com-bn .cv-card-l2, .cv-card.com-bn .cv-card-vai { color: rgba(255,255,255,.86); }
-.cv-card.com-bn.novo .cv-card-l2 { color: #fff; }
-.cv-card.com-bn .cv-card-ic { background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ic-btn.chat-bt { position: relative; width: 40px; height: 40px; background: var(--accent-fill); color: #fff; }
+.ic-btn.chat-bt svg { width: 20px; height: 20px; }
+.ic-btn.chat-bt .badge { position: absolute; top: -5px; right: -6px; box-shadow: 0 0 0 2px var(--bg); }
+.ph .acoes { align-items: center; }
+/* visão geral: números das vendas, funil e conhecimento */
+.vg-vendas .kpis { margin-top: 0; }
+.funil { display: grid; gap: 2px; }
+.funil-it { appearance: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; display: grid; grid-template-columns: 8.5rem 1fr 2rem; align-items: center; gap: 10px; padding: 7px 0; text-align: left; }
+.funil-it span { font-size: 14px; color: var(--fg-2); }
+.funil-it b { text-align: right; font-variant-numeric: tabular-nums; }
+.funil-it .barra { height: 8px; }
+.funil-it .barra i, .funil-it .barra i.cheio { background: var(--accent-fill, var(--accent)); }
+.funil-it.zero b, .funil-it.zero span { color: var(--fg-3); }
+.vg-taxa { margin: 10px 0 0; font-size: 13px; color: var(--fg-2); }
+.vg-sb { appearance: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.vg-sb + .vg-sb { border-top: 1px solid var(--sep); }
+.vg-sb b { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vg-sb small { font-size: 12px; color: var(--fg-2); flex: none; }
+.vg-sb .sb-ic2 { width: 32px; height: 32px; }
 /* o banner do projeto vira o fundo da conversa */
 .chat.com-bn .chat-l { background: linear-gradient(color-mix(in srgb, var(--panel) 80%, transparent), color-mix(in srgb, var(--panel) 80%, transparent)), var(--bn); }
 .chat.com-bn .msg:not(.meu) { background: var(--panel); border: 1px solid var(--sep); }
@@ -709,10 +709,55 @@ h1, h2 { letter-spacing: -.02em; }
 .chat-dia { color: var(--fg-2); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) :is(.av-in, .av, .proj-ic):not(.com-ic):not(.com-img) { color: color-mix(in srgb, var(--cor, var(--accent)) 78%, #000); } }
 :root[data-theme="light"] :is(.av-in, .av, .proj-ic):not(.com-ic):not(.com-img) { color: color-mix(in srgb, var(--cor, var(--accent)) 78%, #000); }
+/* ===== computador: barra lateral e tela inteira ===== */
+.lat { display: none; }
+@media (min-width: 60rem) {
+  .lat { display: flex; flex-direction: column; gap: 18px; position: fixed; inset: 0 auto 0 0; width: 252px; z-index: 30; padding: 22px 12px 16px; border-right: 1px solid var(--sep); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .lat-marca { appearance: none; border: 0; background: none; font: inherit; color: var(--fg); cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 4px 10px 6px; font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+  .lat-marca svg { width: 30px; height: 30px; }
+  .lat-grupo { display: grid; gap: 2px; }
+  .lat-base { margin-top: auto; border-top: 1px solid var(--sep); padding-top: 12px; }
+  .lat-tit { margin: 0 0 4px; padding: 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+  .lat-it { appearance: none; border: 0; background: none; font: inherit; color: var(--fg); cursor: pointer; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; text-align: left; font-weight: 600; font-size: 15px; transition: background-color .15s; }
+  .lat-it:hover { background: var(--fill); }
+  .lat-it[aria-current="page"] { background: var(--fill); font-weight: 800; }
+  .lat-it .badge { margin-left: auto; }
+  .lat-ic { display: grid; place-items: center; width: 24px; flex: none; color: var(--fg); }
+  .lat-ic:empty { display: none; }
+  .lat-ic svg { width: 22px; height: 22px; }
+  .lat-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lat-it .lat-pic { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
+  .lat-it .lat-av { width: 28px; height: 28px; font-size: 12px; }
+  .lat-it.aberto { font-weight: 800; }
+  .lat-it.fraco { color: var(--fg-2); font-weight: 600; } .lat-it.fraco .lat-ic { color: var(--fg-2); }
+  .lat-sub { display: grid; gap: 1px; margin: 2px 0 6px 26px; padding-left: 12px; border-left: 1px solid var(--sep); }
+  .lat-sub .lat-it { min-height: 38px; font-size: 14px; font-weight: 600; color: var(--fg-2); }
+  .lat-sub .lat-it[aria-current="page"] { color: var(--fg); font-weight: 800; }
+  .lat-sub .lat-chat { color: var(--fg); }
+  .lat-sub .lat-chat .lat-ic { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: #fff; }
+  .lat-sub .lat-chat .lat-ic svg { width: 16px; height: 16px; }
+  /* o conteúdo ocupa o resto da tela */
+  .wrap { max-width: none; margin: 0 0 0 252px; padding: 28px clamp(24px, 3vw, 48px) 48px; }
+  .menu-btn, .head .tabs, .nav-sec { display: none !important; }
+  .head-l { padding-left: 0; }
+  .vg-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+}
+@media (min-width: 75rem) {
+  .vg-duo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr); gap: 24px; align-items: start; }
+  .vg-duo > .vg-grid { grid-template-columns: 1fr; }
+  .vg-duo > .sec { margin-top: 28px; }
+  .fase-seg { max-width: 40rem; }
+}
+@media (min-width: 75rem) {
+  .vd-grps { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: 8px 24px; align-items: start; }
+  .vd-grp .vd-eh small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 90rem) { .wrap { padding-left: 56px; padding-right: 56px; } }
 </style>
 </head>
 <body>
 <button class="menu-btn" type="button" id="menu-btn" aria-label="Menu" hidden></button>
+<aside class="lat" id="lat" aria-label="Menu lateral"></aside>
 <main class="wrap" id="app"><p class="load">Carregando…</p></main>
 <nav class="bnav" id="bnav" aria-label="Seções" hidden></nav>
 <div id="gaveta-root"></div>
@@ -901,6 +946,7 @@ h1, h2 { letter-spacing: -.02em; }
   const totalNaoLidas = () => S.projetos.reduce((n, p) => n + naoLidas(p.id), 0);
   // casca no estilo do Painel: botão de vidro flutuante, título grande e barra de baixo com o Início no meio
   function renderTopo() {
+    renderLat();
     const v = vista(); const mb = $('#menu-btn'); mb.hidden = false;
     if (v === 'projeto') { const r0 = rota(); const doChat = r0.sec === 'conversa'; mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', doChat ? 'Voltar para o projeto' : 'Voltar para o início'); mb.onclick = () => ir(doChat ? `#/p/${r0.pid}` : '#/'); }
     else { mb.innerHTML = IC2.menu; mb.setAttribute('aria-label', 'Menu'); mb.onclick = abreGaveta; }
@@ -932,6 +978,26 @@ h1, h2 { letter-spacing: -.02em; }
       el('div', 'gv-sep'), item(IC.mais, 'Novo projeto', () => openProjeto(null)), item(IC2.codigo, 'Entrar com código', openEntrar), item(IC2.perfil, 'Perfil e aparência', openConta), item(IC2.painel, 'Abrir o Painel da Vida', () => { location.href = 'https://leofonseca30102009.github.io/Painel-da-Vida/'; }),
       el('div', 'gv-sep'), item(IC2.sair, 'Sair da conta', async () => { await S.sb.auth.signOut(); location.reload(); }));
     pn.append(topo, lista); g.append(fundo, pn); raiz.replaceChildren(g); requestAnimationFrame(() => g.classList.add('aberta'));
+  }
+  // computador: barra lateral com o menu, os projetos e as partes do projeto aberto
+  function renderLat() {
+    const lat = $('#lat'); if (!lat) return; if (!S.carregado) { lat.replaceChildren(); return; }
+    const v = vista(); const r = rota();
+    const it = (ic, txt, fn, ativo, n, cls) => { const b = el('button', 'lat-it' + (cls ? ' ' + cls : '')); b.type = 'button'; if (typeof ic === 'string') { const i = el('span', 'lat-ic'); i.innerHTML = ic; b.appendChild(i); } else b.appendChild(ic); b.appendChild(el('span', 'lat-tx', txt)); if (ativo) b.setAttribute('aria-current', 'page'); if (n) b.appendChild(el('span', 'badge', String(n))); b.addEventListener('click', fn); return b; };
+    const marca = el('button', 'lat-marca'); marca.type = 'button'; marca.innerHTML = IC.marca; marca.appendChild(el('span', '', 'Negócios')); marca.addEventListener('click', () => ir('#/'));
+    const topo = el('div', 'lat-grupo'); topo.append(it(IC2.casa, 'Início', () => ir('#/'), v === 'inicio'), it(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), v === 'tarefas', minhasAbertas().length));
+    const pj = el('div', 'lat-grupo'); pj.appendChild(el('p', 'lat-tit', 'Projetos'));
+    S.projetos.forEach((p) => {
+      const aberto = r.pid === p.id; const ic = fotoEl(p.foto, p.nome, p.cor, 'proj-ic lat-pic');
+      pj.appendChild(it(ic, p.nome, () => ir(`#/p/${p.id}`), aberto && false, aberto ? 0 : naoLidas(p.id), aberto ? 'aberto' : ''));
+      if (aberto) { const sub = el('div', 'lat-sub'); const sec = secoesDe(p.id).some(([k]) => k === r.sec) ? r.sec : 'visao';
+        secoesDe(p.id).forEach(([k, n]) => { const c = k === 'conversa' ? naoLidas(p.id) : k === 'saber' ? novosSaber(p.id) : 0; sub.appendChild(it(k === 'conversa' ? IC2.conversa : '', n, () => ir(`#/p/${p.id}/${k}`), sec === k, sec === k ? 0 : c, k === 'conversa' ? 'lat-chat' : 'lat-sec')); });
+        pj.appendChild(sub); }
+    });
+    pj.append(it(IC.mais, 'Novo projeto', () => openProjeto(null), false, 0, 'fraco'), it(IC2.codigo, 'Entrar com código', openEntrar, false, 0, 'fraco'));
+    const base = el('div', 'lat-grupo lat-base');
+    base.append(it(fotoUser(S.uid, S.nome || S.email, 'av lat-av'), S.nome || 'Seu perfil', openPerfil), it(IC2.painel, 'Painel da Vida', () => { location.href = 'https://leofonseca30102009.github.io/Painel-da-Vida/'; }, false, 0, 'fraco'));
+    lat.replaceChildren(marca, topo, pj, base);
   }
   function renderMinhas() {
     const app = $('#app'); const todas = S.verTodas === true; const l = minhasAbertas(todas);
@@ -1341,11 +1407,13 @@ h1, h2 { letter-spacing: -.02em; }
     const bts = el('div', 'acoes');
     const conv = el('button', 'ic-btn'); conv.type = 'button'; conv.innerHTML = IC.pessoas; conv.setAttribute('aria-label', 'Pessoas e convite'); conv.addEventListener('click', () => openPessoas(p));
     const ed = el('button', 'ic-btn'); ed.type = 'button'; ed.innerHTML = IC.edit; ed.setAttribute('aria-label', 'Editar projeto'); ed.addEventListener('click', () => openProjeto(p));
+    const temChat = secoesDe(p.id).some(([k]) => k === 'conversa');
+    if (temChat && sec !== 'conversa') { const nl0 = naoLidas(p.id); const ch = el('button', 'ic-btn chat-bt'); ch.type = 'button'; ch.innerHTML = IC2.conversa; ch.setAttribute('aria-label', nl0 ? `Conversa: ${nl0} ${nl0 === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Abrir a conversa'); ch.title = 'Conversa'; ch.addEventListener('click', () => ir(`#/p/${p.id}/conversa`)); if (nl0) { const bd = el('span', 'badge', String(nl0)); bd.setAttribute('aria-hidden', 'true'); ch.appendChild(bd); } bts.appendChild(ch); }
     bts.append(conv, ed); ph.appendChild(bts);
     const nav = el('nav', 'nav-sec'); nav.setAttribute('aria-label', 'Partes do projeto');
     const nl = naoLidas(p.id);
     if (!secoesDe(p.id).some(([k]) => k === sec)) sec = 'visao';
-    const temChat = secoesDe(p.id).some(([k]) => k === 'conversa'); const naConversa = sec === 'conversa';
+    const naConversa = sec === 'conversa';
     secoesDe(p.id).filter(([k]) => k !== 'conversa').forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'saber' && sec !== 'saber' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const corpo = el('div', 'corpo');
     const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, tarefas: secTarefas, saber: secSaber, campanhas: secCampanhas, metricas: secMetricas, conversa: secConversa }[sec];
@@ -1353,25 +1421,12 @@ h1, h2 { letter-spacing: -.02em; }
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
     corpo.appendChild(fn(p));
-    app.replaceChildren(...(naConversa ? [ph, corpo] : [ph, ...(temChat ? [cartaoConversa(p)] : []), nav, corpo]));
+    app.replaceChildren(...(naConversa ? [ph, corpo] : [ph, nav, corpo]));
     nav.scrollLeft = sx; const at = nav.querySelector('[aria-current]'); if (at) { const alvo = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2; if (at.offsetLeft < nav.scrollLeft || at.offsetLeft + at.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, alvo); }
     if (rasc !== null && $('#chat-txt')) { $('#chat-txt').value = rasc; if (foco) $('#chat-txt').focus(); }
     if (busca !== null && $('#cd-q')) { $('#cd-q').value = busca; if (focoB) { $('#cd-q').focus(); $('#cd-q').setSelectionRange(busca.length, busca.length); } }
     if (sec === 'conversa') { marcaVisto(p.id); requestAnimationFrame(chatAltura); }
     if (sec === 'saber') pintaLista();
-  }
-  // a conversa fica fora das abas, num cartão de destaque logo abaixo do projeto
-  function cartaoConversa(p) {
-    const ms = docsDe(p.id).mural; const u = ms.reduce((a, m) => (!a || String(m.criado_em) > String(a.criado_em) ? m : a), null); const n = naoLidas(p.id);
-    const b = el('button', 'cv-card' + (n ? ' novo' : '')); b.type = 'button'; b.addEventListener('click', () => ir(`#/p/${p.id}/conversa`));
-    const bn = imgCss(p.banner); if (bn) { b.classList.add('com-bn'); b.style.setProperty('--bn', bn); }
-    const ic = el('span', 'cv-card-ic'); ic.innerHTML = IC2.conversa;
-    const tx = el('span', 'cv-card-tx'); const l1 = el('span', 'cv-card-l1'); l1.append(el('b', '', 'Conversa'), el('small', '', u ? (diaDe(u.criado_em) === HOJE() ? hora(u.criado_em) : dm(diaDe(u.criado_em))) : ''));
-    const prev = u ? (u.texto || (u.anexo ? (u.anexo.tipo === 'img' ? 'Foto' : 'Arquivo: ' + (u.anexo.nome || 'anexo')) : '')) : '';
-    tx.append(l1, el('span', 'cv-card-l2', u ? `${u.autor === S.uid ? 'Você' : nomeDe(p.id, u.autor)}: ${prev}` : 'Combine aqui o que for deste projeto'));
-    b.append(ic, tx); if (n) { const bd = el('span', 'badge', String(n)); bd.setAttribute('aria-label', `${n} ${n === 1 ? 'mensagem nova' : 'mensagens novas'}`); b.appendChild(bd); }
-    const vai = el('span', 'cv-card-vai'); vai.innerHTML = IC.dir; b.appendChild(vai);
-    return b;
   }
   function openPessoas(p) {
     const dono = p.dono === S.uid; const ms = membrosDe(p.id);
@@ -1403,6 +1458,7 @@ h1, h2 { letter-spacing: -.02em; }
     const ym = HOJE().slice(0, 7); const k = kpisMes(p, ym);
     const s1 = el('section', 'sec'); const h1 = el('div', 'sec-h'); h1.appendChild(el('h2', '', 'Este mês')); const vm = el('button', 'btn soft sm', 'Ver métricas'); vm.type = 'button'; vm.addEventListener('click', () => ir(`#/p/${p.id}/metricas`)); h1.appendChild(vm); s1.appendChild(h1);
     const kp = el('div', 'kpis'); k.slice(0, 4).forEach((x) => kp.appendChild(kpi(x))); s1.appendChild(kp); if (!oc.includes('metricas')) w.appendChild(s1);
+    const duo = el('div', 'vg-duo'); if (!oc.includes('vendas')) duo.appendChild(vgVendas(p));
     const g = el('div', 'vg-grid sec');
     // próximas tarefas
     const ct = el('div', 'card'); const cth = el('div', 'sec-h'); cth.appendChild(el('h3', '', 'Próximas tarefas')); const vt = el('button', 'link', 'Ver todas'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${p.id}/tarefas`)); cth.appendChild(vt); ct.appendChild(cth);
@@ -1421,11 +1477,33 @@ h1, h2 { letter-spacing: -.02em; }
     d.metas.slice().sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999')).forEach((g2) => { const mi = el('button', 'mini cp'); mi.type = 'button'; mi.addEventListener('click', () => openMeta(p.id, g2)); const hh = el('div', 'mini-h'); hh.append(el('b', '', g2.titulo), el('span', 'num', `${fmtMeta(g2.atual, g2.unidade)} de ${fmtMeta(g2.alvo, g2.unidade)}`)); mi.append(hh, barra((g2.atual || 0) / (g2.alvo || 1))); cm.appendChild(mi); });
     g.appendChild(cm);
     if (false) { const cd = docsDe(p.id).caderno.slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 4); const cn = el('div', 'card'); const ch = el('div', 'sec-h'); ch.appendChild(el('h3', '', 'Últimas anotações')); cn.appendChild(ch); if (!cd.length) cn.appendChild(el('p', 'sub', 'Nada anotado ainda.')); cd.forEach((n) => { const mi = el('button', 'nt'); mi.type = 'button'; mi.style.padding = '8px 0'; mi.append(el('b', '', n.titulo || 'Sem título')); mi.addEventListener('click', () => openNota(p.id, n)); cn.appendChild(mi); }); g.appendChild(cn); }
-    w.appendChild(g);
+    if (!oc.includes('saber')) g.appendChild(vgSaber(p));
+    duo.appendChild(g); w.appendChild(duo);
     const cl = el('button', 'btn claude sec'); cl.type = 'button'; cl.innerHTML = IC.claude + '<span>Resumo e próximos passos com o Claude</span>';
     cl.addEventListener('click', () => pedirAoClaude(`Sou dono do projeto "${p.nome}" (fase: ${p.fase}). ${p.descricao ? 'Sobre: ' + p.descricao + '. ' : ''}Aqui estão os dados atuais do projeto (JSON):\n${JSON.stringify(resumoJson(p))}\n\nFaça um resumo direto de como o projeto está, aponte o que está travando ou atrasado, avalie as campanhas (custo por resultado, se vale continuar) e sugira os 5 próximos passos mais importantes, em ordem. Seja objetivo, em português do Brasil.`));
     w.appendChild(cl);
     return w;
+  }
+  function vgVendas(p) {
+    const { L, ym, entrou, falta } = contaDinheiro(p);
+    const noMes = (l, k) => ((l.datas || {})[k] || '').slice(0, 7) === ym;
+    const fechados = L.filter((l) => CLIENTES.includes(l.etapa) && (noMes(l, 'fechado') || ((l.entrada || {}).em || '').slice(0, 7) === ym)).length;
+    const novos = L.filter((l) => String(diaDe(l.criado_em) || '').slice(0, 7) === ym).length;
+    const s1 = el('section', 'sec vg-vendas'); const h = el('div', 'sec-h'); h.appendChild(el('h2', '', 'Vendas em ' + monthName(ym))); const vv = el('button', 'btn soft sm', 'Abrir vendas'); vv.type = 'button'; vv.addEventListener('click', () => ir(`#/p/${p.id}/vendas`)); h.appendChild(vv); s1.appendChild(h);
+    const kp = el('div', 'kpis'); [['Entrou', brl0.format(entrou)], ['Falta receber', brl0.format(falta)], ['Fechados no mês', String(fechados)], ['Leads novos no mês', String(novos)]].forEach(([n, v]) => { const c = el('div', 'kpi'); c.append(el('p', 'k', n), el('p', 'v', v)); kp.appendChild(c); }); s1.appendChild(kp);
+    const cf = el('div', 'card sec'); const fh = el('div', 'sec-h'); fh.appendChild(el('h3', '', 'Onde estão os leads')); cf.appendChild(fh);
+    const etapas = ETAPAS.filter(([k]) => k !== 'perdido'); const max = Math.max(1, ...etapas.map(([k]) => L.filter((l) => l.etapa === k).length));
+    const fu = el('div', 'funil'); etapas.forEach(([k, n]) => { const q = L.filter((l) => l.etapa === k).length; const b = el('button', 'funil-it' + (q ? '' : ' zero')); b.type = 'button'; b.addEventListener('click', () => ir(`#/p/${p.id}/vendas`)); b.append(el('span', '', n), barra(q / max), el('b', '', String(q))); b.setAttribute('aria-label', `${n}: ${q}`); fu.appendChild(b); }); cf.appendChild(fu);
+    const cli = L.filter((l) => CLIENTES.includes(l.etapa)).length; const perd = L.filter((l) => l.etapa === 'perdido').length;
+    if (cli + perd) cf.appendChild(el('p', 'vg-taxa', `${Math.round(cli / (cli + perd) * 100)}% dos leads que já decidiram viraram clientes (${cli} de ${cli + perd}).`));
+    s1.appendChild(cf); return s1;
+  }
+  function vgSaber(p) {
+    const c = el('div', 'card'); const h = el('div', 'sec-h'); h.appendChild(el('h3', '', 'Conhecimento')); const vt = el('button', 'link', 'Ver tudo'); vt.type = 'button'; vt.addEventListener('click', () => ir(`#/p/${p.id}/saber`)); h.appendChild(vt); c.appendChild(h);
+    const l = SB(p.id).slice().sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em))).slice(0, 4);
+    if (!l.length) c.appendChild(el('p', 'sub', 'Nada guardado ainda.'));
+    l.forEach((it) => { const b = el('button', 'vg-sb'); b.type = 'button'; b.addEventListener('click', () => { sbPid = p.id; verSaber(it.id); }); const ic = el('span', 'sb-ic2'); ic.innerHTML = it.tipo === 'processo' ? IC_PROC : it.tipo === 'app' ? IC_APP : it.tipo === 'link' ? (ehVideo(it.url) ? IC_VIDEO : IC.link) : IC_NOTA; b.append(ic, el('b', '', it.titulo)); if (!euVi(it)) b.appendChild(el('span', 'sb-novo', 'Novo')); else b.appendChild(el('small', '', dm(diaDe(it.criado_em)))); c.appendChild(b); });
+    return c;
   }
   function resumoJson(p) {
     const d = docsDe(p.id); const ym = HOJE().slice(0, 7);
@@ -1944,12 +2022,16 @@ h1, h2 { letter-spacing: -.02em; }
     w.append(vdDinheiro(p), vdLeads(p));
     return w;
   }
-  function vdDinheiro(p) {
-    const w = el('div'); const L = docsDe(p.id).leads; const cfg = cfgVendas(p); const ym = ymHoje();
+  function contaDinheiro(p) {
+    const L = docsDe(p.id).leads; const cfg = cfgVendas(p); const ym = ymHoje();
     const mov = []; L.forEach((l) => { if (l.entrada && (l.entrada.em || '').slice(0, 7) === ym) mov.push({ l, d: l.entrada.em, t: 'Entrada', v: l.entrada.valor || 0 }); if (l.final && (l.final.em || '').slice(0, 7) === ym) mov.push({ l, d: l.final.em, t: 'Pagamento final', v: l.final.valor || 0 }); if ((l.manut_pagos || []).includes(ym)) mov.push({ l, d: ym + '-01', t: 'Mensalidade', v: cfg.precos.manut }); });
     const finais = L.filter((l) => aReceber(l) > 0);
     const mensais = L.filter((l) => manutAtiva(l) && !(l.manut_pagos || []).includes(ym));
     const entrou = mov.reduce((s, x) => s + x.v, 0); const falta = finais.reduce((s, l) => s + aReceber(l), 0) + mensais.length * cfg.precos.manut;
+    return { L, cfg, ym, mov, finais, mensais, entrou, falta };
+  }
+  function vdDinheiro(p) {
+    const w = el('div'); const { L, cfg, ym, mov, finais, mensais, entrou, falta } = contaDinheiro(p);
     const c = el('button', 'card vd-din'); c.type = 'button'; c.setAttribute('aria-expanded', String(vdDin)); c.setAttribute('aria-label', `Dinheiro: entrou ${brl0.format(entrou)} em ${monthName(ym)}, falta receber ${brl0.format(falta)}. ${vdDin ? 'Esconder detalhes' : 'Ver de quem'}`); c.addEventListener('click', () => { vdDin = !vdDin; render(); });
     const a = el('div'); a.append(el('span', '', 'Entrou em ' + monthName(ym)), el('b', '', brl0.format(entrou)));
     const b = el('div'); b.append(el('span', '', 'Falta receber'), el('b', '', brl0.format(falta)));
@@ -1970,13 +2052,13 @@ h1, h2 { letter-spacing: -.02em; }
     const semAc = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const termo = semAc(($('#cd-q') ? $('#cd-q').value : '').trim());
     const acha = (l) => !termo || semAc(`${l.nome} ${l.segmento || ''} ${l.cidade || ''} ${l.insta || ''}`).includes(termo);
-    let algum = false;
+    let algum = false; const grps = el('div', 'vd-grps'); s.appendChild(grps);
     ETAPAS.forEach(([k, n, ds]) => {
       const it = L.filter((l) => l.etapa === k && acha(l)).sort((a, b) => desdeEtapa(a).localeCompare(desdeEtapa(b)));
       if (!it.length) return; algum = true;
       if (k === 'perdido' && !termo) { const t = el('button', 'link vd-mais', vdPerdidos ? 'Esconder os perdidos' : `Ver os perdidos (${it.length})`); t.type = 'button'; t.addEventListener('click', () => { vdPerdidos = !vdPerdidos; render(); }); s.appendChild(t); if (!vdPerdidos) return; }
-      const hh = el('div', 'vd-eh'); hh.append(el('b', '', n), el('span', 'n', String(it.length)), el('small', '', ds)); s.appendChild(hh);
-      const ls = el('div', 'lista'); it.forEach((l) => ls.appendChild(linhaLead(p, l))); s.appendChild(ls);
+      const gr = el('div', 'vd-grp'); const hh = el('div', 'vd-eh'); hh.append(el('b', '', n), el('span', 'n', String(it.length)), el('small', '', ds)); gr.appendChild(hh);
+      const ls = el('div', 'lista'); it.forEach((l) => ls.appendChild(linhaLead(p, l))); gr.appendChild(ls); grps.appendChild(gr);
     });
     const velhos = L.filter((l) => !ETQ[l.etapa] && acha(l));
     if (velhos.length) { algum = true; const hh = el('div', 'vd-eh'); hh.append(el('b', '', 'Sem etapa'), el('span', 'n', String(velhos.length)), el('small', '', 'Abra e escolha a etapa')); s.appendChild(hh); const ls = el('div', 'lista'); velhos.forEach((l) => ls.appendChild(linhaLead(p, l))); s.appendChild(ls); }
