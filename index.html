@@ -674,6 +674,7 @@ h1, h2 { letter-spacing: -.02em; }
 .top { border-bottom: 1px solid var(--sep); }
 .field { border-color: var(--sep); background: var(--fill); }
 .field:focus { background: var(--fill); }
+.mini.cp { padding: 10px 0; gap: 6px; }
 </style>
 </head>
 <body>
@@ -849,15 +850,14 @@ h1, h2 { letter-spacing: -.02em; }
   const quemViu = (pid, m) => membrosDe(pid).filter((x) => x.user_id !== S.uid && vistoEm(pid, x.user_id) >= (m.criado_em || '9'));
 
   /* ---------- rotas ---------- */
-  const OPCIONAIS = ['vendas', 'tarefas', 'campanhas', 'metricas', 'metas', 'caderno', 'links', 'conversa'];
+  const OPCIONAIS = ['vendas', 'tarefas', 'saber', 'campanhas', 'metricas', 'conversa'];
   // a aba Vendas (CRM) só aparece nos projetos em que foi ligada
   const ocultasDe = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'secoes'); const l = c && Array.isArray(c.ocultas) ? c.ocultas.filter((k) => OPCIONAIS.includes(k) && k !== 'vendas') : []; if (!(c && c.vendas)) l.push('vendas'); return l; };
   const dadosSecoes = (oc) => ({ ocultas: oc.filter((k) => k !== 'vendas'), vendas: !oc.includes('vendas') });
   const secoesDe = (pid) => { const o = ocultasDe(pid); return SECOES.filter(([k]) => !o.includes(k) && !(k === 'biblioteca' && o.includes('vendas'))); };
-  const SECOES = [['visao', 'Visão geral'], ['vendas', 'Vendas'], ['biblioteca', 'Biblioteca'],['tarefas', 'Tarefas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['metas', 'Metas'], ['caderno', 'Caderno'], ['links', 'Links'], ['conversa', 'Conversa']];
+  const SECOES = [['visao', 'Visão geral'], ['vendas', 'Vendas'], ['biblioteca', 'Biblioteca'],['tarefas', 'Tarefas'], ['saber', 'Conhecimento'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['conversa', 'Conversa']];
   const rota = () => { const m = /^#\/p\/([^/]+)(?:\/(\w+))?/.exec(location.hash); return m ? { pid: m[1], sec: SECOES.some((x) => x[0] === m[2]) ? m[2] : 'visao' } : { pid: null, sec: null }; };
-  const naSaber = () => /^#\/saber/.test(location.hash);
-  const vista = () => (/^#\/saber/.test(location.hash) ? 'saber' : /^#\/tarefas/.test(location.hash) ? 'tarefas' : /^#\/conversas/.test(location.hash) ? 'conversas' : rota().pid ? 'projeto' : 'inicio');
+  const vista = () => (/^#\/tarefas/.test(location.hash) ? 'tarefas' : rota().pid ? 'projeto' : 'inicio');
   const ir = (h) => { if (location.hash !== h) location.hash = h; else render(); };
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
@@ -871,20 +871,20 @@ h1, h2 { letter-spacing: -.02em; }
     if (v === 'projeto') { mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', 'Voltar para o início'); mb.onclick = () => ir('#/'); }
     else { mb.innerHTML = IC2.menu; mb.setAttribute('aria-label', 'Menu'); mb.onclick = abreGaveta; }
     const nav = $('#bnav'); nav.hidden = false;
-    const nT = minhasAbertas().length, nS = novosSaber(), nC = totalNaoLidas();
+    const nT = minhasAbertas().length;
     const bt = (k, nome, ic, n, fn) => { const b = el('button'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', nome)); if (v === k) b.setAttribute('aria-current', 'page'); if (n) { const bd = el('span', 'badge', String(n)); bd.setAttribute('aria-label', String(n)); b.appendChild(bd); } b.addEventListener('click', fn); return b; };
     const casa = el('button', 'casa'); casa.type = 'button'; casa.setAttribute('aria-label', 'Início'); if (v === 'inicio') casa.setAttribute('aria-current', 'page'); const ci = el('i'); ci.innerHTML = IC2.casa; casa.appendChild(ci); casa.addEventListener('click', () => ir('#/'));
-    nav.replaceChildren(bt('tarefas', 'Tarefas', IC2.tarefas, nT, () => ir('#/tarefas')), bt('saber', 'Conhecimento', IC2.livro, nS, () => ir('#/saber')), casa, bt('conversas', 'Conversas', IC2.conversa, nC, () => ir('#/conversas')), bt('perfil', 'Perfil', IC2.perfil, 0, openPerfil));
+    nav.replaceChildren(bt('tarefas', 'Tarefas', IC2.tarefas, nT, () => ir('#/tarefas')), casa, bt('perfil', 'Perfil', IC2.perfil, 0, openPerfil));
   }
   function montaHead() {
     const v = vista(); const p = v === 'projeto' ? proj(rota().pid) : null; const d = new Date();
-    const titulo = { inicio: 'Início', tarefas: 'Suas tarefas', conversas: 'Conversas', saber: 'Conhecimento', projeto: p ? p.nome : 'Projeto' }[v];
+    const titulo = { inicio: 'Início', tarefas: 'Suas tarefas', projeto: p ? p.nome : 'Projeto' }[v];
     const h = el('header', 'head'); const l = el('div', 'head-l'); const t = el('div', 'head-t');
     t.append(el('p', 'date', `${DIAS_C[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`), el('h1', '', titulo)); l.appendChild(t);
     const av = el('button', 'av-btn'); av.type = 'button'; av.setAttribute('aria-label', 'Seu perfil'); av.appendChild(fotoUser(S.uid, S.nome || S.email, 'av-in')); av.addEventListener('click', openPerfil);
     h.append(l, av);
     const tabs = el('nav', 'tabs'); tabs.setAttribute('aria-label', 'Seções');
-    [['inicio', 'Início', '#/', IC2.casa, 0], ['tarefas', 'Tarefas', '#/tarefas', IC2.tarefas, minhasAbertas().length], ['conversas', 'Conversas', '#/conversas', IC2.conversa, totalNaoLidas()], ['saber', 'Conhecimento', '#/saber', IC2.livro, novosSaber()]].forEach(([k, n, hr, ic, c]) => { const b = el('button', 'tab'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', n)); if (v === k) b.setAttribute('aria-current', 'page'); if (c) b.appendChild(el('span', 'badge', String(c))); b.addEventListener('click', () => ir(hr)); tabs.appendChild(b); });
+    [['inicio', 'Início', '#/', IC2.casa, 0], ['tarefas', 'Tarefas', '#/tarefas', IC2.tarefas, minhasAbertas().length]].forEach(([k, n, hr, ic, c]) => { const b = el('button', 'tab'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', n)); if (v === k) b.setAttribute('aria-current', 'page'); if (c) b.appendChild(el('span', 'badge', String(c))); b.addEventListener('click', () => ir(hr)); tabs.appendChild(b); });
     h.appendChild(tabs); return h;
   }
   function abreGaveta() {
@@ -894,7 +894,7 @@ h1, h2 { letter-spacing: -.02em; }
     const topo = el('button', 'gv-perfil'); topo.type = 'button'; const tt = el('span', 'pf-t'); tt.append(el('b', '', S.nome || 'Seu perfil'), el('span', '', S.email)); topo.append(fotoUser(S.uid, S.nome || S.email), tt); topo.addEventListener('click', () => { fecha(); setTimeout(openPerfil, 200); });
     const item = (ic, txt, fn, n) => { const b = el('button', 'gv-item'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', txt)); if (n) b.appendChild(el('span', 'badge', String(n))); b.addEventListener('click', () => { fecha(); setTimeout(fn, 180); }); return b; };
     const lista = el('div', 'gv-lista');
-    lista.append(item(IC2.casa, 'Início', () => ir('#/')), item(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), minhasAbertas().length), item(IC2.conversa, 'Conversas', () => ir('#/conversas'), totalNaoLidas()), item(IC2.livro, 'Conhecimento', () => ir('#/saber'), novosSaber()),
+    lista.append(item(IC2.casa, 'Início', () => ir('#/')), item(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), minhasAbertas().length),
       el('div', 'gv-sep'), item(IC.mais, 'Novo projeto', () => openProjeto(null)), item(IC2.codigo, 'Entrar com código', openEntrar), item(IC2.perfil, 'Perfil e aparência', openConta), item(IC2.painel, 'Abrir o Painel da Vida', () => { location.href = 'https://leofonseca30102009.github.io/Painel-da-Vida/'; }),
       el('div', 'gv-sep'), item(IC2.sair, 'Sair da conta', async () => { await S.sb.auth.signOut(); location.reload(); }));
     pn.append(topo, lista); g.append(fundo, pn); raiz.replaceChildren(g); requestAnimationFrame(() => g.classList.add('aberta'));
@@ -935,7 +935,7 @@ h1, h2 { letter-spacing: -.02em; }
     if (!S.carregado) { app.replaceChildren(el('p', 'load', 'Carregando…')); return; }
     if (S.erro) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Não consegui carregar'), document.createTextNode('Confira a internet e tente de novo.')); const b = el('button', 'btn', 'Tentar de novo'); b.type = 'button'; b.addEventListener('click', carregar); v.appendChild(b); app.replaceChildren(v); return; }
     const r = rota(); const v = vista();
-    if (v === 'saber') renderSaber(); else if (v === 'tarefas') renderMinhas(); else if (v === 'conversas') renderConversas();
+    if (v === 'tarefas') renderMinhas();
     else if (r.pid) { const p = proj(r.pid); if (!p) { ir('#/'); return; } renderProjeto(p, r.sec); }
     else renderInicio();
     $('#app').prepend(montaHead());
@@ -1047,7 +1047,7 @@ h1, h2 { letter-spacing: -.02em; }
   const ehVideo = (u) => /youtu\.?be|vimeo\.com|tiktok\.com|instagram\.com\/(reel|p)\//i.test(u || '');
   async function carregarSaber(semRender) {
     const [a, v, c, pg] = await Promise.all([
-      S.sb.from('neg_saber').select('id,autor,tipo,titulo,texto,url,tema,etapas,criado_em,updated_at').order('criado_em', { ascending: false }).limit(1000),
+      S.sb.from('neg_saber').select('id,projeto_id,autor,tipo,titulo,texto,url,tema,etapas,criado_em,updated_at').order('criado_em', { ascending: false }).limit(1000),
       S.sb.from('neg_saber_vistos').select('item_id,user_id,em').limit(5000),
       S.sb.from('neg_saber_coment').select('id,item_id,autor,texto,criado_em').order('criado_em').limit(5000),
       S.sb.from('neg_saber_prog').select('item_id,user_id,feitas').limit(5000)
@@ -1059,39 +1059,32 @@ h1, h2 { letter-spacing: -.02em; }
   const vistoPor = (id) => S.vistos.filter((v) => v.item_id === id).map((v) => v.user_id);
   const euVi = (it) => it.autor === S.uid || vistoPor(it.id).includes(S.uid);
   const comentsDe = (id) => S.coment.filter((c) => c.item_id === id);
-  const novosSaber = () => S.saber.filter((it) => !euVi(it)).length;
-  function cartaoSaber() {
-    const n = S.saber.length, nv = novosSaber();
-    const c = el('button', 'card sb-cartao'); c.type = 'button'; c.addEventListener('click', () => ir('#/saber'));
-    const ic = el('span', 'sb-ic'); ic.innerHTML = IC_LIVRO;
-    const tx = el('span', 'sb-tx'); tx.append(el('b', '', 'Conhecimento'), el('span', '', n ? `${n} ${n === 1 ? 'item' : 'itens'} · aulas, links e aprendizados de vocês` : 'Guarde aulas, vídeos e aprendizados e troque com o seu sócio'));
-    c.append(ic, tx); if (nv) { const b = el('span', 'badge', String(nv)); b.setAttribute('aria-label', `${nv} novos para você`); c.appendChild(b); }
-    const w = el('section', 'sec'); w.appendChild(c); return w;
-  }
+  let sbPid = null; const SB = (pid) => S.saber.filter((x) => x.projeto_id === (pid || sbPid));
+  const novosSaber = (pid) => SB(pid).filter((it) => !euVi(it)).length;
   let sbTema = 'Todos', sbFiltro = 'todos';
-  function renderSaber() {
-    const app = $('#app');
-    const outros = []; for (const l of S.membros.values()) l.forEach((m) => { if (m.user_id !== S.uid && !outros.some((o) => o.user_id === m.user_id)) outros.push(m); });
-    const nomesO = outros.map((m) => nomeUser(m.user_id)); const quem = nomesO.length ? nomesO.join(' e ') : 'quem estiver nos seus projetos';
-    const h = el('div', 'sec-h'); const ht = el('div'); const cp = el('p', 'sb-comp'); cp.innerHTML = svg('M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6'); cp.appendChild(el('span', '', `Compartilhado: você e ${quem} veem tudo aqui.`)); ht.append(cp);
+  function secSaber(p) {
+    if (sbPid !== p.id) { sbPid = p.id; sbTema = 'Todos'; sbFiltro = 'todos'; }
+    const outros = membrosDe(p.id).filter((m) => m.user_id !== S.uid);
+    const nomesO = outros.map((m) => nomeUser(m.user_id)); const quem = nomesO.length ? nomesO.join(' e ') : 'quem entrar neste projeto';
+    const h = el('div', 'sec-h'); const ht = el('div'); ht.appendChild(el('h2', '', 'Conhecimento')); const cp = el('p', 'sb-comp'); cp.innerHTML = svg('M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6'); cp.appendChild(el('span', '', `Compartilhado: você e ${quem} veem tudo aqui.`)); ht.append(cp);
     const ac = el('div', 'acoes');
     const nl = el('button', 'btn soft sm'); nl.type = 'button'; nl.innerHTML = IC.link + '<span>Link</span>'; nl.addEventListener('click', () => openSaber(null, 'link'));
     const na = el('button', 'btn soft sm'); na.type = 'button'; na.innerHTML = IC_APP + '<span>App</span>'; na.addEventListener('click', () => openSaber(null, 'app'));
     const nn = el('button', 'btn sm'); nn.type = 'button'; nn.innerHTML = IC.mais + '<span>Anotação</span>'; nn.addEventListener('click', () => openSaber(null, 'nota'));
     const ad = el('button', 'btn sm'); ad.type = 'button'; ad.innerHTML = IC.mais + '<span>Adicionar</span>'; ad.addEventListener('click', escolherTipo);
     ac.append(ad); h.append(ht, ac);
-    const bs = el('div', 'busca'); const q = el('input', 'field'); q.id = 'sb-q'; q.type = 'search'; q.placeholder = 'Buscar'; q.setAttribute('aria-label', 'Buscar no conhecimento'); q.addEventListener('input', () => pintaLista()); bs.appendChild(q);
-    const temas = Array.from(new Set([...TEMAS, ...S.saber.map((x) => x.tema)])).filter((t) => S.saber.some((x) => x.tema === t));
+    const bs = el('div', 'busca'); const q = el('input', 'field'); q.id = 'cd-q'; q.type = 'search'; q.placeholder = 'Buscar'; q.setAttribute('aria-label', 'Buscar no conhecimento'); q.addEventListener('input', () => pintaLista()); bs.appendChild(q);
+    const temas = Array.from(new Set([...TEMAS, ...SB().map((x) => x.tema)])).filter((t) => SB().some((x) => x.tema === t));
     const ch = el('div', 'chips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Filtrar por tema');
     const fNv = el('button', '', `Não vi${novosSaber() ? ' · ' + novosSaber() : ''}`); fNv.type = 'button'; fNv.setAttribute('aria-pressed', String(sbFiltro === 'novos')); fNv.addEventListener('click', () => { sbFiltro = sbFiltro === 'novos' ? 'todos' : 'novos'; render(); }); ch.appendChild(fNv);
     ['Todos', ...temas].forEach((t) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(sbTema === t)); b.addEventListener('click', () => { sbTema = t; render(); }); ch.appendChild(b); });
     const lista = el('div', 'lista'); lista.id = 'sb-lista';
-    app.replaceChildren(h, bs, ch, lista); pintaLista();
+    const w = el('div'); w.append(h, bs, ch, lista); return w;
   }
   function pintaLista() {
-    const lista = $('#sb-lista'); if (!lista) return; const termo = ($('#sb-q') ? $('#sb-q').value : '').trim().toLowerCase();
-    const l = S.saber.filter((it) => (sbTema === 'Todos' || it.tema === sbTema) && (sbFiltro !== 'novos' || !euVi(it)) && (!termo || `${it.titulo} ${it.texto} ${it.url || ''} ${it.tema}`.toLowerCase().includes(termo)));
-    if (!S.saber.length) { lista.replaceChildren(el('p', 'vazio', 'Nada ainda. Salve o link de uma aula que valeu a pena ou anote o que aprendeu hoje. O seu sócio vê na hora e pode comentar.')); return; }
+    const lista = $('#sb-lista'); if (!lista) return; const termo = ($('#cd-q') ? $('#cd-q').value : '').trim().toLowerCase();
+    const l = SB().filter((it) => (sbTema === 'Todos' || it.tema === sbTema) && (sbFiltro !== 'novos' || !euVi(it)) && (!termo || `${it.titulo} ${it.texto} ${it.url || ''} ${it.tema}`.toLowerCase().includes(termo)));
+    if (!SB().length) { lista.replaceChildren(el('p', 'vazio', 'Nada ainda neste projeto. Guarde aqui anotações, links, apps e o passo a passo do projeto. O seu sócio vê na hora e pode comentar.')); return; }
     if (!l.length) { lista.replaceChildren(el('p', 'vazio', sbFiltro === 'novos' ? 'Você já viu tudo.' : 'Nada encontrado.')); return; }
     lista.replaceChildren(...l.map((it) => {
       const b = el('button', 'sb-it' + (euVi(it) ? '' : ' novo')); b.type = 'button'; b.addEventListener('click', () => verSaber(it.id));
@@ -1118,10 +1111,10 @@ h1, h2 { letter-spacing: -.02em; }
     const novo = !it; it = it || { tipo: 'processo', titulo: '', texto: '', tema: 'Métodos', etapas: [] };
     let et = (Array.isArray(it.etapas) ? it.etapas : []).map((e) => ({ ...e })); if (!et.length) et = [{ t: '', d: '', app: '', url: '', tempo: '' }];
     const tit = field('Nome do processo', 'pr-tit', { maxlength: '160', value: it.titulo, placeholder: 'Ex.: Como eu entrego um site, do briefing à entrega' });
-    const temas = Array.from(new Set([...TEMAS, ...S.saber.map((x) => x.tema)]));
+    const temas = Array.from(new Set([...TEMAS, ...SB().map((x) => x.tema)]));
     const tm = el('div', 'row'); const tl = el('label', '', 'Tema'); tl.htmlFor = 'pr-tema'; const ts = el('select', 'field'); ts.id = 'pr-tema'; temas.forEach((t) => ts.appendChild(new Option(t, t))); ts.value = temas.includes(it.tema) ? it.tema : 'Métodos'; tm.append(tl, ts);
     const ds = field('Para que serve (opcional)', 'pr-tx', { tag: 'textarea', rows: '2', maxlength: '2000', value: it.texto || '', placeholder: 'Ex.: o caminho que eu sigo em todo site, para o seu sócio conseguir fazer igual.' });
-    const dl = el('datalist'); dl.id = 'pr-apps'; S.saber.filter((x) => x.tipo === 'app').forEach((x) => dl.appendChild(new Option(x.titulo)));
+    const dl = el('datalist'); dl.id = 'pr-apps'; SB().filter((x) => x.tipo === 'app').forEach((x) => dl.appendChild(new Option(x.titulo)));
     const box = el('div', 'pr-etapas'); const lbl = el('p', 'lbl', 'Etapas');
     const le = () => { $$('.pr-et', box).forEach((c, i) => { et[i] = { t: $('.pe-t', c).value.trim(), d: $('.pe-d', c).value.trim(), app: $('.pe-app', c).value.trim(), url: $('.pe-url', c).value.trim(), tempo: $('.pe-tm', c).value.trim() }; }); };
     const pinta = () => { box.replaceChildren(...et.map((e, i) => {
@@ -1143,7 +1136,7 @@ h1, h2 { letter-spacing: -.02em; }
       le(); const ti = $('#pr-tit').value.trim(); if (!ti) { toast('Dê um nome ao processo'); $('#pr-tit').focus(); return false; }
       const lista = et.filter((e) => e.t).slice(0, 60).map((e) => { let u = e.url; if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return { t: e.t, d: e.d, app: e.app, url: u && urlOk(u) ? u : '', tempo: e.tempo }; });
       if (!lista.length) { toast('Escreva pelo menos uma etapa'); return false; }
-      const dados = { tipo: 'processo', titulo: ti, texto: $('#pr-tx').value.slice(0, 2000), url: null, tema: $('#pr-tema').value, etapas: lista };
+      const dados = { projeto_id: sbPid, tipo: 'processo', titulo: ti, texto: $('#pr-tx').value.slice(0, 2000), url: null, tema: $('#pr-tema').value, etapas: lista };
       const { error } = novo ? await S.sb.from('neg_saber').insert(dados) : await S.sb.from('neg_saber').update(dados).eq('id', it.id);
       if (error) { toast('Não salvou. Confira a internet.'); return false; }
       toast(novo ? 'Processo salvo. Seu sócio já consegue ver.' : 'Salvo'); carregarSaber(); return true;
@@ -1162,7 +1155,7 @@ h1, h2 { letter-spacing: -.02em; }
       const tx = el('div', 'pr-v-tx'); const h = el('b', ''); h.append(el('span', 'pr-n', `${i + 1}. `), document.createTextNode(e.t)); tx.appendChild(h);
       if (e.d) tx.appendChild(el('p', '', e.d));
       const meta = el('div', 'pr-meta');
-      if (e.app) { const appIt = S.saber.find((x) => x.tipo === 'app' && x.titulo.toLowerCase() === e.app.toLowerCase()); const ch = el('button', 'pill acc pr-app'); ch.type = 'button'; ch.innerHTML = IC_APP; ch.appendChild(document.createTextNode(e.app)); if (appIt) ch.addEventListener('click', () => { fecharSheet(); setTimeout(() => verSaber(appIt.id), 220); }); else { ch.disabled = true; ch.title = 'Salve esse app no Conhecimento para abrir a explicação'; } meta.appendChild(ch); }
+      if (e.app) { const appIt = SB().find((x) => x.tipo === 'app' && x.titulo.toLowerCase() === e.app.toLowerCase()); const ch = el('button', 'pill acc pr-app'); ch.type = 'button'; ch.innerHTML = IC_APP; ch.appendChild(document.createTextNode(e.app)); if (appIt) ch.addEventListener('click', () => { fecharSheet(); setTimeout(() => verSaber(appIt.id), 220); }); else { ch.disabled = true; ch.title = 'Salve esse app no Conhecimento para abrir a explicação'; } meta.appendChild(ch); }
       if (e.tempo) meta.appendChild(el('span', 'pill', e.tempo));
       if (e.url && urlOk(e.url)) { const a = el('a', 'link'); a.href = e.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Abrir link'; meta.appendChild(a); }
       if (meta.childElementCount) tx.appendChild(meta);
@@ -1176,7 +1169,7 @@ h1, h2 { letter-spacing: -.02em; }
     const tp = segField('Tipo', 'sb-tipo', [['nota', 'Anotação'], ['link', 'Link'], ['app', 'App']], it.tipo);
     const url = field('Link', 'sb-url', { type: 'url', inputmode: 'url', maxlength: '600', value: it.url || '', placeholder: 'https://youtube.com/…' });
     const tit = field('Título', 'sb-tit', { maxlength: '160', value: it.titulo, placeholder: 'Ex.: Como aquecer uma conta nova no Meta Ads' });
-    const temas = Array.from(new Set([...TEMAS, ...S.saber.map((x) => x.tema)]));
+    const temas = Array.from(new Set([...TEMAS, ...SB().map((x) => x.tema)]));
     const tm = el('div', 'row'); const tl = el('label', '', 'Tema'); tl.htmlFor = 'sb-tema'; const ts = el('select', 'field'); ts.id = 'sb-tema'; temas.forEach((t) => ts.appendChild(new Option(t, t))); ts.value = temas.includes(it.tema) ? it.tema : 'Outro'; tm.append(tl, ts);
     const tx = field('Anotação', 'sb-tx', { tag: 'textarea', rows: '8', maxlength: '20000', value: it.texto || '', placeholder: 'O que você aprendeu, em tópicos. Ex.: 1) aquecer 3 a 5 dias com orçamento baixo; 2) …' });
     tx.querySelector('textarea').classList.add('editor');
@@ -1186,12 +1179,12 @@ h1, h2 { letter-spacing: -.02em; }
       $('#sb-tx').placeholder = v === 'app' ? 'Ex.: editar vídeos no celular; usamos para os criativos dos anúncios. Grátis.' : 'O que você aprendeu, em tópicos.';
       if (novo && v === 'app') $('#sb-tema').value = 'Apps'; };
     tp.addEventListener('click', () => setTimeout(mostra, 0));
-    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, async () => { const { error } = await S.sb.from('neg_saber').delete().eq('id', it.id); if (error) { toast('Não consegui apagar'); return; } fecharSheet(); ir('#/saber'); carregarSaber(); })); }
+    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, async () => { const { error } = await S.sb.from('neg_saber').delete().eq('id', it.id); if (error) { toast('Não consegui apagar'); return; } fecharSheet(); carregarSaber(); })); }
     sheet(novo ? (tipo === 'link' ? 'Salvar link' : tipo === 'app' ? 'Novo app' : 'Nova anotação') : 'Editar', [tp, url, tit, tm, tx], async () => {
       const v = $('#sb-tipo').dataset.value; let u = $('#sb-url').value.trim(); let ti = $('#sb-tit').value.trim(); const te = $('#sb-tx').value;
       if (v === 'link' || (v === 'app' && u)) { if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (!urlOk(u)) { toast('Confira o link'); $('#sb-url').focus(); return false; } if (!ti) ti = new URL(u).hostname.replace(/^www\./, ''); } else u = null;
       if (!ti) { if (!te.trim()) { toast('Escreva um título'); $('#sb-tit').focus(); return false; } ti = te.trim().split('\n')[0].slice(0, 80); }
-      const dados = { tipo: v, titulo: ti.slice(0, 160), texto: te.slice(0, 20000), url: u, tema: $('#sb-tema').value };
+      const dados = { projeto_id: sbPid, tipo: v, titulo: ti.slice(0, 160), texto: te.slice(0, 20000), url: u, tema: $('#sb-tema').value };
       const { error } = novo ? await S.sb.from('neg_saber').insert(dados) : await S.sb.from('neg_saber').update(dados).eq('id', it.id);
       if (error) { toast('Não salvou. Confira a internet.'); return false; }
       toast(novo ? 'Salvo. Seu sócio já consegue ver.' : 'Salvo'); carregarSaber(); return true;
@@ -1318,9 +1311,9 @@ h1, h2 { letter-spacing: -.02em; }
     const nav = el('nav', 'nav-sec'); nav.setAttribute('aria-label', 'Partes do projeto');
     const nl = naoLidas(p.id);
     if (!secoesDe(p.id).some(([k]) => k === sec)) sec = 'visao';
-    secoesDe(p.id).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
+    secoesDe(p.id).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'saber' && sec !== 'saber' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const corpo = el('div', 'corpo');
-    const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, tarefas: secTarefas, campanhas: secCampanhas, metricas: secMetricas, metas: secMetas, caderno: secCaderno, links: secLinks, conversa: secConversa }[sec];
+    const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, tarefas: secTarefas, saber: secSaber, campanhas: secCampanhas, metricas: secMetricas, conversa: secConversa }[sec];
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
@@ -1330,6 +1323,7 @@ h1, h2 { letter-spacing: -.02em; }
     if (rasc !== null && $('#chat-txt')) { $('#chat-txt').value = rasc; if (foco) $('#chat-txt').focus(); }
     if (busca !== null && $('#cd-q')) { $('#cd-q').value = busca; if (focoB) { $('#cd-q').focus(); $('#cd-q').setSelectionRange(busca.length, busca.length); } }
     if (sec === 'conversa') { marcaVisto(p.id); requestAnimationFrame(chatAltura); }
+    if (sec === 'saber') pintaLista();
   }
   function openPessoas(p) {
     const dono = p.dono === S.uid; const ms = membrosDe(p.id);
@@ -1374,11 +1368,11 @@ h1, h2 { letter-spacing: -.02em; }
     ca.forEach((c) => { const mi = el('div', 'mini'); const hh = el('div', 'mini-h'); hh.append(el('b', '', c.nome), el('span', 'pill ' + stCamp(c.status), c.status)); mi.appendChild(hh); const cpr = custoPor(c); mi.appendChild(el('span', 'cp-sub', `${brl.format(c.gasto || 0)} gastos${cpr !== null ? ' · ' + brl.format(cpr) + ' por ' + (c.tipo_res || 'resultado') : ''}`)); cc.appendChild(mi); });
     if (!oc.includes('campanhas')) g.appendChild(cc);
     // metas
-    const cm = el('div', 'card'); const cmh = el('div', 'sec-h'); cmh.appendChild(el('h3', '', 'Metas')); const vmt = el('button', 'link', 'Ver todas'); vmt.type = 'button'; vmt.addEventListener('click', () => ir(`#/p/${p.id}/metas`)); cmh.appendChild(vmt); cm.appendChild(cmh);
-    if (!d.metas.length) cm.appendChild(el('p', 'sub', 'Nenhuma meta ainda.'));
-    d.metas.slice(0, 4).forEach((g2) => { const mi = el('div', 'mini'); const hh = el('div', 'mini-h'); hh.append(el('b', '', g2.titulo), el('span', 'num', `${fmtMeta(g2.atual, g2.unidade)} de ${fmtMeta(g2.alvo, g2.unidade)}`)); mi.append(hh, barra((g2.atual || 0) / (g2.alvo || 1))); cm.appendChild(mi); });
-    if (!oc.includes('metas')) g.appendChild(cm);
-    if (oc.includes('tarefas') && oc.includes('campanhas') && oc.includes('metas')) { const cd = docsDe(p.id).caderno.slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 4); const cn = el('div', 'card'); const ch = el('div', 'sec-h'); ch.appendChild(el('h3', '', 'Últimas anotações')); cn.appendChild(ch); if (!cd.length) cn.appendChild(el('p', 'sub', 'Nada anotado ainda.')); cd.forEach((n) => { const mi = el('button', 'nt'); mi.type = 'button'; mi.style.padding = '8px 0'; mi.append(el('b', '', n.titulo || 'Sem título')); mi.addEventListener('click', () => openNota(p.id, n)); cn.appendChild(mi); }); g.appendChild(cn); }
+    const cm = el('div', 'card'); const cmh = el('div', 'sec-h'); cmh.appendChild(el('h3', '', 'Metas')); const vmt = el('button', 'link', '+ Nova meta'); vmt.type = 'button'; vmt.addEventListener('click', () => openMeta(p.id, null)); cmh.appendChild(vmt); cm.appendChild(cmh);
+    if (!d.metas.length) cm.appendChild(el('p', 'sub', 'Nenhuma meta ainda. Ex.: "Fechar 10 sites até março".'));
+    d.metas.slice().sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999')).forEach((g2) => { const mi = el('button', 'mini cp'); mi.type = 'button'; mi.addEventListener('click', () => openMeta(p.id, g2)); const hh = el('div', 'mini-h'); hh.append(el('b', '', g2.titulo), el('span', 'num', `${fmtMeta(g2.atual, g2.unidade)} de ${fmtMeta(g2.alvo, g2.unidade)}`)); mi.append(hh, barra((g2.atual || 0) / (g2.alvo || 1))); cm.appendChild(mi); });
+    g.appendChild(cm);
+    if (false) { const cd = docsDe(p.id).caderno.slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 4); const cn = el('div', 'card'); const ch = el('div', 'sec-h'); ch.appendChild(el('h3', '', 'Últimas anotações')); cn.appendChild(ch); if (!cd.length) cn.appendChild(el('p', 'sub', 'Nada anotado ainda.')); cd.forEach((n) => { const mi = el('button', 'nt'); mi.type = 'button'; mi.style.padding = '8px 0'; mi.append(el('b', '', n.titulo || 'Sem título')); mi.addEventListener('click', () => openNota(p.id, n)); cn.appendChild(mi); }); g.appendChild(cn); }
     w.appendChild(g);
     const cl = el('button', 'btn claude sec'); cl.type = 'button'; cl.innerHTML = IC.claude + '<span>Resumo e próximos passos com o Claude</span>';
     cl.addEventListener('click', () => pedirAoClaude(`Sou dono do projeto "${p.nome}" (fase: ${p.fase}). ${p.descricao ? 'Sobre: ' + p.descricao + '. ' : ''}Aqui estão os dados atuais do projeto (JSON):\n${JSON.stringify(resumoJson(p))}\n\nFaça um resumo direto de como o projeto está, aponte o que está travando ou atrasado, avalie as campanhas (custo por resultado, se vale continuar) e sugira os 5 próximos passos mais importantes, em ordem. Seja objetivo, em português do Brasil.`));
