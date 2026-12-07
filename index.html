@@ -2063,7 +2063,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
     const cw = el('div', 'pv-cores'); cw.appendChild(ci); ci.addEventListener('input', () => poeCor(ci.value));
     ['#1f8a9e', '#2563eb', '#0f766e', '#7c3aed', '#db2777', '#b45309', '#334155'].forEach((c) => { const b = el('button', 'pv-cor'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Usar a cor ' + c); b.addEventListener('click', () => poeCor(c)); cw.appendChild(b); });
     const dl = el('button', 'link', 'Tirar da logo'); dl.type = 'button'; dl.addEventListener('click', () => corDaLogo(true)); cw.appendChild(dl); cr.appendChild(cw);
-    const hero = campoImg('Foto do topo', () => D.fotos.hero, (u) => { D.fotos.hero = pvRel(u); atualiza(); }, 1600, 'Sem foto: mostra um desenho na cor da marca');
+    const hero = campoImg('Foto do topo', () => D.fotos.hero, (u) => { D.fotos.hero = pvRel(u); atualiza(); }, 1600, pvSite(t) ? 'Sem foto do cliente: usa a foto padrão do modelo' : 'Sem foto: mostra um desenho na cor da marca');
     const sobre = campoImg('Foto da clínica', () => D.fotos.sobre, (u) => { D.fotos.sobre = pvRel(u); atualiza(); }, 1400, 'Sem foto: mostra um desenho na cor da marca');
 
     // serviços
@@ -2210,7 +2210,7 @@ html.pv-aberto, html.pv-aberto body { overflow: hidden; }
       zip.file('index.html', arqs.html.replace(`<script id="site-config" src="config.js">${fimTag}`, `<script id="site-config" src="config.js">${fimTag}\n  <script src="dados.js">${fimTag}`));
       zip.file('style.css', arqs.css); zip.file('script.js', arqs.script); zip.file('config.js', arqs.config);
       zip.file('dados.js', `// Dados de ${D.nome || 'cliente'}, preenchidos na Biblioteca do app Negócios.\n// Valem por cima do config.js: o que não está aqui sai do config.js.\n// Antes de publicar: confira tudo marcado [CONFIRMAR COM O CLIENTE] e o CRO.\n// Depoimentos só com autorização por escrito de cada paciente (regra do CFO).\nwindow.SITE_DADOS = ${JSON.stringify(dados, null, 2)};\n`);
-      for (const f of ['README.md', 'DESIGN.md', 'assets/favicon.svg']) { const b = await baixa(arqs.base + f); if (b) zip.file(f, b); }
+      for (const f of ['README.md', 'DESIGN.md', 'assets/favicon.svg', 'assets/hero.jpg']) { const b = await baixa(arqs.base + f); if (b) zip.file(f, b); }
       const blob = await zip.generateAsync({ type: 'blob' }); const a = el('a'); a.href = URL.createObjectURL(blob);
       a.download = (semAcento(D.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site') + '.zip';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
