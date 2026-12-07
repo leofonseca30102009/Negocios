@@ -683,10 +683,14 @@ h1, h2 { letter-spacing: -.02em; }
 .btn.claude { color: #a24c2c; }
 :root[data-theme="dark"] .btn.claude { color: #f0a383; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.claude { color: #f0a383; } }
-.ic-btn.chat-bt { position: relative; width: 40px; height: 40px; background: var(--accent-fill); color: #fff; }
-.ic-btn.chat-bt svg { width: 20px; height: 20px; }
-.ic-btn.chat-bt .badge { position: absolute; top: -5px; right: -6px; box-shadow: 0 0 0 2px var(--bg); }
 .ph .acoes { align-items: center; }
+/* abas do projeto centralizadas (se não couberem, rolam desde o começo) */
+.nav-sec > :first-child { margin-left: auto; } .nav-sec > :last-child { margin-right: auto; }
+.nav-sec button.nav-chat { color: #fff; background: var(--accent-fill); }
+.nav-sec button.nav-chat svg { width: 17px; height: 17px; }
+.nav-sec button.nav-chat[aria-current="page"] { color: #fff; background: var(--accent-fill); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-fill); }
+.nav-sec button.nav-chat .badge { background: #fff; color: #c41f15; }
+@media (max-width: 59.99rem) { .nav-sec button.nav-chat { order: -1; } .nav-sec > :first-child { margin-left: 0; } .nav-sec > :last-child { margin-right: 0; } }
 /* visão geral: números das vendas, funil e conhecimento */
 .vg-vendas .kpis { margin-top: 0; }
 .funil { display: grid; gap: 2px; }
@@ -737,6 +741,8 @@ h1, h2 { letter-spacing: -.02em; }
   .nav-sec button:hover { color: var(--fg); }
   .nav-sec button[aria-current="page"] { background: none; color: var(--fg); box-shadow: inset 0 -2px 0 var(--fg); }
   .nav-sec button:active { transform: none; }
+  .nav-sec button.nav-chat { align-self: center; min-height: 38px; margin-left: 10px; padding: 0 16px; border-radius: 999px; box-shadow: none; }
+  .nav-sec button.nav-chat[aria-current="page"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-fill); }
   .head { margin-bottom: 10px; }
   .ph { margin-bottom: 4px; }
   .head-l { padding-left: 0; }
@@ -948,7 +954,7 @@ h1, h2 { letter-spacing: -.02em; }
   function renderTopo() {
     renderLat();
     const v = vista(); const mb = $('#menu-btn'); mb.hidden = false;
-    if (v === 'projeto') { const r0 = rota(); const doChat = r0.sec === 'conversa'; mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', doChat ? 'Voltar para o projeto' : 'Voltar para o início'); mb.onclick = () => ir(doChat ? `#/p/${r0.pid}` : '#/'); }
+    if (v === 'projeto') { mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', 'Voltar para o início'); mb.onclick = () => ir('#/'); }
     else { mb.innerHTML = IC2.menu; mb.setAttribute('aria-label', 'Menu'); mb.onclick = abreGaveta; }
     const nav = $('#bnav'); nav.hidden = false;
     const nT = minhasAbertas().length;
@@ -1406,21 +1412,18 @@ h1, h2 { letter-spacing: -.02em; }
     const bts = el('div', 'acoes');
     const conv = el('button', 'ic-btn'); conv.type = 'button'; conv.innerHTML = IC.pessoas; conv.setAttribute('aria-label', 'Pessoas e convite'); conv.addEventListener('click', () => openPessoas(p));
     const ed = el('button', 'ic-btn'); ed.type = 'button'; ed.innerHTML = IC.edit; ed.setAttribute('aria-label', 'Editar projeto'); ed.addEventListener('click', () => openProjeto(p));
-    const temChat = secoesDe(p.id).some(([k]) => k === 'conversa');
-    if (temChat && sec !== 'conversa') { const nl0 = naoLidas(p.id); const ch = el('button', 'ic-btn chat-bt'); ch.type = 'button'; ch.innerHTML = IC2.conversa; ch.setAttribute('aria-label', nl0 ? `Conversa: ${nl0} ${nl0 === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Abrir a conversa'); ch.title = 'Conversa'; ch.addEventListener('click', () => ir(`#/p/${p.id}/conversa`)); if (nl0) { const bd = el('span', 'badge', String(nl0)); bd.setAttribute('aria-hidden', 'true'); ch.appendChild(bd); } bts.appendChild(ch); }
     bts.append(conv, ed); ph.appendChild(bts);
     const nav = el('nav', 'nav-sec'); nav.setAttribute('aria-label', 'Partes do projeto');
     const nl = naoLidas(p.id);
     if (!secoesDe(p.id).some(([k]) => k === sec)) sec = 'visao';
-    const naConversa = sec === 'conversa';
-    secoesDe(p.id).filter(([k]) => k !== 'conversa').forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'saber' && sec !== 'saber' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
+    secoesDe(p.id).forEach(([k, n]) => { const b = el('button', k === 'conversa' ? 'nav-chat' : '', n); if (k === 'conversa') b.insertAdjacentHTML('afterbegin', IC2.conversa); b.type = 'button'; if (k === sec) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'saber' && sec !== 'saber' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const corpo = el('div', 'corpo');
     const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, tarefas: secTarefas, saber: secSaber, campanhas: secCampanhas, metricas: secMetricas, conversa: secConversa }[sec];
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
     corpo.appendChild(fn(p));
-    app.replaceChildren(...(naConversa ? [ph, corpo] : [ph, nav, corpo]));
+    app.replaceChildren(ph, nav, corpo);
     nav.scrollLeft = sx; const at = nav.querySelector('[aria-current]'); if (at) { const alvo = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2; if (at.offsetLeft < nav.scrollLeft || at.offsetLeft + at.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, alvo); }
     if (rasc !== null && $('#chat-txt')) { $('#chat-txt').value = rasc; if (foco) $('#chat-txt').focus(); }
     if (busca !== null && $('#cd-q')) { $('#cd-q').value = busca; if (focoB) { $('#cd-q').focus(); $('#cd-q').setSelectionRange(busca.length, busca.length); } }
