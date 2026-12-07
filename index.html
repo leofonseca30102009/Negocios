@@ -2356,13 +2356,27 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
     }
     gN.appendChild(campo('Cidade', 'cidade', { maxlength: '60' }));
 
-    const gC = grupo('Contato e endereço', 'WhatsApp, horário, endereço e Instagram');
+    const semInsta = (t.sem || []).includes('insta');
+    const gC = grupo('Contato e endereço', pvSite(t) ? (semInsta ? 'WhatsApp, horário, endereço e Facebook' : 'WhatsApp, horário, endereço e redes') : 'WhatsApp, horário, endereço e Instagram');
     gC.append(
       campo('WhatsApp', 'whats', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999', dica: 'Todos os botões de agendar levam para este número.' }),
       campo('Horário de atendimento', 'horario', { maxlength: '120', placeholder: 'Segunda a sexta, 8h às 18h · Sábado, 8h às 12h', dica: 'Escreva assim: dias, horas, e separe com · . O site mostra "Aberto agora" sozinho.' }),
       campo('Endereço', 'endereco', { maxlength: '160', placeholder: 'Rua, número, bairro', dica: 'Aparece no mapa e na pergunta "Onde fica?".' }),
-      campo('Instagram', 'insta', { maxlength: '60', placeholder: '@perfil' })
+      ...(semInsta ? [] : [campo('Instagram', 'insta', { maxlength: '60', placeholder: '@perfil' })]),
+      ...(pvSite(t) ? [campo('Facebook', 'face', { maxlength: '120', placeholder: 'facebook.com/pagina', dica: 'Aparece no contato do site. Sem Facebook, o ícone não aparece.' })] : [])
     );
+
+    // textos do site: clicar em qualquer texto deixa escrever ali mesmo
+    let desTx = null;
+    if (pvSite(t) && t.editavel) {
+      const gT = grupo('Textos do site', 'Clique em qualquer texto do site para escrever');
+      const tr = reg('texto', el('div', 'row'));
+      const info = el('span', 'vd-s'); const volta = el('button', 'btn soft sm', 'Voltar aos textos do modelo'); volta.type = 'button';
+      desTx = () => { const n = Object.keys(D.textos || {}).length; info.textContent = n ? (n === 1 ? '1 texto mudado' : n + ' textos mudados') : 'Nenhum texto mudado ainda'; volta.hidden = !n; };
+      volta.addEventListener('click', () => { D.textos = {}; desTx(); atualiza(); });
+      const tac = el('div', 'pv-ac'); tac.appendChild(volta); tr.append(info, tac); gT.appendChild(tr); desTx();
+      dica(gT, 'Títulos, frases e botões: clique no site e escreva. Enter termina. Apagou tudo? O texto some do site.');
+    }
 
     const gV = grupo('Cor e logo', 'A cor principal pinta botões e detalhes');
     gV.append(cr, logo.el);
@@ -2425,17 +2439,17 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
     };
 
     // clicar no site: cada parte leva ao seu campo; nome e serviços dá para escrever direto no site
-    const MAPA = [['.c-trat', 'servico'], ['.btn, .agendar-fixo', 'cor'], ['.zap, .link-zap', 'whats'], ['.redes', 'insta'], ['.topo .marca, .rodape .marca', 'nome'],
+    const MAPA = [['.c-trat', 'servico'], ['.btn, .agendar-fixo', 'cor'], ['.zap, .link-zap', 'whats'], ['.redes', (t.sem || []).includes('insta') ? 'face' : 'insta'], ['.topo .marca, .rodape .marca', 'nome'],
       ['.cartao-resp, .rodape .resp', 'responsavel'], ['.hero-foto', 'hero'], ['.vidro', 'horario'], ['.hero-txt', 'tipo'], ['.sobre-foto', 'sobre'], ['.sobre-txt', 'tipo'],
       ['#tratamentos', 'servicos'], ['#espaco', 'galeria'], ['#depoimentos', 'secoes'], ['#perguntas', 'secoes'], ['.mapa, #contato .info', 'endereco'], ['#contato', 'whats'], ['.hero', 'hero']];
-    const ROT = { servico: 'Serviço: clique no texto para escrever', cor: 'Cor principal', whats: 'WhatsApp', insta: 'Instagram', nome: 'Nome: clique para escrever', responsavel: 'Responsável técnico', hero: 'Foto do topo', horario: 'Horário e endereço', tipo: 'Quem aparece em destaque', sobre: 'Foto da seção Sobre', servicos: 'Serviços', galeria: 'Fotos do espaço', secoes: 'Ligar ou desligar seções', endereco: 'Endereço' };
+    const ROT = { servico: 'Serviço: clique no texto para escrever', cor: 'Cor principal', whats: 'WhatsApp', insta: 'Instagram', face: 'Facebook', texto: 'Texto: clique para escrever', nome: 'Nome: clique para escrever', responsavel: 'Responsável técnico', hero: 'Foto do topo', horario: 'Horário e endereço', tipo: 'Quem aparece em destaque', sobre: 'Foto da seção Sobre', servicos: 'Serviços', galeria: 'Fotos do espaço', secoes: 'Ligar ou desligar seções', endereco: 'Endereço' };
     const ligaEdicao = () => {
       if (!pvSite(t)) return;
       let doc; try { doc = fr.contentDocument; } catch (e) { return; } if (!doc || !doc.body) return;
       const css = doc.createElement('style'); css.textContent = '.pv-alvo{outline:2px solid #0a84ff!important;outline-offset:3px;cursor:pointer!important}.pv-et{position:fixed;z-index:2147483647;pointer-events:none;display:flex;align-items:center;gap:6px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;background:#0a84ff;padding:6px 9px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}.pv-et svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}[data-pv-esc]{outline:2px dashed #0a84ff!important;outline-offset:4px;cursor:text!important;-webkit-user-select:text;user-select:text}';
       doc.head.appendChild(css);
       const et = doc.createElement('div'); et.className = 'pv-et'; et.hidden = true; doc.body.appendChild(et);
-      const acha = (n) => { for (let x = n; x && x !== doc.body; x = x.parentElement) { if (!x.matches) continue; const m = MAPA.find(([s]) => x.matches(s)); if (m) return [x, m[1]]; } return null; };
+      const acha = (n) => { const tx = t.editavel && n && n.closest && n.closest('[data-txt]'); if (tx) return [tx, 'texto']; for (let x = n; x && x !== doc.body; x = x.parentElement) { if (!x.matches) continue; const m = MAPA.find(([s]) => x.matches(s)); if (m) return [x, m[1]]; } return null; };
       let ativo = null, escrevendo = null;
       const solta = () => { if (ativo) ativo.classList.remove('pv-alvo'); ativo = null; et.hidden = true; };
       doc.addEventListener('mouseover', (e) => {
@@ -2462,6 +2476,7 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
         const a = acha(e.target); const ln = e.target.closest && e.target.closest('a, button, input, select, textarea, label');
         if (ln || a) { e.preventDefault(); e.stopPropagation(); }
         if (!a) return; const [x, k] = a;
+        if (k === 'texto') { escreve(x, (v) => { D.textos = D.textos || {}; D.textos[x.dataset.txt] = v; if (desTx) desTx(); }); vaiPara('texto', 0, true); return; }
         if (k === 'servico') {
           const j = [...doc.querySelectorAll('.c-trat')].indexOf(x); const vis = D.servicos.map((s, i) => (String(s.nome || '').trim() ? i : -1)).filter((i) => i >= 0); const i = vis[j];
           const tx = e.target.closest('h3, p'); const s = D.servicos[i];
