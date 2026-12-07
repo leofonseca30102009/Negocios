@@ -1699,7 +1699,7 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
   const ABERTAS = ['site', 'pronto', 'proposta', 'negociando'];
   const CLIENTES = ['fechado', 'producao', 'entregue'];
   // nicho do site de amostra: diz à Biblioteca qual modelo usar
-  const NICHOS = [['odonto', 'Odonto'], ['estetica', 'Estética'], ['salao', 'Salão'], ['outro', 'Outro']];
+  const NICHOS = [['odonto', 'Odonto'], ['ortodontia', 'Ortodontia'], ['ortopedia', 'Ortopedia'], ['estetica', 'Estética'], ['salao', 'Salão'], ['outro', 'Outro']];
   const PACOTES = [['essencial', 'Essencial'], ['completo', 'Completo'], ['sob', 'Sob medida']];
   const MATERIAL = [['logo', 'Logo e cores'], ['fotos', '5 a 10 fotos'], ['servicos', 'Serviços e preços'], ['endereco', 'Endereço e horários'], ['contatos', 'WhatsApp e Instagram'], ['dominio', 'Domínio desejado']];
   const PROXIMA = { site: ['Site pronto', 'pronto'], pronto: ['Mostrei', 'proposta'], proposta: ['Fechou', 'fechado'], negociando: ['Fechou', 'fechado'], fechado: ['Material ok', 'producao'], producao: ['Entregue', 'entregue'] };
@@ -2089,7 +2089,7 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
   const pvScript = (src) => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
   const pvLink = (slug) => pvBase() + '?p=' + slug;
   const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const pvNicho = (s) => { s = semAcento(s); return /dent|odont|orto|sorriso|implant/.test(s) ? 'odonto' : /estet|harmoniz|pele|derma|botox|depil|spa\b/.test(s) ? 'estetica' : /salao|cabel|beleza|unha|manicure|barb|maqui|sobrancel|cilio/.test(s) ? 'salao' : ''; };
+  const pvNicho = (s) => { s = semAcento(s); return /ortodon|aparelho|alinhador/.test(s) ? 'ortodontia' : /ortoped|traumato|coluna|joelho|ombro|quadril|fisioter/.test(s) ? 'ortopedia' : /dent|odont|sorriso|implant/.test(s) ? 'odonto' : /estet|harmoniz|pele|derma|botox|depil|spa\b/.test(s) ? 'estetica' : /salao|cabel|beleza|unha|manicure|barb|maqui|sobrancel|cilio/.test(s) ? 'salao' : ''; };
   // código do link: nome + 4 letras sorteadas, para ninguém adivinhar a prévia de outro
   const pvSlug = (n) => (semAcento(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'previa') + '-' + Math.random().toString(36).slice(2, 6);
   // imagens da biblioteca ficam com o caminho relativo (funciona em qualquer endereço das prévias)
@@ -2342,15 +2342,17 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
     add.addEventListener('click', () => { D.servicos.push({ nome: '', desc: '', ic: 'dente' }); desS(); const ns = $$('.pv-serv input', sl); if (ns.length) ns[ns.length - 1].focus(); });
     desS(); sr.append(sl, add); dica(sr, 'Serviço sem nome não aparece. Também dá para editar clicando no cartão do site.');
 
+    // nomes conforme a área do modelo (catálogo: prof); sem prof, odontologia
+    const PF = { quem: 'O dentista', esp: 'Especialidade do dentista', espEx: 'Ex.: Ortodontista', reg: 'Registro (CRO)', regEx: 'Ex.: CRO-SP 12345', resp: 'Ex.: Dra. Ana Souza', conselho: 'CFO', respTit: 'Responsável técnico', ...(t.prof || {}) };
     // grupos
     const gN = grupo('Negócio', 'Nome, cidade e quem aparece em destaque', true);
     gN.appendChild(campo('Nome do negócio', 'nome', { maxlength: '80' }));
     let tipo = null, esp = null;
     if (pvSite(t)) {
       D.tipo = D.tipo === 'profissional' ? 'profissional' : 'clinica'; D.secoes = D.secoes || {}; D.fotos.galeria = (D.fotos.galeria || []).filter(Boolean);
-      tipo = reg('tipo', segField('Quem aparece em destaque', 'pv-tipo', [['clinica', 'A clínica'], ['profissional', 'O dentista']], D.tipo));
+      tipo = reg('tipo', segField('Quem aparece em destaque', 'pv-tipo', [['clinica', 'A clínica'], ['profissional', PF.quem]], D.tipo));
       dica(tipo, 'Muda o título e os textos do site para "nós" ou "eu".');
-      esp = campo('Especialidade do dentista', 'especialidade', { maxlength: '60', placeholder: 'Ex.: Ortodontista' }); esp.hidden = D.tipo !== 'profissional';
+      esp = campo(PF.esp, 'especialidade', { maxlength: '60', placeholder: PF.espEx }); esp.hidden = D.tipo !== 'profissional';
       $('.seg', tipo).addEventListener('change', (e) => { D.tipo = e.target.dataset.value; esp.hidden = D.tipo !== 'profissional'; atualiza(); });
       gN.append(tipo, esp);
     }
@@ -2404,8 +2406,8 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
     const gS = grupo('Serviços', pvSite(t) ? 'Os cartões da seção Tratamentos' : 'Os serviços do site');
     gS.appendChild(sr);
 
-    const gR = grupo('Responsável técnico', 'Obrigatório pelo conselho: aparece no rodapé');
-    const r3 = el('div', 'row2'); r3.append(campo('Nome', 'responsavel', { maxlength: '80', placeholder: 'Ex.: Dra. Ana Souza' }), campo('Registro (CRO)', 'registro', { maxlength: '40', placeholder: 'Ex.: CRO-SP 12345' }));
+    const gR = grupo(PF.respTit, 'Obrigatório pelo ' + PF.conselho + ': aparece no rodapé');
+    const r3 = el('div', 'row2'); r3.append(campo('Nome', 'responsavel', { maxlength: '80', placeholder: PF.resp }), campo(PF.reg, 'registro', { maxlength: '40', placeholder: PF.regEx }));
     gR.appendChild(r3); dica(gR, 'Sem esses dados, o site esconde o bloco na prévia.');
 
     if (pvSite(t)) {
@@ -2591,7 +2593,7 @@ h3 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
       const fimTag = '</' + 'script>'; // escrito em partes para não fechar o script deste app
       zip.file('index.html', arqs.html.replace(`<script id="site-config" src="config.js">${fimTag}`, `<script id="site-config" src="config.js">${fimTag}\n  <script src="dados.js">${fimTag}`));
       zip.file('style.css', arqs.css); zip.file('script.js', arqs.script); zip.file('config.js', arqs.config);
-      zip.file('dados.js', `// Dados de ${D.nome || 'cliente'}, preenchidos na Biblioteca do app Negócios.\n// Valem por cima do config.js: o que não está aqui sai do config.js.\n// Antes de publicar: confira tudo marcado [CONFIRMAR COM O CLIENTE] e o CRO.\n// Depoimentos só com autorização por escrito de cada paciente (regra do CFO).\nwindow.SITE_DADOS = ${JSON.stringify(dados, null, 2)};\n`);
+      zip.file('dados.js', `// Dados de ${D.nome || 'cliente'}, preenchidos na Biblioteca do app Negócios.\n// Valem por cima do config.js: o que não está aqui sai do config.js.\n// Antes de publicar: confira tudo marcado [CONFIRMAR COM O CLIENTE] e o registro (${PF.reg}).\n// Depoimentos só com autorização por escrito de cada paciente (regras do ${PF.conselho}).\nwindow.SITE_DADOS = ${JSON.stringify(dados, null, 2)};\n`);
       for (const f of ['README.md', 'DESIGN.md', 'assets/favicon.svg', 'assets/hero.jpg']) { const b = await baixa(arqs.base + f); if (b) zip.file(f, b); }
       const blob = await zip.generateAsync({ type: 'blob' }); const a = el('a'); a.href = URL.createObjectURL(blob);
       a.download = (semAcento(D.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site') + '.zip';
