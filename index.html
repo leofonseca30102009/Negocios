@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://previas-sites.github.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://lpnzcxxxywaknghxcpah.supabase.co https://previas-sites.github.io; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://previas-sites.github.io; frame-src 'self' https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" as="image" href="malha.avif" type="image/avif">
-<title>Negócios</title>
+<title>Central</title>
 <meta name="description" content="Seus projetos e negócios num lugar só: tarefas, metas, métricas, campanhas, caderno e conversa.">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Negócios">
+<meta name="apple-mobile-web-app-title" content="Central">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
@@ -1101,6 +1101,12 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
 @media (max-width: 40rem) { .cl-sg { display: grid; grid-template-columns: 1fr 1fr; } .cl-sg button { padding: 8px 10px; font-size: 14px; line-height: 1.25; } }
 @media (max-width: 59.99rem) { .cl { min-height: calc(100dvh - 210px); } .cl.conversa .cl-pe { bottom: calc(92px + env(safe-area-inset-bottom)); } .cl-c { padding-left: 18px; } }
 @media (prefers-reduced-transparency: reduce) { .cl-c { background: #1e1f28; -webkit-backdrop-filter: none; backdrop-filter: none; } } @media (prefers-reduced-motion: reduce) { .cl-pensa { animation: none; } }
+
+/* ---------- separar roteiro com o Claude ---------- */
+.rt-ped { animation: cl-pisca 1.4s ease-in-out infinite; }
+.rt-lista { display: grid; gap: 18px; } .rt-v { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; } .rt-n { line-height: 46px; color: var(--tx-2); font-variant-numeric: tabular-nums; }
+.rt-pe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0 16px; } .rt-pe details { flex: 1 1 200px; min-width: 0; } .rt-pe summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--tx-2); font-size: 14px; } .rt-pe details .al-tx { margin: 0 0 8px; font-size: 15px; } .rt-junta { min-height: 44px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .rt-ped { animation: none; } }
 </style>
 </head>
 <body>
@@ -1332,7 +1338,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     const lat = $('#lat'); if (!lat) return; if (!S.carregado) { lat.replaceChildren(); return; }
     const v = vista(); const r = rota();
     const it = (ic, txt, fn, ativo, n, cls) => { const b = el('button', 'lat-it' + (cls ? ' ' + cls : '')); b.type = 'button'; if (typeof ic === 'string') { const i = el('span', 'lat-ic'); i.innerHTML = ic; b.appendChild(i); } else b.appendChild(ic); b.appendChild(el('span', 'lat-tx', txt)); if (ativo) b.setAttribute('aria-current', 'page'); if (n) b.appendChild(el('span', 'badge', String(n))); b.addEventListener('click', fn); return b; };
-    const marca = el('button', 'lat-marca'); marca.type = 'button'; marca.innerHTML = IC.marca; marca.appendChild(el('span', '', 'Negócios')); marca.addEventListener('click', () => ir('#/'));
+    const marca = el('button', 'lat-marca'); marca.type = 'button'; marca.innerHTML = IC.marca; marca.appendChild(el('span', '', 'Central')); marca.addEventListener('click', () => ir('#/'));
     const topo = el('div', 'lat-grupo'); topo.append(it(IC2.casa, 'Início', () => ir('#/'), v === 'inicio'), it(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), v === 'tarefas', minhasAbertas().length));
     const pj = el('div', 'lat-grupo'); pj.appendChild(el('p', 'lat-tit', 'Projetos'));
     S.projetos.forEach((p) => {
@@ -1746,7 +1752,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
   }
   function openPessoas(p) {
     const dono = p.dono === S.uid; const ms = membrosDe(p.id);
-    const corpo = [el('p', 'sub', 'Mande este código para quem vai trabalhar com você neste projeto. A pessoa abre o app Negócios com a conta dela e toca em "Entrar com código". Ela só vê este projeto.')];
+    const corpo = [el('p', 'sub', 'Mande este código para quem vai trabalhar com você neste projeto. A pessoa abre o app Central com a conta dela e toca em "Entrar com código". Ela só vê este projeto.')];
     const cod = el('p', 'codigo', p.codigo); corpo.push(cod);
     const a = el('div', 'acoes');
     const cp = el('button', 'btn sm', 'Copiar código'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(p.codigo); toast('Código copiado'); } catch (e) { toast(p.codigo); } });
@@ -2881,7 +2887,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
       const fimTag = '</' + 'script>'; // escrito em partes para não fechar o script deste app
       zip.file('index.html', arqs.html.replace(`<script id="site-config" src="config.js">${fimTag}`, `<script id="site-config" src="config.js">${fimTag}\n  <script src="dados.js">${fimTag}`));
       zip.file('style.css', arqs.css); zip.file('script.js', arqs.script); zip.file('config.js', arqs.config);
-      zip.file('dados.js', `// Dados de ${D.nome || 'cliente'}, preenchidos na Biblioteca do app Negócios.\n// Valem por cima do config.js: o que não está aqui sai do config.js.\n// Antes de publicar: confira tudo marcado [CONFIRMAR COM O CLIENTE] e o registro (${PF.reg}).\n// Depoimentos só com autorização por escrito de cada paciente (regras do ${PF.conselho}).\nwindow.SITE_DADOS = ${JSON.stringify(dados, null, 2)};\n`);
+      zip.file('dados.js', `// Dados de ${D.nome || 'cliente'}, preenchidos na Biblioteca do app Central.\n// Valem por cima do config.js: o que não está aqui sai do config.js.\n// Antes de publicar: confira tudo marcado [CONFIRMAR COM O CLIENTE] e o registro (${PF.reg}).\n// Depoimentos só com autorização por escrito de cada paciente (regras do ${PF.conselho}).\nwindow.SITE_DADOS = ${JSON.stringify(dados, null, 2)};\n`);
       for (const f of ['README.md', 'DESIGN.md', 'assets/favicon.svg', 'assets/hero.jpg']) { const b = await baixa(arqs.base + f); if (b) zip.file(f, b); }
       const blob = await zip.generateAsync({ type: 'blob' }); const a = el('a'); a.href = URL.createObjectURL(blob);
       a.download = (semAcento(D.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site') + '.zip';
@@ -3105,7 +3111,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
   /* ---------- entrada ---------- */
   function telaEntrar(msg) {
     $('#menu-btn').hidden = true; $('#bnav').hidden = true;
-    const w = el('form', 'entrar'); const m = el('div', 'marca'); m.innerHTML = IC.marca; m.appendChild(el('span', '', 'Negócios'));
+    const w = el('form', 'entrar'); const m = el('div', 'marca'); m.innerHTML = IC.marca; m.appendChild(el('span', '', 'Central'));
     w.append(m, el('p', 'sub', 'Use a mesma conta do Painel da Vida.'));
     const e = field('E-mail', 'in-email', { type: 'email', autocomplete: 'email', inputmode: 'email', required: 'required' });
     const s = field('Senha', 'in-senha', { type: 'password', autocomplete: 'current-password', required: 'required' });
@@ -3255,6 +3261,45 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     ta.addEventListener('input', () => { clRasc = ta.value; cresce(); clBotoes(); }); ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); f.requestSubmit(); } }); const en = el('button', 'cl-env'); en.type = 'submit'; f.append(ta, en); f.addEventListener('submit', (e) => { e.preventDefault(); if (clPed) clPed.abort(); else clEnvia(ta.value); });
     const sg = el('div', 'cl-sg'); ['O que eu faço agora?', 'O que está atrasado?', 'Resuma a semana', 'Me dê ideias de conteúdo'].forEach((t) => sg.appendChild(bot('', t, () => clEnvia(t)))); const pe = el('div', 'cl-pe'); pe.append(f, sg); w.append(nova, topo, log, pe); return w;
   }
+  /* ---------- separar roteiro com o Claude ----------
+     O Claude só diz em que linha cada vídeo começa. O texto é cortado aqui, do original, então nada é reescrito nem se perde.
+     Guardado em "cortes" no próprio roteiro; se o texto mudar, os cortes deixam de valer. */
+  let rtPed = '', rtN = 0; const rtRes = {};
+  /* pedaços do texto com a posição de cada um: linhas, e frases quando a linha é enorme */
+  function rtLinhas(t) {
+    const r = []; let i = 0; const por = (a, b) => { if (t.slice(a, b).trim()) r.push({ a, b }); };
+    t.split('\n').forEach((l) => { const f = i + l.length; if (l.length <= 400) por(i, f); else { let a = i; const re = /[.!?…]+["”')\]]*\s+/g; let m; while ((m = re.exec(l))) { const c = i + m.index + m[0].length; if (c - a >= 60) { por(a, c); a = c; } } por(a, f); } i = f + 1; }); return r;
+  }
+  const rtPartes = (n) => { const c = n.cortes, t = String(n.texto || ''); if (!c || !Array.isArray(c.l) || !c.l.length || c.tam !== t.length) return null; return { antes: t.slice(0, c.l[0].a).trim(), partes: c.l.map((x, i) => ({ t: x.t, k: 'c' + x.a, x: t.slice(x.a, i + 1 < c.l.length ? c.l[i + 1].a : t.length).trim(), ...(x.m ? { m: x.m } : {}) })) }; };
+  const alSepara = (n) => rtPartes(n) || alPartes(n.texto);
+  async function rtPede(pid, n) {
+    if (rtPed) return; const t = String(n.texto || ''), ls = rtLinhas(t), dono = S.uid; if (!ls.length) { toast('Este roteiro está sem texto'); return; } rtPed = n.id; rtN = 0; render(); let vs = null, er = '';
+    try {
+      const cfg = window.PAINEL_CONFIG, { data } = await S.sb.auth.getSession(); const r = await fetch(String(cfg.url).replace(/\/$/, '') + '/functions/v1/claude', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + ((data && data.session && data.session.access_token) || '') }, body: JSON.stringify({ acao: 'roteiro', linhas: ls.map((x) => t.slice(x.a, x.b)), temas: ctPlano(pid).pilares }) });
+      if (!r.ok) er = ((await r.json().catch(() => ({}))).erro) || 'rede';
+      else { const ld = r.body.getReader(), dc = new TextDecoder(); let buf = ''; for (;;) { const { value, done } = await ld.read(); if (done) break; buf += dc.decode(value, { stream: true }); const p = buf.split('\n'); buf = p.pop(); p.forEach((l) => { if (!l) return; const j = JSON.parse(l); if (j.erro) er = j.erro; if (j.videos) vs = j.videos; if (j.n) { rtN = j.n; const b = $('.rt-ped'); if (b) b.textContent = rtTx(); } }); } if (!vs && !er) er = 'rede'; }
+    } catch (e) { er = 'rede'; }
+    rtPed = ''; if (S.uid !== dono) return; render(); if (er) { toast(er === 'cortou' || er === 'grande' ? 'O roteiro é grande demais para separar de uma vez. Divida em dois' : er === 'recusa' ? 'O Claude não separou este texto. Separe com "Vídeo 1", "Vídeo 2"' : CL_ERROS[er] || CL_ERROS.rede); return; }
+    if (!vs.length) { toast('O Claude não achou nenhum vídeo neste texto'); return; }
+    rtRes[n.id] = { texto: t, l: vs.map((v) => ({ t: v.titulo || 'Vídeo sem título', a: ls[v.inicio - 1].a, m: v.tema || '' })) }; if (alId() === n.id || location.hash.endsWith('/' + n.id)) rtRever(pid, n.id); else toast('A separação do roteiro está pronta para rever');
+  }
+  const rtTx = () => (rtN ? `Separando, ${rtN} ${rtN === 1 ? 'vídeo' : 'vídeos'} até agora` : 'Lendo o roteiro');
+  function rtRever(pid, id) {
+    const n = docsDe(pid).caderno.find((x) => x.id === id), r = rtRes[id]; if (!n || !r) return; if (n.texto !== r.texto) { delete rtRes[id]; toast('O texto mudou. Separe de novo'); render(); return; }
+    const ls = el('div', 'rt-lista'), cab = el('p', 'sub'); const l = r.l.map((x) => ({ ...x }));
+    const pinta = () => { cab.textContent = `${l.length} ${l.length === 1 ? 'vídeo' : 'vídeos'}. Ajuste os títulos e junte o que foi separado a mais. O texto fica igual ao original.`; ls.replaceChildren(...l.map((x, i) => { const d = el('div', 'rt-v'), t = el('input', 'field'); t.value = x.t; t.maxLength = 120; t.setAttribute('aria-label', `Título do vídeo ${i + 1}`); t.addEventListener('input', () => { x.t = t.value; }); const tx = r.texto.slice(x.a, i + 1 < l.length ? l[i + 1].a : r.texto.length).trim(), pe = el('div', 'rt-pe'), det = el('details'); det.append(el('summary', '', `Ver o texto (${tx.split(/\s+/).length} palavras)`), el('p', 'al-tx', tx)); pe.appendChild(det); if (i) pe.appendChild(bot('link rt-junta', 'Juntar com o de cima', () => { l.splice(i, 1); pinta(); })); const c = el('div', 'rt-c'); c.append(t, pe); d.append(el('span', 'rt-n', String(i + 1)), c); return d; })); };
+    pinta(); const an = r.texto.slice(0, l[0].a).trim();
+    sheet('Conferir os vídeos', [cab, ls, an ? el('p', 'sub', 'O começo do texto, antes do primeiro vídeo, continua no roteiro como recado.') : null], () => {
+      if (l.some((x) => !x.t.trim())) { toast('Dê um título a cada vídeo'); return false; } const at = docsDe(pid).caderno.find((x) => x.id === id); if (!at || at.texto !== r.texto) { toast('O texto mudou. Separe de novo'); return false; }
+      delete rtRes[id]; alMuda(pid, id, { tipo: 'roteiro', cortes: { tam: r.texto.length, l: l.map((x) => ({ t: x.t.trim(), a: x.a, ...(x.m ? { m: x.m } : {}) })) } }); toast('Vídeos separados. Agora crie as fichas'); return true;
+    });
+  }
+  /* aparece no roteiro enquanto nenhum vídeo dele virou ficha */
+  function rtConvite(pid, n, s) {
+    if (!ctOn(pid) || !alEhRot(n) || !String(n.texto || '').trim() || (s && s.partes.some((q) => ctDaParte(pid, n.id, q.k)))) return null; const ax = el('div', 'aux rt-ax'), aqui = rtPed === n.id;
+    if (aqui) { const x = el('span', 'rt-ped', rtTx()); x.setAttribute('role', 'status'); ax.appendChild(x); return ax; }
+    const pronto = rtRes[n.id]; ax.append(el('span', '', pronto ? 'O Claude já separou. Falta você conferir.' : s ? 'Ficou separado errado? O Claude lê o texto e separa de novo.' : 'O Claude lê o texto e separa os vídeos para você conferir.'), bot(s ? 'btn soft sm' : 'btn sm', pronto ? 'Conferir' : 'Separar com o Claude', () => (pronto ? rtRever(pid, n.id) : rtPede(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n)))); const b = $('button', ax); if (rtPed) b.disabled = true; return ax;
+  }
   function renderInicio() {
     const app = $('#app'), mt = minhasAbertas(), vs = vendasHoje(), hr = new Date().getHours(), pl = (n, a, b) => `${n} ${n === 1 ? a : b}`; clLe();
     if (!clNo) { clNo = clMonta(); clPinta(); } if (app.children.length !== 1 || app.firstElementChild !== clNo) { app.replaceChildren(clNo); if (clMs.length) requestAnimationFrame(() => { if (clNo && clNo.isConnected) clDesce(true); }); }
@@ -3358,7 +3403,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     const fecha = () => { const x = buf.join('\n').trim(); if (r.partes.length) r.partes[r.partes.length - 1].x = x; else r.antes = x; buf = []; };
     ls.forEach((l) => { if (!marca(l)) { buf.push(l); return; } fecha(); const t = lim(l).slice(0, 120); const k0 = t.toLowerCase(); cont[k0] = (cont[k0] || 0) + 1; r.partes.push({ t, k: cont[k0] > 1 ? `${k0} (${cont[k0]})` : k0, x: '' }); }); fecha(); return r;
   }
-  const alProg = (n, pid) => { const s = alEhRot(n) ? alPartes(n.texto) : null; if (!s) return null; const f = Array.isArray(n.feitos) ? n.feitos : []; return { ...s, feitas: s.partes.filter((q) => { const c = ctDaParte(pid, n.id, q.k); return c ? c.etapa === 'postado' : f.includes(q.k); }).length }; };
+  const alProg = (n, pid) => { const s = alEhRot(n) ? alSepara(n) : null; if (!s) return null; const f = Array.isArray(n.feitos) ? n.feitos : []; return { ...s, feitas: s.partes.filter((q) => { const c = ctDaParte(pid, n.id, q.k); return c ? c.etapa === 'postado' : f.includes(q.k); }).length }; };
   const alMuda = (pid, id, d) => { const n = docsDe(pid).caderno.find((x) => x.id === id); if (n) salvar(pid, 'caderno', id, { ...limpo(n), ...d }, false); };
   const alQuem = (pid, n) => (n.com === S.uid ? 'esperando você' : n.com === 'todos' ? 'esperando todos' : n.com ? 'esperando ' + nomeDe(pid, n.com) : '');
   const alLinha = (p, n, comPj) => {
@@ -3371,7 +3416,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     const novo = !n; const rotOn = ctOn(pid), rot = (n && alEhRot(n)) || (pre && pre.tipo === 'roteiro'), volta = rotOn && rot ? 'conteudo/r' : 'alinhar'; n = n || { tipo: 'nota', titulo: '', texto: '', link: '', com: '', ...pre }; let anexo = n.anexo || null;
     const tp = segField('O que é', 'al-tipo', rotOn ? AL_TIPOS.filter(([k]) => k !== 'roteiro') : AL_TIPOS, n.tipo || 'nota'); if (rotOn && rot) { tp.hidden = true; $('.seg', tp).dataset.value = 'roteiro'; }; const ti = field('Título', 'al-tit', { maxlength: '120', value: n.titulo, placeholder: 'Ex.: Roteiro dos vídeos de janeiro' });
     const tx = field('Texto', 'al-texto', { tag: 'textarea', rows: '9', maxlength: String(AL_MAX), value: n.texto || '', placeholder: rot || !rotOn ? 'Cole o roteiro inteiro aqui.' : 'Escreva o que vocês precisam resolver ou o que ficou decidido.' }); const dica = el('p', 'sub'); tx.appendChild(dica);
-    const ve = () => { const v = $('textarea', tx).value; if ($('.seg', tp).dataset.value !== 'roteiro') { dica.textContent = ''; return; } const s = alPartes(v); dica.textContent = v.length >= AL_MAX ? 'O texto chegou no limite. Divida em dois roteiros.' : s ? `Separei em ${s.partes.length} vídeos: ${s.partes.slice(0, 3).map((q) => q.t).join(', ')}${s.partes.length > 3 ? '...' : '.'}` : 'Para separar sozinho, comece cada vídeo com "Vídeo 1", "Vídeo 2" ou "1.", "2.".'; };
+    const ve = () => { const v = $('textarea', tx).value; if ($('.seg', tp).dataset.value !== 'roteiro') { dica.textContent = ''; return; } const s = alPartes(v); dica.textContent = v.length >= AL_MAX ? 'O texto chegou no limite. Divida em dois roteiros.' : s ? `Separei em ${s.partes.length} vídeos: ${s.partes.slice(0, 3).map((q) => q.t).join(', ')}${s.partes.length > 3 ? '...' : '.'}` : rotOn ? 'Pode colar do jeito que veio. Depois de salvar, o Claude separa os vídeos.' : 'Para separar sozinho, comece cada vídeo com "Vídeo 1", "Vídeo 2" ou "1.", "2.".'; };
     $('textarea', tx).addEventListener('input', ve); tp.addEventListener('change', ve); tp.addEventListener('click', () => setTimeout(ve, 0));
     const lk = field('Link (opcional)', 'al-link', { type: 'url', maxlength: '500', value: n.link || '', placeholder: 'https://' });
     const ax = el('div', 'row'), fi = el('input'); fi.type = 'file'; fi.hidden = true; const fb = el('button', 'btn soft sm', anexo ? 'Trocar arquivo' : 'Anexar arquivo'); fb.type = 'button'; const fn = el('span', 'sub', anexo ? anexo.nome : ''); fb.addEventListener('click', () => fi.click());
@@ -3381,7 +3426,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     sheet(rot ? (novo ? 'Colar roteiro' : 'Editar roteiro') : novo ? 'Novo assunto' : 'Editar assunto', [tp, ti, tx, lk, ax, qm], () => {
       const texto = $('#al-texto').value.trim(), link = $('#al-link').value.trim(); const tit = $('#al-tit').value.trim() || texto.split('\n')[0].slice(0, 80) || (anexo ? anexo.nome : ''); if (fb.disabled) { toast('Espere o arquivo terminar de enviar'); return false; } if (!tit) { toast('Escreva um título ou um texto'); return false; }
       if (link && !/^https?:\/\//i.test(link)) { toast('O link precisa começar com https://'); return false; }
-      const atual = novo ? {} : limpo(docsDe(pid).caderno.find((x) => x.id === n.id) || n); const id = novo ? novoId() : n.id; salvar(pid, 'caderno', id, { ...atual, tipo: $('#al-tipo').dataset.value || 'nota', titulo: tit, texto, link: link || null, anexo, com: qm ? $('#al-com').dataset.value || '' : '' }, novo); if (novo) ir(`#/p/${pid}/${volta}/${id}`); return true;
+      const atual = novo ? {} : limpo(docsDe(pid).caderno.find((x) => x.id === n.id) || n); const id = novo ? novoId() : n.id; salvar(pid, 'caderno', id, { ...atual, tipo: $('#al-tipo').dataset.value || 'nota', titulo: tit, texto, cortes: atual.texto === texto ? atual.cortes || null : null, link: link || null, anexo, com: qm ? $('#al-com').dataset.value || '' : '' }, novo); if (novo) ir(`#/p/${pid}/${volta}/${id}`); return true;
     }, ex); ve();
   }
   function secAlinhar(p) {
@@ -3403,13 +3448,13 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     const c = el('div', 'card al-topo'); const m = el('div', 'al-m'); m.append(el('span', 'pill' + (n.tipo === 'duvida' ? ' warn' : n.tipo === 'roteiro' ? ' acc' : ''), alTipo(n)), el('span', '', `${n.autor === S.uid ? 'você' : nomeDe(pid, n.autor)}, ${dm(diaDe(n.criado_em))}`)); if (n.ok) m.appendChild(el('span', 'pill ok', 'resolvido')); c.append(m, el('h2', '', n.titulo || 'Sem título'));
     const s = alProg(n, pid); const solto = s ? s.antes : n.texto; if (solto) c.appendChild(el('p', 'al-tx', solto)); if (n.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(n.anexo.url || '')) c.appendChild(anexoEl(n.anexo));
     if (n.link && /^https?:\/\//i.test(n.link)) { const l = el('a', 'link', n.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); l.href = n.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; c.appendChild(l); }
-    const ac = el('div', 'acoes'); ac.append(bot(n.ok || (ctOn(pid) && alEhRot(n)) ? 'btn soft sm' : 'btn sm', n.ok ? 'Reabrir' : 'Marcar como resolvido', () => { alMuda(pid, n.id, { ok: !n.ok }); toast(n.ok ? 'Assunto reaberto' : 'Assunto resolvido'); }), bot('btn soft sm', 'Editar', () => openAlinhar(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n))); c.appendChild(ac); a.appendChild(c);
+    const ac = el('div', 'acoes'); ac.append(bot(n.ok || (ctOn(pid) && alEhRot(n)) ? 'btn soft sm' : 'btn sm', n.ok ? 'Reabrir' : 'Marcar como resolvido', () => { alMuda(pid, n.id, { ok: !n.ok }); toast(n.ok ? 'Assunto reaberto' : 'Assunto resolvido'); }), bot('btn soft sm', 'Editar', () => openAlinhar(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n))); c.appendChild(ac); a.appendChild(c); const rc = rtConvite(pid, n, s); if (rc && !s) a.prepend(rc);
     if (s) {
       const pr = el('div', 'al-prog'); pr.append(el('b', '', `${s.feitas} de ${s.partes.length} prontos`), barra(s.partes.length ? s.feitas / s.partes.length : 0)); a.appendChild(pr); if (ctOn(pid)) { const fal = s.partes.filter((q) => !ctDaParte(pid, n.id, q.k)), ax = el('div', 'aux'); if (fal.length) ax.append(el('span', '', fal.length === s.partes.length ? 'Transforme cada vídeo numa ficha com data de gravação, edição e postagem.' : `${fal.length} ${fal.length === 1 ? 'vídeo ainda não foi' : 'vídeos ainda não foram'} para o quadro.`), bot('btn sm', 'Criar as fichas', () => openDoRoteiro(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n, fal))); else ax.append(el('span', '', 'Todos os vídeos já têm ficha.'), bot('btn soft sm', 'Ver no quadro', () => ir(`#/p/${pid}/conteudo/quadro`))); a.appendChild(ax); } const ls = el('div', 'lista');
       s.partes.forEach((q) => { const ch = n.id + q.k, fc = ctDaParte(pid, n.id, q.k), ok = fc ? fc.etapa === 'postado' : (n.feitos || []).includes(q.k), d = el('div', 'al-pt' + (ok ? ' feito' : '') + (alAbertas.has(ch) ? ' aberto' : '')), h = el('div', 'al-pt-h'); const ck = el('button', 'ck'); ck.type = 'button'; ck.setAttribute('aria-pressed', String(ok)); ck.setAttribute('aria-label', (ok ? 'Reabrir: ' : 'Marcar pronto: ') + q.t); ck.addEventListener('click', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, f = (at.feitos || []).filter((k) => k !== q.k); alMuda(pid, n.id, { feitos: ok ? f : [...f, q.k] }); });
         const tt = el('button'); tt.type = 'button'; tt.setAttribute('aria-expanded', String(alAbertas.has(ch))); tt.append(el('span', '', q.t)); if (fc) { const pi = el('small', 'pill' + (ok ? ' ok' : ' acc'), ctE(fc).n); tt.appendChild(pi); } tt.insertAdjacentHTML('beforeend', IC.dir); const cp = el('div', 'al-pt-c'); cp.hidden = !alAbertas.has(ch); cp.appendChild(el('p', 'al-tx', q.x || 'Sem texto nesta parte.'));
         const tid = (n.tarefas || {})[q.k], tar = tid && docsDe(pid).tarefas.find((x) => x.id === tid); if (fc || tar || !ctOn(pid)) cp.appendChild(fc ? bot('btn soft sm', 'Abrir a ficha', () => ir(`#/p/${pid}/conteudo/f/${fc.id}`)) : tar ? bot('btn soft sm', 'Abrir a tarefa', () => openTarefa(pid, tar)) : bot('btn soft sm', 'Criar tarefa', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, nt = novoId(); salvar(pid, 'tarefas', nt, { titulo: q.t.slice(0, 160), status: 'afazer', resp: S.uid, prazo: null, notas: `Do assunto "${n.titulo}", em Alinhamento.`, lista: [] }, true); alMuda(pid, n.id, { tarefas: { ...(at.tarefas || {}), [q.k]: nt } }); toast('Tarefa criada para você'); }, IC.mais));
-        tt.addEventListener('click', () => { const ab = cp.hidden; cp.hidden = !ab; d.classList.toggle('aberto', ab); tt.setAttribute('aria-expanded', String(ab)); alAbertas[ab ? 'add' : 'delete'](ch); }); if (fc || ctOn(pid)) h.append(tt); else h.append(ck, tt); d.append(h, cp); ls.appendChild(d); }); a.appendChild(ls);
+        tt.addEventListener('click', () => { const ab = cp.hidden; cp.hidden = !ab; d.classList.toggle('aberto', ab); tt.setAttribute('aria-expanded', String(ab)); alAbertas[ab ? 'add' : 'delete'](ch); }); if (fc || ctOn(pid)) h.append(tt); else h.append(ck, tt); d.append(h, cp); ls.appendChild(d); }); a.appendChild(ls); if (rc) a.appendChild(rc);
     }
     const ms = membrosDe(pid); if (ms.length > 1 && !n.ok) { const q = el('div', 'card'); const sg = segField('Esperando resposta de', 'al-vez', [['', 'Ninguém'], ...ms.slice(0, 3).map((x) => [x.user_id, x.user_id === S.uid ? 'Mim' : x.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || ''); sg.querySelector('.seg').addEventListener('change', (e) => alMuda(pid, n.id, { com: e.target.dataset.value || '' })); q.appendChild(sg); b.appendChild(q); }
     b.appendChild(alRespostas(pid, n.id)); pg.append(a, b); w.appendChild(pg); return w;
@@ -3511,7 +3556,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
     w.appendChild(tp); w.appendChild({ semana: ctSemana, quadro: ctQuadro, calendario: ctCalendario, resultados: ctResultados }[v](p, l, arg)); return w;
   }
   function ctRoteiros(p) {
-    const w = el('div'), pid = p.id, l = alRots(pid), fora = S.saber.filter((x) => x.projeto_id === pid && sbRot(x) && !sbMudou(x)); w.append(bot('link al-volta', 'Conteúdo', () => ir(`#/p/${pid}/conteudo`), IC.voltar), secTitulo('Roteiros', bot('btn sm', 'Colar roteiro', () => openAlinhar(pid, null, { tipo: 'roteiro' }), IC.mais)), el('p', 'sec-sub', 'Cole o texto inteiro. O app separa os vídeos e cria uma ficha para cada um.'));
+    const w = el('div'), pid = p.id, l = alRots(pid), fora = S.saber.filter((x) => x.projeto_id === pid && sbRot(x) && !sbMudou(x)); w.append(bot('link al-volta', 'Conteúdo', () => ir(`#/p/${pid}/conteudo`), IC.voltar), secTitulo('Roteiros', bot('btn sm', 'Colar roteiro', () => openAlinhar(pid, null, { tipo: 'roteiro' }), IC.mais)), el('p', 'sec-sub', 'Cole o texto inteiro, do jeito que veio. O Claude separa os vídeos e o app cria uma ficha para cada um.'));
     if (l.length) { const ls = el('div', 'lista'); l.forEach((x) => ls.appendChild(alLinha(p, x))); w.appendChild(ls); } else if (!fora.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum roteiro ainda'), document.createTextNode('Cole aqui o roteiro que você recebeu, do jeito que veio.')); w.appendChild(v); }
     if (fora.length) { const g = el('section', 'al-grp'), ls = el('div', 'lista'); g.appendChild(el('h3', '', 'Encontrados em Conhecimento')); fora.forEach((x) => { const r = el('div', 'ct-it'), t = el('div', 'ct-tx'); t.append(el('b', '', x.titulo), el('span', 'ct-m', `${alPartes(x.texto).partes.length} vídeos`)); r.append(t, bot('btn soft sm', 'Trazer para cá', () => { const id = novoId(); salvar(pid, 'caderno', id, { tipo: 'roteiro', titulo: x.titulo, texto: x.texto, link: null, com: '' }, true); ir(`#/p/${pid}/conteudo/r/${id}`); })); ls.appendChild(r); }); g.appendChild(ls); w.appendChild(g); }
     return w;
@@ -3519,7 +3564,7 @@ html.trava .flu, body:has(.gaveta, .pv-ed, form.entrar) .flu { opacity: 0; point
   const ctSeg = (d) => addDays(d, -((new Date(d + 'T12:00').getDay() + 6) % 7));
   function ctSemana(p, l) {
     const w = el('div'), pid = p.id, pl = ctPlano(pid), so = membrosDe(pid).length < 2, s0 = ctSeg(HOJE()), s1 = addDays(s0, 6), temPlano = docsDe(pid).caderno.some((n) => n.id === 'cont-plano');
-    if (!l.length) { const v = el('div', 'card vazio'); const rs = alRots(pid), rp = rs.length ? alPartes(rs[0].texto) : null, tem = rs.length || S.saber.some((x) => x.projeto_id === pid && sbRot(x)); v.append(el('b', '', rp ? `${rp.partes.length} vídeos prontos para virar fichas` : 'Comece por um roteiro ou pelo plano'), document.createTextNode(rp ? `Eles estão no roteiro "${rs[0].titulo}". Escolha a primeira postagem e o ritmo, e as datas saem prontas.` : 'Cole um roteiro e cada vídeo vira uma ficha com datas. No plano você diz quantas postagens por semana e quem faz cada etapa.')); const a = el('div', 'acoes'); a.style.marginTop = '14px'; a.append(rp ? bot('btn sm', 'Abrir o roteiro', () => ir(alUrl(pid, rs[0]))) : tem ? bot('btn sm', 'Ver roteiros', () => ir(`#/p/${pid}/conteudo/r`)) : bot('btn sm', 'Colar roteiro', () => openAlinhar(pid, null, { tipo: 'roteiro' })), bot('btn soft sm', temPlano ? 'Rever o plano' : 'Fazer o plano', () => openPlano(pid))); v.appendChild(a); w.appendChild(v); return w; }
+    if (!l.length) { const v = el('div', 'card vazio'); const rs = alRots(pid), rp = rs.length ? alSepara(rs[0]) : null, tem = rs.length || S.saber.some((x) => x.projeto_id === pid && sbRot(x)); v.append(el('b', '', rp ? `${rp.partes.length} vídeos prontos para virar fichas` : 'Comece por um roteiro ou pelo plano'), document.createTextNode(rp ? `Eles estão no roteiro "${rs[0].titulo}". Escolha a primeira postagem e o ritmo, e as datas saem prontas.` : 'Cole um roteiro e cada vídeo vira uma ficha com datas. No plano você diz quantas postagens por semana e quem faz cada etapa.')); const a = el('div', 'acoes'); a.style.marginTop = '14px'; a.append(rp ? bot('btn sm', 'Abrir o roteiro', () => ir(alUrl(pid, rs[0]))) : tem ? bot('btn sm', 'Ver roteiros', () => ir(`#/p/${pid}/conteudo/r`)) : bot('btn sm', 'Colar roteiro', () => openAlinhar(pid, null, { tipo: 'roteiro' })), bot('btn soft sm', temPlano ? 'Rever o plano' : 'Fazer o plano', () => openPlano(pid))); v.appendChild(a); w.appendChild(v); return w; }
     const post = l.filter((n) => n.etapa === 'postado' && n.postado_em >= s0 && n.postado_em <= s1), marc = l.filter((n) => ctVivo(n) && (n.dt || {}).agendado >= HOJE() && n.dt.agendado <= s1), atr = l.filter(ctAtras).sort(ctOrd), meus = l.filter((n) => ctMeu(pid, n) && !ctAtras(n)).sort(ctOrd), ap = l.filter((n) => n.etapa === 'aprovacao'), sd = l.filter((n) => ctVivo(n) && (!ctData(n) || (!so && !ctDono(pid, n, n.etapa)))), est = l.filter((n) => ctI(n.etapa) >= ctI('edicao') && n.etapa !== 'postado').length;
     const g = el('div', 'ct-nums'), c = (rot, v, cls, bar) => { const x = el('div', 'card'); x.append(el('span', '', rot), el('b', cls || '', v)); if (bar != null) x.appendChild(barra(bar)); g.appendChild(x); }; c('Postados na semana', `${post.length} de ${pl.meta}`, '', post.length / pl.meta); c('Ainda saem nesta semana', String(marc.length)); c('Gravados, ainda não postados', String(est)); c('Atrasados', String(atr.length), atr.length ? 'atr' : ''); w.appendChild(g);
     const d = el('div', 'ct-duas'), a = el('div', 'mt-pilha'), b = el('div', 'mt-pilha'); a.style.cssText = b.style.cssText = 'display:grid;gap:22px'; if (atr.length) a.appendChild(ctSec('Atrasados', ctLista(p, atr.slice(0, 8)))); a.appendChild(ctSec(so ? 'Para fazer' : 'Com você', ctLista(p, meus.slice(0, 8), 'Nada com você agora.'), ...(meus.length > 8 ? [bot('btn soft sm', `Ver o quadro`, () => ir(`#/p/${pid}/conteudo/quadro`))] : [])));
