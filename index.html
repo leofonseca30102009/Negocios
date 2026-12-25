@@ -1120,6 +1120,14 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
 .rt-lista { display: grid; gap: 18px; } .rt-v { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; } .rt-n { line-height: 46px; color: var(--tx-2); font-variant-numeric: tabular-nums; }
 .rt-pe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0 16px; } .rt-pe details { flex: 1 1 200px; min-width: 0; } .rt-pe summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--tx-2); font-size: 14px; } .rt-pe details .al-tx { margin: 0 0 8px; font-size: 15px; } .rt-junta { min-height: 44px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .rt-ped { animation: none; } }
+
+/* ---------- ideias sugeridas pelo Claude ---------- */
+.ct-sg { margin: -12px 0 -12px auto; min-height: 44px; padding: 0 2px; font-size: 15px; white-space: nowrap; } .ct-gh .ct-sg span { color: inherit; }
+.sg-st { margin: 0; color: var(--tx-2); font-size: 15px; } .sg-lista { display: grid; gap: 10px; } .sg-lista:empty { display: none; }
+.sg-it { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 14px; border: 1px solid var(--linha); border-radius: 16px; background: var(--fill); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sg-it[aria-pressed="true"] { border-color: var(--azul-2); } .sg-tx { display: grid; gap: 4px; } .sg-tx b { font-weight: 600; font-size: 16px; line-height: 1.3; } .sg-tx > span { font-size: 15px; line-height: 1.4; } .sg-tx small { font-size: 13px; line-height: 1.35; color: var(--tx-2); }
+.sg-ck { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--fill-2); display: grid; place-items: center; } .sg-it[aria-pressed="true"] .sg-ck { background: var(--azul); border-color: var(--azul); } .sg-it[aria-pressed="true"] .sg-ck::after { content: ''; width: 9px; height: 5px; border: 2.4px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.sg-rod { display: flex; flex-wrap: wrap; gap: 8px; } .sg-rod[hidden] { display: none; } .sg-rod .field { flex: 1 1 150px; min-width: 0; } .sg-rod .btn { flex: none; }
 /* ---------- celular: cabe na tela, nada embaixo da barra, tudo ao alcance do dedo ---------- */
 .nav-todas, .vg-pts { display: none; } .mt-grid .sec + .sec { margin-top: 0; }
 @media (min-width: 60rem) { .nav-sec > .nav-chat:nth-last-child(2) { margin-left: auto !important; margin-right: 0 !important; } .pv-tela { display: none; } body:has(.chat) #app.wrap { padding-bottom: 24px; } }
@@ -3547,6 +3555,47 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (aqui) { const x = el('span', 'rt-ped', rtTx()); x.setAttribute('role', 'status'); ax.appendChild(x); return ax; }
     const pronto = rtRes[n.id]; ax.append(el('span', '', pronto ? 'O Claude já separou. Falta você conferir.' : s ? 'Ficou separado errado? O Claude lê o texto e separa de novo.' : 'O Claude lê o texto e separa os vídeos para você conferir.'), bot(s ? 'btn soft sm' : 'btn sm', pronto ? 'Conferir' : 'Separar com o Claude', () => (pronto ? rtRever(pid, n.id) : rtPede(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n)))); const b = $('button', ax); if (rtPed) b.disabled = true; return ax;
   }
+  /* ---------- sugerir ideias com o Claude ----------
+     Ele olha os vídeos postados que mais trouxeram contato e propõe outros. Nada entra na Produção sem a pessoa escolher.
+     As sugestões ficam na memória por projeto: fechar e abrir de novo não gasta outro pedido. */
+  const sgMem = {};
+  const sgVal = (n) => { const r = n.res || {}; return (r.vendas || 0) * 1e14 + (r.contatos || 0) * 1e9 + (r.views || 0); };
+  function sgDados(pid, m) {
+    const p = S.projetos.find((x) => x.id === pid) || {}, l = ctFichas(pid), cur = (t, q) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, q) || undefined, num = (v) => (isNum(v) ? v : undefined);
+    const po = l.filter((n) => n.etapa === 'postado').sort((a, b) => sgVal(b) - sgVal(a) || String(b.postado_em).localeCompare(String(a.postado_em))).slice(0, 30);
+    const tit = [...l.filter((n) => n.etapa !== 'postado').map((n) => n.titulo), ...ctPend(pid).flatMap(({ n }) => { const s = alSepara(n); return s ? s.partes.map((x) => x.t) : [n.titulo]; }), ...m.vistas].map((t) => cur(t, 120)).filter(Boolean);
+    return { po, dados: { projeto: { nome: cur(p.nome, 80), descricao: cur(p.descricao, 500) }, postados: po.map((n, i) => { const r = n.res || {}; return { n: i + 1, titulo: cur(n.titulo, 120), tema: cur(n.pilar, 60), visualizacoes: num(r.views), curtidas: num(r.curtidas), contatos: num(r.contatos), vendas: num(r.vendas), aprendizado: cur(r.nota, 300), comeco_do_roteiro: i < 5 ? cur(n.texto, 400) : undefined }; }), existentes: [...new Set(tit)].slice(-150) } };
+  }
+  function sgPor(n) {
+    const r = n.res || {}, nf = new Intl.NumberFormat('pt-BR'), q = (v, um, vs) => `${nf.format(v)} ${v === 1 ? um : vs}`; return `Parecida com "${n.titulo}"` + (r.vendas ? `, que trouxe ${q(r.vendas, 'venda', 'vendas')}` : r.contatos ? `, que trouxe ${q(r.contatos, 'contato', 'contatos')}` : r.views ? `, com ${q(r.views, 'visualização', 'visualizações')}` : '');
+  }
+  function openSugerir(pid) {
+    const m = sgMem[pid] = sgMem[pid] || { l: [], vistas: [] }, st = el('p', 'sg-st'), ls = el('div', 'sg-lista'), rod = el('div', 'sg-rod'), as = el('input', 'field'), ou = bot('btn soft', '', () => pede()), dono = S.uid; let ind = false; st.setAttribute('role', 'status');
+    as.maxLength = 200; as.placeholder = 'Assunto, se quiser'; as.setAttribute('aria-label', 'Assunto das ideias, se quiser'); as.setAttribute('enterkeyhint', 'go'); as.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!ind) pede(); } }); rod.append(as, ou);
+    const sh = () => st.closest('.sheet'), salvarTx = () => { const s = sh(), q = m.l.filter((x) => x.on).length; if (s) $('.sheet-h .r', s).textContent = q ? `Guardar ${q}` : 'Guardar'; };
+    const pinta = () => {
+      ls.replaceChildren(...m.l.map((x) => { const b = el('button', 'sg-it'), c = el('span', 'sg-ck'), t = el('span', 'sg-tx'); b.type = 'button'; c.setAttribute('aria-hidden', 'true'); t.append(el('b', '', x.titulo), el('span', '', x.detalhe)); if (x.por) t.appendChild(el('small', '', x.por)); b.append(c, t); b.setAttribute('aria-pressed', String(!!x.on)); b.addEventListener('click', () => { x.on = !x.on; b.setAttribute('aria-pressed', String(x.on)); salvarTx(); }); return b; }));
+      rod.hidden = ind; $('span', ou).textContent = m.l.length ? 'Sugerir outras' : 'Tentar de novo'; ls.classList.toggle('ind', ind); salvarTx();
+    };
+    const pronto = () => { const po = ctFichas(pid).filter((n) => n.etapa === 'postado'); st.textContent = 'Toque nas que você quer guardar.' + (po.some((n) => n.res) ? '' : ' Quando vocês anotarem os números em Postados, elas ficam mais certeiras.'); };
+    async function pede() {
+      if (ind) return; ind = true; const antes = m.l; m.l = m.l.filter((x) => x.on); const { po, dados } = sgDados(pid, m), ab = new AbortController(), pedido = as.value.trim(); let id = null, er = ''; st.classList.add('rt-ped'); st.textContent = pedido ? 'Pensando neste assunto' : po.some((n) => n.res) ? 'Olhando os vídeos que deram certo' : 'Pensando em ideias para o projeto'; pinta();
+      const vig = setInterval(() => { if (!st.isConnected || st.closest('.sai')) ab.abort(); }, 400);
+      try {
+        const cfg = window.PAINEL_CONFIG, { data } = await S.sb.auth.getSession(); const r = await fetch(String(cfg.url).replace(/\/$/, '') + '/functions/v1/claude', { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + ((data && data.session && data.session.access_token) || '') }, body: JSON.stringify({ acao: 'ideias', dados, temas: ctPlano(pid).pilares, ...(pedido ? { pedido } : {}) }) });
+        if (!r.ok) er = ((await r.json().catch(() => ({}))).erro) || 'rede';
+        else { const ld = r.body.getReader(), dc = new TextDecoder(); let buf = ''; for (;;) { const { value, done } = await ld.read(); if (done) break; buf += dc.decode(value, { stream: true }); const p = buf.split('\n'); buf = p.pop(); p.forEach((l) => { if (!l) return; const j = JSON.parse(l); if (j.erro) er = j.erro; if (j.ideias) id = j.ideias; if (j.n) st.textContent = `Escrevendo, ${j.n} ${j.n === 1 ? 'ideia' : 'ideias'} até agora`; }); } if (!id && !er) er = 'rede'; }
+      } catch (e) { er = 'rede'; }
+      clearInterval(vig); ind = false; st.classList.remove('rt-ped'); if (S.uid !== dono) return; if (!id || !id.length) m.l = antes; if (ab.signal.aborted) return;
+      if (id && id.length) { er = ''; id.forEach((x) => { const b = x.base ? po[x.base - 1] : null; m.vistas.push(x.titulo); m.l.push({ titulo: x.titulo, detalhe: x.detalhe, tema: x.tema || '', por: b ? sgPor(b) : '' }); }); m.vistas = m.vistas.slice(-60); as.value = ''; }
+      pinta(); if (er || !id || !id.length) st.textContent = er && !['cortou', 'grande', 'recusa', 'falha', 'pedido'].includes(er) ? CL_ERROS[er] || CL_ERROS.rede : 'Não deu certo desta vez. Tente de novo ou escreva um assunto.'; else pronto();
+    }
+    sheet('Ideias do Claude', [st, ls, rod], () => {
+      const g = m.l.filter((x) => x.on); if (!g.length) { toast(ind ? 'Espere as ideias chegarem' : 'Toque nas ideias que você quer guardar'); return false; }
+      m.l = m.l.filter((x) => !x.on); ctFil = 'tudo'; g.forEach((x) => salvar(pid, 'caderno', novoId(), { cont: 1, etapa: 'ideia', titulo: x.titulo, texto: x.detalhe, ...(x.tema ? { pilar: x.tema } : {}), sug: 1, redes: ctPlano(pid).redes, dt: {}, qm: {}, hist: [{ e: 'ideia', q: S.uid, d: HOJE() }] }, true)); toast(g.length === 1 ? 'Ideia guardada' : `${g.length} ideias guardadas`); return true;
+    }, null, 'Guardar'); if (m.l.length) { pinta(); pronto(); } else pede();
+  }
+
   function renderInicio() {
     const app = $('#app'), mt = minhasAbertas(), vs = vendasHoje(), hr = new Date().getHours(), pl = (n, a, b) => `${n} ${n === 1 ? a : b}`; clLe();
     if (!clNo) { clNo = clMonta(); clPinta(); } if (app.children.length !== 1 || app.firstElementChild !== clNo) { const onde = clNo.isConnected ? clPos : null; app.replaceChildren(clNo); requestAnimationFrame(() => { clPos = onde; clAltura(); }); }
@@ -3831,7 +3880,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function ctLinha(p, n, o = {}) {
     const pid = p.id, so = membrosDe(pid).length < 2, r = el('div', 'ct-it'), e = ctE(n), tx = bot('ct-tx', '', () => ir(`#/p/${pid}/conteudo/f/${n.id}`)), m = el('span', 'ct-m'), poe = (t, c) => { if (t) m.appendChild(el('span', c || '', t)); }; if (o.k) r.dataset.k = 'c-' + n.id;
     if (!o.prod) poe(e.n, 'pill' + (n.etapa === 'postado' ? ' ok' : n.etapa === 'aprovacao' ? ' warn' : ' acc'));
-    if (ctVivo(n)) { ctQd(n).forEach((x) => poe(...x)); const a = (n.dt || {}).agendado; if (n.etapa === 'aprovacao') { poe(ctAprova(pid, n)); if (a && !ctAtras(n)) poe(a < HOJE() ? ctQuando(a) : `sai ${ctQuando(a)}`, a < HOJE() ? 'atr' : ''); } else if (!so) poe(ctNome(pid, ctDono(pid, n, n.etapa))); } else if (n.etapa === 'postado') poe(dm(n.postado_em)); else if (!so && n.autor) poe(`anotada por ${ctNome(pid, n.autor)}`);
+    if (ctVivo(n)) { ctQd(n).forEach((x) => poe(...x)); const a = (n.dt || {}).agendado; if (n.etapa === 'aprovacao') { poe(ctAprova(pid, n)); if (a && !ctAtras(n)) poe(a < HOJE() ? ctQuando(a) : `sai ${ctQuando(a)}`, a < HOJE() ? 'atr' : ''); } else if (!so) poe(ctNome(pid, ctDono(pid, n, n.etapa))); } else if (n.etapa === 'postado') poe(dm(n.postado_em)); else if (n.sug) poe('sugerida pelo Claude'); else if (!so && n.autor) poe(`anotada por ${ctNome(pid, n.autor)}`);
     const q = alResp(pid, n.id).length; if (q) poe(`${q} ${q === 1 ? 'resposta' : 'respostas'}`); tx.replaceChildren(el('b', '', n.titulo)); if (m.childElementCount) tx.appendChild(m); r.appendChild(tx); const b = o.semBt ? null : ctBt(pid, n); if (b) r.appendChild(bot('btn soft sm', b[0], b[1])); return r;
   }
   /* roteiro inteiro que ainda não virou vídeos */
@@ -3877,7 +3926,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* Produção: cada vídeo aparece uma vez só, no grupo do próximo passo */
   function ctProducao(p, l) {
     const w = el('div'), pid = p.id, ms = membrosDe(pid), so = ms.length < 2, pl = ctPlano(pid), s0 = ctSeg(HOJE()), s1 = addDays(s0, 6), pend = ctPend(pid), fora = ctFora(pid), larga = matchMedia('(min-width: 56rem)').matches;
-    if (!l.length && !pend.length && !fora.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Comece por uma ideia ou por um roteiro'), document.createTextNode('Escreva no campo de cima. Uma frase vira ideia. Um roteiro inteiro vira vários vídeos, cada um com dia para gravar, editar e postar.')); if (!so) { const a = el('div', 'acoes'); a.style.marginTop = '14px'; a.appendChild(bot('btn soft sm', 'Dizer quem faz o quê', () => openAjustes(pid))); v.appendChild(a); } w.appendChild(v); return w; }
+    if (!l.length && !pend.length && !fora.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Comece por uma ideia ou por um roteiro'), document.createTextNode('Escreva no campo de cima. Uma frase vira ideia. Um roteiro inteiro vira vários vídeos, cada um com dia para gravar, editar e postar.')); const a = el('div', 'acoes'); a.style.marginTop = '14px'; a.appendChild(bot('btn soft sm', 'Sugerir ideias', () => openSugerir(pid))); if (!so) a.appendChild(bot('btn soft sm', 'Dizer quem faz o quê', () => openAjustes(pid))); v.appendChild(a); w.appendChild(v); return w; }
     const post = l.filter((n) => n.etapa === 'postado' && n.postado_em >= s0 && n.postado_em <= s1).length, meus = l.filter((n) => ctMeu(pid, n)), outros = l.filter((n) => ctVivo(n) && !ctMeu(pid, n) && ctDono(pid, n, n.etapa)), sd = so ? 0 : l.filter((n) => ctVivo(n) && !ctDono(pid, n, n.etapa)).length;
     const sm = el('div', 'ct-sem'); sm.append(el('span', '', `${post} de ${pl.meta} ${pl.meta === 1 ? 'postado' : 'postados'} na semana`), barra(post / pl.meta)); w.appendChild(sm); const fil = so || !(meus.length || outros.length) ? 'tudo' : ctFil;
     if (!so && (meus.length || outros.length)) { const ch = el('div', 'chips ct-fil'), o = ms.find((m) => m.user_id !== S.uid); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Mostrar'); [['tudo', 'Tudo', 0], ['eu', 'Comigo', meus.length], ['outro', ms.length > 2 ? 'Com os outros' : `Com ${o ? o.nome.split(' ')[0] : 'o outro'}`, outros.length]].forEach(([k, t, q]) => { const b = el('button', '', t); b.type = 'button'; if (k !== 'tudo') b.appendChild(el('span', '', String(q))); b.setAttribute('aria-pressed', String(k === fil)); b.addEventListener('click', () => { ctFil = k; render(); }); ch.appendChild(b); }); w.appendChild(ch); }
@@ -3885,9 +3934,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const ver = fil === 'eu' ? meus : fil === 'outro' ? outros : l, kb = el('div', 'kanban ct-kb'), old = $('.ct-kb'), sx = old ? old.scrollLeft : 0; let tem = 0;
     CT_G.forEach((g) => {
       const its = ver.filter((n) => g.e.includes(ctE(n).k)).sort(g.k === 'ideia' ? (a, b) => String(b.criado_em).localeCompare(String(a.criado_em)) : ctOrd), ex = g.k !== 'roteiro' ? [] : [...pend.filter(({ n }) => fil === 'tudo' || (fil === 'eu' && alMeu(n))).map((x) => ctLinhaRot(p, x)), ...(fil === 'tudo' ? fora.map((x) => ctLinhaFora(p, x)) : [])], q = its.length + ex.length, max = larga ? 12 : g.k === 'ideia' ? 4 : 5, lim = ctInt.has(g.k) || its.length <= max + 1 ? its.length : max; tem += q;
-      const c = el('section', 'col' + (q ? '' : ' vz')), h = el('div', 'ct-gh'); c.dataset.g = g.k; h.append(el('h3', '', g.n), el('span', '', String(q))); const ls = q ? ctLista(p, its.slice(0, lim), '', { prod: true, k: true }) : ctLista(p, [], g.k === 'ideia' ? 'Anote a próxima ali em cima.' : 'Nada aqui agora.'); if (ex.length) { if (!its.length) ls.replaceChildren(); ls.prepend(...ex); } if (its.length > lim) ls.appendChild(bot('ct-mm', `Mostrar mais ${its.length - lim}`, () => { ctInt.add(g.k); render(); })); c.append(h, ls); kb.appendChild(c);
+      const c = el('section', 'col' + (q || (g.k === 'ideia' && fil === 'tudo') ? '' : ' vz')), h = el('div', 'ct-gh'); c.dataset.g = g.k; h.append(el('h3', '', g.n), el('span', '', String(q))); if (g.k === 'ideia') { const sg = bot('link ct-sg', larga ? 'Sugerir' : 'Sugerir ideias', () => openSugerir(pid)); sg.setAttribute('aria-label', 'Sugerir ideias com o Claude'); h.appendChild(sg); } const ls = q ? ctLista(p, its.slice(0, lim), '', { prod: true, k: true }) : ctLista(p, [], g.k === 'ideia' ? 'Anote a próxima ali em cima.' : 'Nada aqui agora.'); if (ex.length) { if (!its.length) ls.replaceChildren(); ls.prepend(...ex); } if (its.length > lim) ls.appendChild(bot('ct-mm', `Mostrar mais ${its.length - lim}`, () => { ctInt.add(g.k); render(); })); c.append(h, ls); kb.appendChild(c);
     });
-    if (!tem) kb.classList.add('nada'); w.appendChild(kb); if (!tem) { const v = el('div', 'card vazio ct-nada'); v.append(el('b', '', fil === 'tudo' ? 'Nada em produção' : 'Nada aqui agora'), document.createTextNode(fil === 'tudo' ? 'Escreva a próxima ideia no campo de cima.' : 'Toque em Tudo para ver os outros vídeos.')); w.appendChild(v); } if (sx) queueMicrotask(() => { kb.scrollLeft = sx; }); return w;
+    const nada = !tem && fil !== 'tudo'; if (nada) kb.classList.add('nada'); w.appendChild(kb); if (nada) { const v = el('div', 'card vazio ct-nada'); v.append(el('b', '', 'Nada aqui agora'), document.createTextNode('Toque em Tudo para ver os outros vídeos.')); w.appendChild(v); } if (sx) queueMicrotask(() => { kb.scrollLeft = sx; }); return w;
   }
   /* reunião da semana: fica em Alinhamento, já preenchida com o que saiu e o que atrasou */
   function ctReuniao(p) {
