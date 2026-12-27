@@ -344,6 +344,7 @@ textarea.field { min-height: 44px; padding: 10px 12px; line-height: 1.45; resize
 .sb-corpo { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
 .sb-coms { display: flex; flex-direction: column; gap: 4px; }
 .sb-cf { padding: 0; border: 0; }
+.sb-crm { align-self: flex-end; }
 .lbl { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--fg-2); }
 
 /* personalização */
@@ -1649,6 +1650,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const comentsDe = (id) => S.coment.filter((c) => c.item_id === id);
   let sbPid = null; const SB = (pid) => S.saber.filter((x) => x.projeto_id === (pid || sbPid) && !sbMudou(x));
   const novosSaber = (pid) => SB(pid).filter((it) => !euVi(it)).length;
+  // o banco não dá erro quando a regra de acesso barra: só devolve zero linhas. Por isso confere o que voltou.
+  async function apagarSaber(id) {
+    const { data, error } = await S.sb.from('neg_saber').delete().eq('id', id).select('id');
+    if (error || !data || !data.length) { toast(error ? 'Não apagou. Confira a internet.' : 'Não consegui apagar este item'); carregarSaber(); return; }
+    S.saber = S.saber.filter((x) => x.id !== id); fecharSheet(); render(); toast('Apagado');
+  }
   let sbTema = 'Todos', sbFiltro = 'todos';
   function secSaber(p) {
     if (sbPid !== p.id) { sbPid = p.id; sbTema = 'Todos'; sbFiltro = 'todos'; }
@@ -1719,7 +1726,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       c.append(top, d, linha, u); return c; })); };
     pinta();
     const add = el('button', 'btn soft sm', '+ Adicionar etapa'); add.type = 'button'; add.addEventListener('click', () => { le(); et.push({ t: '', d: '', app: '', url: '', tempo: '' }); pinta(); const ult = $$('.pe-t', box).pop(); if (ult) ult.focus(); });
-    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar processo'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, async () => { const { error } = await S.sb.from('neg_saber').delete().eq('id', it.id); if (error) { toast('Não consegui apagar'); return; } fecharSheet(); carregarSaber(); })); }
+    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar processo'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => apagarSaber(it.id))); }
     sheet(novo ? 'Novo processo' : 'Editar processo', [tit, tm, ds, lbl, box, add, dl], async () => {
       le(); const ti = $('#pr-tit').value.trim(); if (!ti) { toast('Dê um nome ao processo'); $('#pr-tit').focus(); return false; }
       const lista = et.filter((e) => e.t).slice(0, 60).map((e) => { let u = e.url; if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return { t: e.t, d: e.d, app: e.app, url: u && urlOk(u) ? u : '', tempo: e.tempo }; });
@@ -1767,7 +1774,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       $('#sb-tx').placeholder = v === 'app' ? 'Ex.: editar vídeos no celular; usamos para os criativos dos anúncios. Grátis.' : 'O que você aprendeu, em tópicos.';
       if (novo && v === 'app') $('#sb-tema').value = 'Apps'; };
     tp.addEventListener('click', () => setTimeout(mostra, 0));
-    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, async () => { const { error } = await S.sb.from('neg_saber').delete().eq('id', it.id); if (error) { toast('Não consegui apagar'); return; } fecharSheet(); carregarSaber(); })); }
+    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => apagarSaber(it.id))); }
     sheet(novo ? (tipo === 'link' ? 'Salvar link' : tipo === 'app' ? 'Novo app' : 'Nova anotação') : 'Editar', [tp, url, tit, tm, tx], async () => {
       const v = $('#sb-tipo').dataset.value; let u = $('#sb-url').value.trim(); let ti = $('#sb-tit').value.trim(); const te = $('#sb-tx').value;
       if (v === 'link' || (v === 'app' && u)) { if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (!urlOk(u)) { toast('Confira o link'); $('#sb-url').focus(); return false; } if (!ti) ti = new URL(u).hostname.replace(/^www\./, ''); } else u = null;
@@ -1789,13 +1796,15 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (it.tipo === 'processo') { const pv = el('div'); pv.id = 'pr-ver'; corpo.push(pv); }
     const vis = vistoPor(id).filter((u) => u !== it.autor);
     corpo.push(el('p', 'sub', vis.length ? `Visto por ${vis.map(nomeUser).join(' e ')}` : 'Ninguém mais viu ainda'));
-    const acoes = el('div', 'acoes');
+    const acoes = el('div', 'acoes'); let meus = null;
     const cl = el('button', 'btn claude sm'); cl.type = 'button'; cl.innerHTML = IC.claude + `<span>${it.tipo === 'processo' ? 'Revisar com o Claude' : 'Resumir com o Claude'}</span>`;
     cl.addEventListener('click', () => pedirAoClaude(it.tipo === 'processo' ? `Este é o processo que eu uso no meu negócio digital e quero ensinar ao meu sócio: "${it.titulo}".${it.texto ? ' Para que serve: ' + it.texto : ''}\nEtapas:\n${(it.etapas || []).map((e, i) => `${i + 1}. ${e.t}${e.app ? ' (app: ' + e.app + ')' : ''}${e.tempo ? ' [' + e.tempo + ']' : ''}${e.d ? ' - ' + e.d : ''}`).join('\n')}\n\nRevise esse processo: aponte etapas que faltam, onde dá para ganhar tempo ou automatizar, apps melhores ou mais baratos e um checklist final de entrega. Responda em português do Brasil, em tópicos curtos.` : `${it.tipo === 'app' ? `Este é um app que eu e meu sócio usamos ou queremos testar: ${it.titulo}${it.url ? ' (' + it.url + ')' : ''}. Diga para que ele serve num negócio digital, os melhores usos e alternativas.` : it.tipo === 'link' ? `Este é um conteúdo que eu e meu sócio salvamos: ${it.url}` : 'Esta é uma anotação que eu e meu sócio fizemos.'}\nTítulo: ${it.titulo}\nTema: ${it.tema}\n${it.texto ? 'Nossas notas:\n' + it.texto + '\n' : ''}\nResuma os pontos principais em tópicos curtos e transforme em um passo a passo prático para aplicarmos no nosso negócio digital. Responda em português do Brasil.`));
     acoes.appendChild(cl);
-    if (it.autor === S.uid) { const ed = el('button', 'btn soft sm', 'Editar'); ed.type = 'button'; ed.addEventListener('click', () => openSaber(it)); acoes.appendChild(ed); }
-    else { const nv = el('button', 'btn soft sm', 'Marcar como não visto'); nv.type = 'button'; nv.addEventListener('click', async () => { S.vistos = S.vistos.filter((v) => !(v.item_id === id && v.user_id === S.uid)); await S.sb.from('neg_saber_vistos').delete().match({ item_id: id, user_id: S.uid }); fecharSheet(); render(); }); acoes.appendChild(nv); }
-    corpo.push(acoes);
+    if (it.autor === S.uid) { const ed = el('button', 'btn soft sm', 'Editar'); ed.type = 'button'; ed.addEventListener('click', () => openSaber(it));
+      // linha própria: o texto de confirmação cresce sem o botão sair de baixo do dedo
+      const rm = el('button', 'btn danger sm', 'Apagar'); rm.type = 'button'; rm.addEventListener('click', () => confirmar(rm, () => apagarSaber(id), 'Apagar mesmo?')); meus = el('div', 'acoes'); meus.append(ed, rm); }
+    else { const nv = el('button', 'btn soft sm', 'Marcar como não visto'); nv.type = 'button'; nv.addEventListener('click', async () => { S.vistos = S.vistos.filter((v) => !(v.item_id === id && v.user_id === S.uid)); await S.sb.from('neg_saber_vistos').delete().match({ item_id: id, user_id: S.uid }); fecharSheet(); render(); }); acoes.appendChild(nv); meus = el('p', 'sub', `Só ${nomeUser(it.autor)} pode editar ou apagar este item.`); }
+    corpo.push(acoes, meus);
     const cw = el('div', 'sb-coms'); cw.id = 'sb-coms'; cw.dataset.item = id; corpo.push(el('p', 'lbl', 'Comentários'), cw);
     const f = el('div', 'chat-f sb-cf'); const ta = el('textarea', 'field'); ta.id = 'sb-ctx'; ta.rows = 1; ta.maxLength = 2000; ta.placeholder = 'Comentar'; ta.setAttribute('aria-label', 'Comentário');
     const env = el('button', 'btn', 'Enviar'); env.type = 'button';
@@ -1806,8 +1815,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function pintaComents(id) {
     const cw = $('#sb-coms'); if (!cw) return; const l = comentsDe(id);
     if (!l.length) { cw.replaceChildren(el('p', 'sub', 'Nenhum comentário. Diga o que achou ou como dá para usar isso.')); return; }
-    cw.replaceChildren(...l.map((c) => { const m = el('div', 'msg' + (c.autor === S.uid ? ' meu' : '')); if (c.autor !== S.uid) m.appendChild(el('p', 'msg-a', nomeUser(c.autor))); m.append(el('p', 'msg-t', c.texto), el('span', 'msg-h', `${dm(diaDe(c.criado_em))} ${hora(c.criado_em)}`));
-      if (c.autor === S.uid) { m.title = 'Toque duas vezes para apagar'; m.addEventListener('dblclick', async () => { await S.sb.from('neg_saber_coment').delete().eq('id', c.id); carregarSaber(); }); } return m; }));
+    cw.replaceChildren(...l.flatMap((c) => { const m = el('div', 'msg' + (c.autor === S.uid ? ' meu' : '')); if (c.autor !== S.uid) m.appendChild(el('p', 'msg-a', nomeUser(c.autor))); m.append(el('p', 'msg-t', c.texto), el('span', 'msg-h', `${dm(diaDe(c.criado_em))} ${hora(c.criado_em)}`));
+      if (c.autor !== S.uid) return [m];
+      const rm = el('button', 'btn danger sm sb-crm', 'Apagar comentário'); rm.type = 'button'; rm.hidden = true; rm.addEventListener('click', async () => { rm.disabled = true; const { error } = await S.sb.from('neg_saber_coment').delete().eq('id', c.id); if (error) { rm.disabled = false; toast('Não apagou. Confira a internet.'); return; } carregarSaber(); });
+      const abre = () => { rm.hidden = !rm.hidden; m.setAttribute('aria-expanded', String(!rm.hidden)); if (!rm.hidden) rm.scrollIntoView({ block: 'nearest' }); };
+      m.tabIndex = 0; m.setAttribute('role', 'button'); m.setAttribute('aria-expanded', 'false'); m.setAttribute('aria-label', 'Seu comentário: ' + c.texto + '. Toque para apagar');
+      m.addEventListener('click', abre); m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abre(); } }); return [m, rm]; }));
   }
 
   /* ---------- início ---------- */
