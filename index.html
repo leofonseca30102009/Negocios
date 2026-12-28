@@ -3420,18 +3420,19 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function arPega(a, x, y, toque) {
     const { pc, cx } = a; pc.getAnimations().forEach((n) => { try { n.finish(); } catch (e) { n.cancel(); } });
     const b = arBase(pc); ar = { pc, cx, de: cx, id: pc.dataset.id, prox: pc.nextSibling, ids0: arIds(cx).join('\n'), x, y, x0: x, y0: y, gx: x - b.left, gy: y - b.top, eixo: arEixo(cx), toque, foi: false, suja: false, trava: 0, ult: null, raf: 0 };
+    const g = cx._arr.grupo, cl = cx.getBoundingClientRect().left; ar.lados = !!g && [...$$('.arr', g)].some((c) => { const r = c.getBoundingClientRect(); return r.width && Math.abs(r.left - cl) > 10; }); // colunas lado a lado: a peça anda solta; empilhadas (celular): só sobe e desce
     document.body.classList.add('arrastando'); pc.classList.add('pega'); if (toque && navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* sem vibração */ }
     const laco = () => { if (!ar) return; arPasso(false); ar.raf = requestAnimationFrame(laco); }; ar.raf = requestAnimationFrame(laco);
   }
   const arVai = (x, y) => { ar.x = x; ar.y = y; ar.suja = true; if (!ar.foi && Math.hypot(x - ar.x0, y - ar.y0) > 4) ar.foi = true; };
   function arPasso(ja) {
     if (ar.foi) arRola(); if (ar.foi && ar.suja && (ja || performance.now() > ar.trava)) { ar.suja = false; arColuna(); arLugar(); }
-    const { pc, cx, eixo } = ar, b = arBase(pc), livre = !!cx._arr.grupo; ar.gx = Math.min(ar.gx, Math.max(12, b.width - 12));
+    const { pc, cx, eixo } = ar, b = arBase(pc), livre = ar.lados; ar.gx = Math.min(ar.gx, Math.max(12, b.width - 12));
     pc.style.translate = `${eixo === 'y' && !livre ? 0 : ar.x - ar.gx - b.left}px ${eixo === 'x' ? 0 : ar.y - ar.gy - b.top}px`;
   }
   /* passar para a coluna do lado (só quando elas aparecem lado a lado) */
   function arColuna() {
-    const g = ar.cx._arr.grupo; if (!g) return; const cs = $$('.arr', g), aqui = [...cs].filter((c) => { if (c._arr.grupo !== g) return false; const r = (c.closest('.col') || c).getBoundingClientRect(); return r.width && ar.x >= r.left && ar.x <= r.right; });
+    const g = ar.cx._arr.grupo; if (!ar.lados) return; const cs = $$('.arr', g), aqui = [...cs].filter((c) => { if (c._arr.grupo !== g) return false; const r = (c.closest('.col') || c).getBoundingClientRect(); return r.width && ar.x >= r.left && ar.x <= r.right; });
     const novo = aqui.length === 1 ? aqui[0] : null; if (novo && novo !== ar.cx) {
       const { pc } = ar; arTroca([ar.cx, novo], pc, () => { if (novo === ar.de && novo._arr.fixa) novo.insertBefore(pc, ar.prox); else novo.insertBefore(pc, arPecas(novo)[0] || novo.firstChild); }); ar.cx = novo; ar.eixo = 'y'; ar.ult = null;
     }
@@ -3454,7 +3455,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* perto da borda, a página (ou a lista que rola) anda sozinha */
   function arRola() {
     const { cx, eixo, x, y, x0, y0 } = ar, acha = (V) => { for (let e = cx; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (/auto|scroll/.test(V ? c.overflowY : c.overflowX) && (V ? e.scrollHeight - e.clientHeight : e.scrollWidth - e.clientWidth) > 1) return e; } return null; };
-    if (!ar.rolos) ar.rolos = [eixo === 'y' && !cx._arr.grupo ? null : acha(false), eixo === 'x' ? null : acha(true) || (cx.closest('#sheet-root, #gaveta-root, .lat, .pv-ed') ? null : document.scrollingElement)];
+    if (!ar.rolos) ar.rolos = [eixo === 'y' && !ar.lados ? null : acha(false), eixo === 'x' ? null : acha(true) || (cx.closest('#sheet-root, #gaveta-root, .lat, .pv-ed') ? null : document.scrollingElement)];
     ar.rolos.forEach((e, i) => {
       if (!e) return; const V = i === 1, pg = e === document.scrollingElement, r = pg ? null : e.getBoundingClientRect(), lim = V ? innerHeight : innerWidth, a = pg ? 64 : Math.max(0, V ? r.top : r.left), z = pg ? lim - (ar.toque ? 76 : 0) : Math.min(lim, V ? r.bottom : r.right), v = V ? y : x, d = v - (V ? y0 : x0), B = Math.min(V ? 60 : 40, (z - a) / 4);
       const f = v < a + B && d < -10 ? -Math.min(1, (a + B - v) / B) : v > z - B && d > 10 ? Math.min(1, (v - z + B) / B) : 0; if (!f) return; const s = V ? e.scrollTop : e.scrollLeft; e[V ? 'scrollTop' : 'scrollLeft'] = s + Math.round(f * 11); if ((V ? e.scrollTop : e.scrollLeft) !== s) ar.suja = true;
@@ -4067,12 +4068,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* roteiro inteiro que ainda não virou vídeos */
   const ctPend = (pid) => alRots(pid).filter((n) => !n.ok).map((n) => { const s = alSepara(n); return { n, s, fal: s ? s.partes.filter((q) => !ctDaParte(pid, n.id, q.k) && !(n.feitos || []).includes(q.k)) : [] }; }).filter(({ n, s, fal }) => !s || fal.length || alMeu(n));
   function ctLinhaRot(p, { n, s, fal }) {
-    const pid = p.id, r = el('div', 'ct-it'), tx = bot('ct-tx', '', () => ir(alUrl(pid, n))), m = el('span', 'ct-m'), q = (x) => `${x} ${x === 1 ? 'vídeo' : 'vídeos'}`, pr = rtRes[n.id]; m.appendChild(el('span', 'pill acc', 'roteiro inteiro'));
+    const pid = p.id, r = el('div', 'ct-it'); r.dataset.k = 'c-' + n.id; r.dataset.id = n.id; const tx = bot('ct-tx', '', () => ir(alUrl(pid, n))), m = el('span', 'ct-m'), q = (x) => `${x} ${x === 1 ? 'vídeo' : 'vídeos'}`, pr = rtRes[n.id]; m.appendChild(el('span', 'pill acc', 'roteiro inteiro'));
     m.appendChild(el('span', '', rtPed === n.id ? 'o Claude está separando' : pr && !s ? 'separado, falta conferir' : !s ? 'falta separar os vídeos' : fal.length ? (fal.length < s.partes.length ? `${q(fal.length)} sem data` : `${q(fal.length)}, falta marcar as datas`) : q(s.partes.length))); if (alMeu(n)) m.appendChild(el('span', '', 'esperando você'));
     tx.replaceChildren(el('b', '', n.titulo || 'Roteiro'), m); r.append(tx, bot('btn soft sm', pr && !s ? 'Conferir' : s && fal.length ? 'Marcar datas' : 'Abrir', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n; if (pr && !s) rtRever(pid, n.id); else if (s && fal.length) openDoRoteiro(pid, at, fal); else ir(alUrl(pid, n)); })); return r;
   }
   const ctFora = (pid) => S.saber.filter((x) => x.projeto_id === pid && sbRot(x) && !sbMudou(x));
-  function ctLinhaFora(p, x) { const r = el('div', 'ct-it'), t = el('div', 'ct-tx'), m = el('span', 'ct-m'); m.append(el('span', 'pill', 'em Conhecimento'), el('span', '', `${alPartes(x.texto).partes.length} vídeos`)); t.style.cursor = 'default'; t.append(el('b', '', x.titulo), m); r.append(t, bot('btn soft sm', 'Trazer para cá', () => { const id = novoId(); salvar(p.id, 'caderno', id, { tipo: 'roteiro', titulo: x.titulo, texto: x.texto, link: null, com: '' }, true); ir(`#/p/${p.id}/conteudo/r/${id}`); })); return r; }
+  function ctLinhaFora(p, x) { const r = el('div', 'ct-it'); r.dataset.k = 'c-' + x.id; r.dataset.id = x.id; const t = el('div', 'ct-tx'), m = el('span', 'ct-m'); m.append(el('span', 'pill', 'em Conhecimento'), el('span', '', `${alPartes(x.texto).partes.length} vídeos`)); t.style.cursor = 'default'; t.append(el('b', '', x.titulo), m); r.append(t, bot('btn soft sm', 'Trazer para cá', () => { const id = novoId(); salvar(p.id, 'caderno', id, { tipo: 'roteiro', titulo: x.titulo, texto: x.texto, link: null, com: '' }, true); ir(`#/p/${p.id}/conteudo/r/${id}`); })); return r; }
   const ctLista = (p, l, vazio, o) => { const ls = el('div', 'lista'); if (!l.length) ls.appendChild(el('p', 'vazio', vazio)); l.forEach((n) => ls.appendChild(ctLinha(p, n, o))); return ls; };
   const ctSec = (t, corpo, ...bs) => { const s = el('section'); s.append(secTitulo(t, ...bs), corpo); return s; };
   const ctRow = (t, v, fn) => { const b = el('button', 'ct-ln'); b.type = 'button'; b.append(el('b', '', t), el('span', '', v || '')); b.insertAdjacentHTML('beforeend', IC.dir); b.addEventListener('click', fn); return b; };
@@ -4099,11 +4100,13 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     f.append(i, g, dc); ve(); if (!CSS.supports('field-sizing', 'content') && ctIdeiaTx) requestAnimationFrame(ve); return f;
   }
   function ctRoteiros(p) {
-    const w = el('div'), pid = p.id, l = alRots(pid), fora = ctFora(pid); w.append(bot('link al-volta', 'Conteúdo', () => ir(`#/p/${pid}/conteudo`), IC.voltar), secTitulo('Roteiros guardados'), el('p', 'sec-sub', 'Os textos inteiros que vocês já colaram. Para trazer um novo, cole no campo da Produção.'));
-    if (l.length) { const ls = el('div', 'lista'); l.forEach((x) => ls.appendChild(alLinha(p, x))); w.appendChild(ls); } else if (!fora.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum roteiro ainda'), document.createTextNode('Cole o roteiro que você recebeu no campo da Produção, do jeito que veio.')); w.appendChild(v); }
+    const w = el('div'), pid = p.id, l = naOrdem(pid, 'conteudo', alRots(pid)), fora = ctFora(pid); w.append(bot('link al-volta', 'Conteúdo', () => ir(`#/p/${pid}/conteudo`), IC.voltar), secTitulo('Roteiros guardados'), el('p', 'sec-sub', 'Os textos inteiros que vocês já colaram. Para trazer um novo, cole no campo da Produção.'));
+    if (l.length) { const dc = l.length > 1 && arrDica(), ls = arr(el('div', 'lista'), { k: 'rots', fim: (v, id) => guardaOrdem(pid, 'conteudo', ctTodos(pid), v, id) }); if (dc) w.appendChild(dc); l.forEach((x) => ls.appendChild(alLinha(p, x))); w.appendChild(ls); } else if (!fora.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum roteiro ainda'), document.createTextNode('Cole o roteiro que você recebeu no campo da Produção, do jeito que veio.')); w.appendChild(v); }
     if (fora.length) { const g = el('section', 'al-grp'), ls = el('div', 'lista'); g.appendChild(el('h3', '', 'Encontrados em Conhecimento')); fora.forEach((x) => ls.appendChild(ctLinhaFora(p, x))); g.appendChild(ls); w.appendChild(g); } return w;
   }
-  const ctGrupo = (pid, l, g) => naOrdem(pid, 'conteudo', l.filter((n) => g.e.includes(ctE(n).k)).sort(g.k === 'ideia' ? (a, b) => String(b.criado_em).localeCompare(String(a.criado_em)) : ctOrd));
+  const ctGrupo = (l, g) => l.filter((n) => g.e.includes(ctE(n).k)).sort(g.k === 'ideia' ? (a, b) => String(b.criado_em).localeCompare(String(a.criado_em)) : ctOrd);
+  /* uma ordem só para o conteúdo todo: os roteiros inteiros, os que estão em Conhecimento e os vídeos */
+  const ctTodos = (pid) => { const l = ctFichas(pid); return naOrdem(pid, 'conteudo', [...alRots(pid), ...ctFora(pid), ...CT_G.flatMap((g) => ctGrupo(l, g))]).map((x) => x.id); };
   const ctSeg = (d) => addDays(d, -((new Date(d + 'T12:00').getDay() + 6) % 7));
   /* Produção: cada vídeo aparece uma vez só, no grupo do próximo passo */
   function ctProducao(p, l) {
@@ -4115,13 +4118,13 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (sd && fil === 'tudo') { const a = el('div', 'aux ct-sd'); a.append(el('span', '', `${sd} ${sd === 1 ? 'vídeo está' : 'vídeos estão'} sem dono. Diga quem faz cada etapa uma vez só.`), bot('btn soft sm', 'Escolher', () => openAjustes(pid))); w.appendChild(a); }
     const ver = fil === 'eu' ? meus : fil === 'outro' ? outros : l, kb = el('div', 'kanban ct-kb'), old = $('.ct-kb'), sx = old ? old.scrollLeft : 0; let tem = 0;
     CT_G.forEach((g) => {
-      const its = ctGrupo(pid, ver, g), ex = g.k !== 'roteiro' ? [] : [...pend.filter(({ n }) => fil === 'tudo' || (fil === 'eu' && alMeu(n))).map((x) => ctLinhaRot(p, x)), ...(fil === 'tudo' ? fora.map((x) => ctLinhaFora(p, x)) : [])], q = its.length + ex.length, max = larga ? 12 : g.k === 'ideia' ? 4 : 5, lim = ctInt.has(g.k) || its.length <= max + 1 ? its.length : max; tem += q;
-      const c = el('section', 'col' + (q || (g.k === 'ideia' && fil === 'tudo') ? '' : ' vz')), h = el('div', 'ct-gh'); c.dataset.g = g.k; h.append(el('h3', '', g.n), el('span', '', String(q))); if (g.k === 'ideia') { const sg = bot('link ct-sg', larga ? 'Sugerir' : 'Sugerir ideias', () => openSugerir(pid)); sg.setAttribute('aria-label', 'Sugerir ideias com o Claude'); h.appendChild(sg); } const ls = q ? ctLista(p, its.slice(0, lim), '', { prod: true, k: true }) : ctLista(p, [], g.k === 'ideia' ? 'Anote a próxima ali em cima.' : 'Nada aqui agora.'); if (ex.length) { if (!its.length) ls.replaceChildren(); ls.prepend(...ex); } if (its.length > lim) ls.appendChild(bot('ct-mm', `Mostrar mais ${its.length - lim}`, () => { ctInt.add(g.k); render(); })); c.append(h, ls); kb.appendChild(c);
+      const its = naOrdem(pid, 'conteudo', ctGrupo(ver, g)), ex = g.k !== 'roteiro' ? [] : [...pend.filter(({ n }) => fil === 'tudo' || (fil === 'eu' && alMeu(n))).map((x) => ctLinhaRot(p, x)), ...(fil === 'tudo' ? fora.map((x) => ctLinhaFora(p, x)) : [])], q = its.length + ex.length, max = larga ? 12 : g.k === 'ideia' ? 4 : 5, lim = ctInt.has(g.k) || its.length <= max + 1 ? its.length : max; tem += q;
+      const c = el('section', 'col' + (q || (g.k === 'ideia' && fil === 'tudo') ? '' : ' vz')), h = el('div', 'ct-gh'); c.dataset.g = g.k; h.append(el('h3', '', g.n), el('span', '', String(q))); if (g.k === 'ideia') { const sg = bot('link ct-sg', larga ? 'Sugerir' : 'Sugerir ideias', () => openSugerir(pid)); sg.setAttribute('aria-label', 'Sugerir ideias com o Claude'); h.appendChild(sg); } const ls = q ? ctLista(p, its.slice(0, lim), '', { prod: true, k: true }) : ctLista(p, [], g.k === 'ideia' ? 'Anote a próxima ali em cima.' : 'Nada aqui agora.'); if (ex.length) { if (!its.length) ls.replaceChildren(); ls.replaceChildren(...naOrdem(pid, 'conteudo', [...ex, ...ls.children], false, (r) => r.dataset.id)); } if (its.length > lim) ls.appendChild(bot('ct-mm', `Mostrar mais ${its.length - lim}`, () => { ctInt.add(g.k); render(); })); c.append(h, ls); kb.appendChild(c);
       arr(ls, { k: 'ct-' + g.k, grupo: kb, col: g.k, fim: (v, id, { de }) => {
-        const n = ctAcha(pid, id), et = g.k === 'agendado' && ms.length > 1 ? 'aprovacao' : g.k; if (!n) return false; if (de !== g.k && n.etapa === 'ideia') { ctFazer(pid, n, { et }); return false; }
-        const ord = linhaOrdem(pid, 'conteudo', CT_G.flatMap((x) => ctGrupo(pid, ctFichas(pid), x)).map((x) => x.id), v, id); gravaJunto(pid, de === g.k ? [ord] : [{ col: 'caderno', id, data: ctPasso(n, et) }, ord]); } });
+        const n = ctAcha(pid, id), et = g.k === 'agendado' && ms.length > 1 ? 'aprovacao' : g.k; if (!n && de !== g.k) { const x = pend.find((y) => y.n.id === id); if (x && x.fal.length && g.k !== 'ideia') openDoRoteiro(pid, x.n, x.fal); else toast('Separe os vídeos deste roteiro antes de mudar de etapa'); return false; } if (de !== g.k && n.etapa === 'ideia') { ctFazer(pid, n, { et }); return false; }
+        const ord = linhaOrdem(pid, 'conteudo', ctTodos(pid), v, id); gravaJunto(pid, de === g.k ? [ord] : [{ col: 'caderno', id, data: ctPasso(n, et) }, ord]); } });
     });
-    const vo = arrBarra(pid, 'conteudo', 'por data', l.filter((n) => n.etapa !== 'postado').length); if (vo) w.appendChild(vo); const nada = !tem && fil !== 'tudo'; if (nada) kb.classList.add('nada'); w.appendChild(kb); if (nada) { const v = el('div', 'card vazio ct-nada'); v.append(el('b', '', 'Nada aqui agora'), document.createTextNode('Toque em Tudo para ver os outros vídeos.')); w.appendChild(v); } if (sx) queueMicrotask(() => { kb.scrollLeft = sx; }); return w;
+    const vo = arrBarra(pid, 'conteudo', 'por data', l.filter((n) => n.etapa !== 'postado').length + pend.length + fora.length); if (vo) w.appendChild(vo); const nada = !tem && fil !== 'tudo'; if (nada) kb.classList.add('nada'); w.appendChild(kb); if (nada) { const v = el('div', 'card vazio ct-nada'); v.append(el('b', '', 'Nada aqui agora'), document.createTextNode('Toque em Tudo para ver os outros vídeos.')); w.appendChild(v); } if (sx) queueMicrotask(() => { kb.scrollLeft = sx; }); return w;
   }
   /* reunião da semana: fica em Alinhamento, já preenchida com o que saiu e o que atrasou */
   function ctReuniao(p) {
