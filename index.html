@@ -560,7 +560,9 @@ body { overscroll-behavior-y: contain; }
 .ld-print { margin: 4px 0 8px; border-radius: 12px; overflow: hidden; background: var(--panel-2); }
 .ld-print a { display: block; } .ld-print img { display: block; width: 100%; max-height: 280px; object-fit: cover; object-position: top; }
 .ld-pac { display: flex; align-items: center; gap: 14px; }
-.tf-metas { margin-top: 32px; } .tf-mt-h { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; } .tf-mt-h .cp { flex: 1; min-width: 0; } #app .tf-mt-h .sb-x { margin: -8px -8px 0 0; }
+.mt-cab { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; } .mt-cab .row { margin: 0; } #app .mt-cab .seg { background: #101015; width: auto; } #app .mt-cab .seg button { min-width: 5.5rem; padding: 0 18px; font-size: 16px; font-variant-numeric: tabular-nums; } .row2 > .row { min-width: 0; } #mt-prazo { min-width: 0; width: 100%; } .mt-res { margin: 0; color: var(--tx); white-space: nowrap; }
+.mt-g { display: grid; gap: 14px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); } .mt-c { display: grid; gap: 14px; } .mt-h { display: flex; align-items: flex-start; gap: 12px; } .mt-t { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; flex: 1; min-width: 0; display: grid; gap: 3px; } .mt-t b { font-weight: 600; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; } .mt-t span, .mt-pe > span { color: var(--tx-2); font-size: 14px; } #app .mt-h .sb-x { margin: -8px -8px -8px 0; }
+.mt-n { margin: 0; color: var(--tx-2); font-variant-numeric: tabular-nums; } .mt-n b { color: var(--tx); font-size: 26px; font-weight: 600; letter-spacing: -.02em; } .mt-c .barra { margin: 0; height: 8px; } .mt-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; } .mt-c.ok :is(.mt-t span, .mt-pe > span) { color: var(--ok); }
 /* biblioteca */
 .bb-ch { gap: 8px; margin-bottom: 18px; } .bb-ch .n { margin-left: 6px; color: var(--tx-2); font-weight: 500; } .bb-ch [aria-pressed="true"] .n { color: inherit; }
 .bb-g { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); } .bb-g > .vazio { grid-column: 1 / -1; }
@@ -1470,13 +1472,15 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const quemViu = (pid, m) => membrosDe(pid).filter((x) => x.user_id !== S.uid && vistoEm(pid, x.user_id) >= (m.criado_em || '9'));
 
   /* ---------- rotas ---------- */
-  const OPCIONAIS = ['vendas', 'tarefas', 'alinhar', 'conteudo', 'campanhas', 'metricas', 'biblioteca', 'conversa'];
+  const OPCIONAIS = ['vendas', 'tarefas', 'metas', 'alinhar', 'conteudo', 'campanhas', 'metricas', 'biblioteca', 'conversa'];
   // a aba Vendas (CRM) só aparece nos projetos em que foi ligada
   const ocultasDe = (pid) => { const c = docsDe(pid).config.find((x) => x.id === 'secoes'); const l = c && Array.isArray(c.ocultas) ? c.ocultas.map((k) => (k === 'saber' ? 'biblioteca' : k)).filter((k) => OPCIONAIS.includes(k) && k !== 'vendas') : []; if (!(c && c.vendas)) l.push('vendas'); return l; };
   const dadosSecoes = (oc) => ({ ocultas: oc.filter((k) => k !== 'vendas'), vendas: !oc.includes('vendas') });
-  const abasNaOrdem = (pid) => naOrdem(pid, 'abas', SECOES, true, ([k]) => k); const secoesDe = (pid) => { const o = ocultasDe(pid); return abasNaOrdem(pid).filter(([k]) => !o.includes(k)); };
+  /* aba criada depois de alguém arrumar as abas entra ao lado da vizinha de sempre, e não no fim */
+  const abasNaOrdem = (pid) => { const o = ordemDe(pid, 'abas'); if (!o) return SECOES; const l = naOrdem(pid, 'abas', SECOES, true, ([k]) => k).filter(([k]) => o.includes(k)); SECOES.forEach((s, i) => { if (!o.includes(s[0])) l.splice(i ? l.findIndex(([k]) => k === SECOES[i - 1][0]) + 1 : 0, 0, s); }); return l; };
+  const secoesDe = (pid) => { const o = ocultasDe(pid); return abasNaOrdem(pid).filter(([k]) => !o.includes(k)); };
   const arrAbas = (pid) => (v, id) => guardaOrdem(pid, 'abas', abasNaOrdem(pid).map(([k]) => k), v, id);
-  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['alinhar', 'Alinhamento'], ['conteudo', 'Conteúdo'], ['vendas', 'Vendas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['biblioteca', 'Biblioteca'], ['conversa', 'Conversa']];
+  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['alinhar', 'Alinhamento'], ['conteudo', 'Conteúdo'], ['vendas', 'Vendas'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['biblioteca', 'Biblioteca'], ['conversa', 'Conversa']];
   const rota = () => { const m = /^#\/p\/([^/]+)(?:\/(\w+))?/.exec(location.hash); const k = m && (m[2] === 'saber' ? 'biblioteca' : m[2]); return m ? { pid: m[1], sec: k === 'modelos' || SECOES.some((x) => x[0] === k) ? k : 'visao' } : { pid: null, sec: null }; };
   const vista = () => (/^#\/tarefas/.test(location.hash) ? 'tarefas' : rota().pid ? 'projeto' : 'inicio');
   const ir = (h) => { if (location.hash !== h) location.hash = h; else render(); };
@@ -1484,7 +1488,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
 
   /* ---------- celular: projetos, partes do projeto e teclado ---------- */
   const IC_SEC = {
-    visao: IC2.painel, tarefas: IC2.tarefas, conversa: IC2.conversa, biblioteca: IC2.livro,
+    visao: IC2.painel, tarefas: IC2.tarefas, metas: svg('M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01', 1.9), conversa: IC2.conversa, biblioteca: IC2.livro,
     alinhar: svg('M4 6h16M4 11h16M4 16h9M16 17l2 2 3.5-4', 1.9), conteudo: svg('M4 6.5h11v11H4zM15 10.5l5.5-3v9l-5.5-3', 1.9), vendas: svg('M4 18.5 10 12l3.5 3.5L20.5 8M15.5 8h5v5', 1.9),
     modelos: svg('M4 5h16v14H4zM4 9.5h16M9 9.5V19', 1.9), campanhas: svg('M4 10v4h3l8 4.5v-13L7 10zM18.5 9.5a4 4 0 0 1 0 5', 1.9), metricas: svg('M5 19.5v-6M12 19.5v-14M19 19.5v-9', 2.2),
     projetos: svg('M3.5 7A1.5 1.5 0 0 1 5 5.5h4.2l2 2.3H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z', 2), todas: svg('M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', 1.9) };
@@ -1997,7 +2001,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     secoesDe(p.id).forEach(([k, n]) => { const b = el('button', k === 'conversa' ? 'nav-chat' : '', n); if (k === 'conversa') b.insertAdjacentHTML('afterbegin', IC2.conversa); b.type = 'button'; b.dataset.id = k; if (k === (sec === 'modelos' ? 'vendas' : sec)) b.setAttribute('aria-current', 'page'); if (k === 'conversa' && nl && sec !== 'conversa') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} novas`); b.appendChild(bd); } const ns = k === 'biblioteca' && sec !== 'biblioteca' ? novosSaber(p.id) : 0; if (ns) { const bd = el('span', 'badge', String(ns)); bd.setAttribute('aria-label', `${ns} novos`); b.appendChild(bd); } const na = k === 'alinhar' ? alEspera(p.id).filter((x) => !ctOn(p.id) || !alEhRot(x)).length : k === 'conteudo' ? alEspera(p.id).filter(alEhRot).length + ctHoje(p.id).filter((c) => c.etapa === 'aprovacao' || ctData(c) <= HOJE()).length : 0; if (na) { const bd = el('span', 'badge', String(na)); bd.setAttribute('aria-label', `${na} para você`); b.appendChild(bd); } b.addEventListener('click', () => ir(`#/p/${p.id}/${k}`)); nav.appendChild(b); });
     const td = el('button', 'nav-todas'); td.type = 'button'; td.innerHTML = IC_SEC.todas; td.setAttribute('aria-label', 'Todas as partes do projeto'); td.addEventListener('click', () => abrePartes(p, sec)); nav.appendChild(td);
     const corpo = el('div', 'corpo');
-    const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, modelos: secModelos, tarefas: secTarefas, alinhar: secAlinhar, conteudo: secConteudo, campanhas: secCampanhas, metricas: secMetricas, conversa: secConversa }[sec];
+    const fn = { visao: secVisao, vendas: secVendas, biblioteca: secBiblioteca, modelos: secModelos, tarefas: secTarefas, metas: secMetas, alinhar: secAlinhar, conteudo: secConteudo, campanhas: secCampanhas, metricas: secMetricas, conversa: secConversa }[sec];
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
@@ -2088,7 +2092,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const d = docsDe(p.id); const ym = HOJE().slice(0, 7);
     return { hoje: HOJE(), tarefas_do_dia: tfDoDia(p.id).filter((t) => t.status !== 'feito').map((t) => ({ titulo: t.titulo, status: t.status, prazo: t.prazo || null, quem: t.resp === 'todos' ? 'todos' : t.resp ? nomeDe(p.id, t.resp) : null })),
       feitas_ultimos_14_dias: d.tarefas.filter((t) => t.status === 'feito' && (t.feito_em || '') >= addDays(HOJE(), -14)).map((t) => t.titulo),
-      metas: d.metas.map((g) => ({ titulo: g.titulo, atual: g.atual, alvo: g.alvo, unidade: g.unidade, prazo: g.prazo || null })),
+      metas: d.metas.map((g) => ({ titulo: g.titulo, ano: metaAno(g), batida: metaPct(g) >= 1, atual: g.atual, alvo: g.alvo, unidade: g.unidade, prazo: g.prazo || null })),
       campanhas: d.campanhas.map((c) => ({ nome: c.nome, plataforma: c.plataforma, objetivo: c.objetivo, status: c.status, inicio: c.inicio, orcamento_dia: c.orcamento_dia, gasto: c.gasto, resultados: c.resultados, tipo_resultado: c.tipo_res, receita: c.receita, diario: (c.diario || []).slice(-6) })),
       metricas_mes: kpisMes(p, ym).filter((x) => isNum(x.v)).map((x) => ({ [x.n]: x.v })), metricas_mes_anterior: kpisMes(p, ymAdd(ym, -1)).filter((x) => isNum(x.v)).map((x) => ({ [x.n]: x.v })),
       ...(ocultasDe(p.id).includes('vendas') ? {} : { vendas: d.leads.map((l) => ({ nome: l.nome, etapa: ETQ[l.etapa], quem: quemNome(p.id, l.resp), pacote: l.pacote || null, valor: l.valor ?? null, proximo_passo: l.prox || null, quando: l.prox_data || null })), vendas_hoje: hojeVendas(p).map((x) => ({ cliente: x.l.nome, fazer: x.t, quem: quemNome(p.id, x.quem), motivo: x.por })) }) };
@@ -2166,7 +2170,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   let stVista = 'afazer';
   function secTarefas(p) {
     const w = el('div'); const d = tfDoDia(p.id);
-    w.acao = bot('btn', 'Nova tarefa', () => openTarefa(p.id, null), IC.mais); if (!d.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma tarefa para hoje'), document.createTextNode('As tarefas saem daqui sozinhas no fim do dia.')); w.append(v, secMetas(p)); return w; }
+    w.acao = bot('btn', 'Nova tarefa', () => openTarefa(p.id, null), IC.mais); if (!d.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma tarefa para hoje'), document.createTextNode('As tarefas saem daqui sozinhas no fim do dia.')); w.appendChild(v); return w; }
     const por = Object.fromEntries(ST.map(([k]) => [k, d.filter((t) => (t.status || 'afazer') === k)]));
     por.afazer = tarefasNaOrdem(p.id, por.afazer); por.fazendo = tarefasNaOrdem(p.id, por.fazendo); por.feito.sort((a, b) => String(b.feito_em || '').localeCompare(String(a.feito_em || '')));
     const sg = el('div', 'seg st-seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Situação');
@@ -2182,7 +2186,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       if (!itens.length) l.appendChild(el('p', 'vazio', k === 'afazer' ? 'Nada a fazer.' : k === 'fazendo' ? 'Nada em andamento.' : 'Nada concluído hoje.'));
       itens.forEach((t) => l.appendChild(linhaTarefa(p, t))); col.appendChild(l); kb.appendChild(col);
     });
-    w.append(kb, arrBarra(p.id, 'tarefas', 'inicial', d.length), secMetas(p)); return w;
+    w.append(kb, arrBarra(p.id, 'tarefas', 'inicial', d.length)); return w;
   }
 
   /* ---------- campanhas ---------- */
@@ -3223,37 +3227,52 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* ---------- metas ---------- */
   const ehRS = (u) => /^r\$|reais/i.test(String(u || '').trim());
   const fmtMeta = (v, u) => (ehRS(u) ? brl0.format(v || 0) : f0.format(v || 0) + (u ? ' ' + u : ''));
-  function openMeta(pid, g) {
-    const novo = !g; g = g || { titulo: '', alvo: null, atual: 0, unidade: '', prazo: '' };
-    const tit = field('Meta', 'mt-tit', { maxlength: '100', value: g.titulo, placeholder: 'Ex.: 50 restaurantes usando o cardápio' });
-    const r = el('div', 'row2'); r.append(field('Alvo', 'mt-alvo', { inputmode: 'decimal', value: isNum(g.alvo) ? String(g.alvo) : '' }), field('Onde está agora', 'mt-atual', { inputmode: 'decimal', value: String(g.atual || 0) }));
-    const un = field('Unidade (opcional)', 'mt-un', { maxlength: '20', value: g.unidade || '', placeholder: 'clientes, R$, vendas…' });
-    const pz = field('Prazo (opcional)', 'mt-prazo', { type: 'date', value: g.prazo || '' });
-    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar meta'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => { fecharSheet(); apagar(pid, 'metas', g.id); })); }
-    sheet(novo ? 'Nova meta' : 'Meta', [tit, r, un, pz], () => {
-      const ti = $('#mt-tit').value.trim(); const alvo = lerNum($('#mt-alvo').value); if (!ti) { toast('Escreva a meta'); return false; } if (!isNum(alvo) || alvo <= 0) { toast('Coloque um alvo maior que zero'); $('#mt-alvo').focus(); return false; }
-      salvar(pid, 'metas', novo ? novoId() : g.id, { ...(novo ? {} : limpo(g)), titulo: ti, alvo, atual: Math.max(0, lerNum($('#mt-atual').value) || 0), unidade: $('#mt-un').value.trim(), prazo: $('#mt-prazo').value || null }, novo); return true;
-    }, extra);
-  }
-  const metasNaOrdem = (pid) => naOrdem(pid, 'metas', docsDe(pid).metas.slice().sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999')));
+  /* cada meta é de um ano. Com número, tem barra e quanto falta por mês; sem número, é só marcar quando conseguir */
+  const metaAno = (g) => +g.ano || +(g.prazo || diaDe(g.criado_em)).slice(0, 4), metaPct = (g) => (g.alvo ? (g.atual || 0) / g.alvo : g.feita ? 1 : 0);
+  const metasNaOrdem = (pid) => naOrdem(pid, 'metas', docsDe(pid).metas.slice().sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999') || String(a.criado_em).localeCompare(String(b.criado_em))));
   const arrMetas = (pid) => (v, id) => guardaOrdem(pid, 'metas', metasNaOrdem(pid).map((g) => g.id), v, id);
+  /* em dezembro, quem ainda não tem meta neste ano já está pensando no próximo */
+  const metasDoAno = (pid, a) => metasNaOrdem(pid).filter((g) => metaAno(g) === a), anoDeMetas = (pid) => { const h = HOJE(), a = +h.slice(0, 4); return h.slice(5, 7) === '12' && !metasDoAno(pid, a).length ? a + 1 : a; };
+  let mtAno = null; const mtVe = (pid) => (mtAno && mtAno.pid === pid ? mtAno.a : anoDeMetas(pid));
+  const metaMarca = (pid, m) => salvar(pid, 'metas', m.id, { ...limpo(m), feita: !m.feita, feita_em: m.feita ? null : HOJE() }, false);
+  function metaFalta(m) {
+    if (metaPct(m) >= 1) return 'Meta batida'; const n = (v) => fmtMeta(v, ehRS(m.unidade) ? m.unidade : ''), a = metaAno(m), f = m.alvo - (m.atual || 0), fim = m.prazo || `${a}-12-31`, hj = HOJE(), ini = hj > `${a}-01-01` ? hj : `${a}-01-01`, fa = f === 1 ? 'Falta' : 'Faltam';
+    if (fim < hj) return `${f === 1 ? 'Faltou' : 'Faltaram'} ${n(f)}`; const ms = (+fim.slice(0, 4) - +ini.slice(0, 4)) * 12 + +fim.slice(5, 7) - +ini.slice(5, 7) + 1; return `${fa} ${n(f)}${m.prazo ? ' até ' + dm(m.prazo) : ''}${ms > 1 && f / ms >= 1 ? `, cerca de ${n(Math.ceil(f / ms))} por mês` : ''}`;
+  }
+  function openMeta(pid, g) {
+    const novo = !g, h = +HOJE().slice(0, 4), ini = novo ? mtVe(pid) : metaAno(g); g = g || { titulo: '', alvo: null, atual: 0, unidade: '', prazo: '' };
+    const tit = field('Meta', 'mt-tit', { maxlength: '100', value: g.titulo, placeholder: 'Ex.: Fechar 50 sites' });
+    const sg = segField('Ano', 'mt-qual', [...new Set([h, h + 1, ini])].sort().map((a) => [String(a), String(a)]), String(ini));
+    const r = el('div', 'row2'); r.append(field('Alvo em número (opcional)', 'mt-alvo', { inputmode: 'decimal', value: isNum(g.alvo) ? String(g.alvo) : '', placeholder: 'Ex.: 50' }), field('Já temos', 'mt-atual', { inputmode: 'decimal', value: String(g.atual || 0) }));
+    const r2 = el('div', 'row2'); r2.append(field('O que conta (opcional)', 'mt-un', { maxlength: '20', value: g.unidade || '', placeholder: 'sites, clientes, R$' }), field('Até quando (opcional)', 'mt-prazo', { type: 'date', value: g.prazo || '' }));
+    const dica = el('p', 'sub', 'Sem número, é só marcar quando conseguir.'), mostra = () => { const v = lerNum($('#mt-alvo').value); dica.hidden = isNum(v) && v > 0; };
+    let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar meta'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => { fecharSheet(); apagar(pid, 'metas', g.id); })); }
+    sheet(novo ? 'Nova meta' : 'Meta', [tit, sg, r, dica, r2], () => {
+      const ti = $('#mt-tit').value.trim(), at = $('#mt-alvo').value.trim(), alvo = at ? lerNum(at) : null, prazo = $('#mt-prazo').value || null; if (!ti) { toast('Escreva a meta'); $('#mt-tit').focus(); return false; } if (at && (!isNum(alvo) || alvo <= 0)) { toast('O alvo precisa ser maior que zero'); $('#mt-alvo').focus(); return false; }
+      const ano = +$('#mt-qual').dataset.value; if (prazo && +prazo.slice(0, 4) !== ano) { toast(`Escolha uma data de ${ano}`); $('#mt-prazo').focus(); return false; } mtAno = { pid, a: ano };
+      salvar(pid, 'metas', novo ? novoId() : g.id, { ...(novo ? {} : limpo(g)), titulo: ti, ano, alvo, atual: Math.max(0, lerNum($('#mt-atual').value) || 0), unidade: $('#mt-un').value.trim(), prazo }, novo); return true;
+    }, extra);
+    /* a data e o ano andam juntos: mudar um acerta o outro */
+    $('#mt-alvo').addEventListener('input', mostra); mostra(); const seg = $('#mt-qual'), dt = $('#mt-prazo');
+    dt.addEventListener('blur', () => { const b = dt.value && $(`button[data-v="${dt.value.slice(0, 4)}"]`, seg); if (b && b.dataset.v !== seg.dataset.value) b.click(); }); seg.addEventListener('change', () => { if (dt.value && dt.value.slice(0, 4) !== seg.dataset.value) dt.value = ''; });
+  }
   function secMetas(p) {
-    const w = el('section', 'sec tf-metas'), d = metasNaOrdem(p.id);
-    const h = el('div', 'sec-h'); h.append(el('h2', '', 'Metas'), bot('btn soft sm', 'Nova meta', () => openMeta(p.id, null), IC.mais)); w.appendChild(h);
-    if (!d.length) { w.appendChild(el('p', 'sub', 'O que for meta fica aqui até você apagar.')); return w; }
-    const g = arr(el('div', 'vg-grid'), { k: 'tf-metas', fim: arrMetas(p.id) });
+    const pid = p.id, h = +HOJE().slice(0, 4), ano = mtVe(pid), d = metasDoAno(pid, ano), w = el('div'), cab = el('div', 'mt-cab'); w.acao = bot('btn', 'Nova meta', () => openMeta(pid, null), IC.mais);
+    const sg = segField('', 'mt-ano', [...new Set([h, h + 1, ano, ...docsDe(pid).metas.map(metaAno)])].sort().map((a) => [String(a), String(a)]), String(ano)); $('.seg', sg).setAttribute('aria-label', 'Ano das metas'); $('.seg', sg).addEventListener('change', (e) => { mtAno = { pid, a: +e.target.dataset.value }; render(); }); cab.appendChild(sg);
+    if (d.length) cab.appendChild(el('p', 'mt-res', `${d.filter((m) => metaPct(m) >= 1).length} de ${d.length} ${d.length === 1 ? 'batida' : 'batidas'}`)); w.appendChild(cab);
+    if (!d.length) { const v = el('div', 'card vazio'); v.append(el('b', '', `Nenhuma meta para ${ano}`), document.createTextNode('Escreva o que vocês querem alcançar no ano.')); w.appendChild(v); return w; }
+    const g = arr(el('div', 'mt-g'), { k: 'metas', fim: arrMetas(pid) });
     d.forEach((m) => {
-      const c = el('div', 'card'); c.dataset.id = m.id; const pct = (m.atual || 0) / (m.alvo || 1), cab = el('div', 'tf-mt-h');
-      const t = el('button', 'cp'); t.type = 'button'; t.addEventListener('click', () => openMeta(p.id, m)); t.appendChild(el('b', '', m.titulo)); cab.append(t, btLixo(m.titulo, () => certeza('Apagar a meta', m.titulo, 'Sai daqui para todos do projeto.', () => apagar(p.id, 'metas', m.id), 'Apagar')));
-      if (m.prazo) { const n = diasEntre(HOJE(), m.prazo); t.appendChild(el('span', 'cp-sub', pct >= 1 ? 'concluída' : n < 0 ? `prazo passou (${dm(m.prazo)})` : n === 0 ? 'prazo hoje' : `faltam ${n} ${n === 1 ? 'dia' : 'dias'}`)); }
-      c.append(cab, barra(pct));
-      const pe = el('div', 'mini-h'); pe.style.marginTop = '10px'; pe.style.alignItems = 'center'; pe.appendChild(el('span', 'num', `${ehRS(m.unidade) ? fmtMeta(m.atual, m.unidade) : f0.format(m.atual || 0)} de ${fmtMeta(m.alvo, m.unidade)}`));
-      if (!ehRS(m.unidade)) { const ctl = el('div', 'acoes'); const mn = el('button', 'ic-btn tx', '−'); mn.type = 'button'; mn.setAttribute('aria-label', 'Tirar 1'); mn.disabled = !(m.atual > 0); const ms = el('button', 'ic-btn'); ms.type = 'button'; ms.innerHTML = IC.mais; ms.setAttribute('aria-label', 'Somar 1');
-        const muda = (dv) => salvar(p.id, 'metas', m.id, { ...limpo(m), atual: Math.max(0, (m.atual || 0) + dv) }, false); mn.addEventListener('click', () => muda(-1)); ms.addEventListener('click', () => muda(1)); ctl.append(mn, ms); pe.appendChild(ctl); }
-      else { const at = el('button', 'btn sm soft', 'Atualizar'); at.type = 'button'; at.addEventListener('click', () => openMeta(p.id, m)); pe.appendChild(at); }
-      c.appendChild(pe); g.appendChild(c);
+      const c = el('div', 'card mt-c'), t = el('button', 'mt-t'), cb = el('div', 'mt-h'), ok = metaPct(m) >= 1; c.dataset.id = m.id; if (ok) c.classList.add('ok'); t.type = 'button'; t.addEventListener('click', () => openMeta(pid, m)); t.appendChild(el('b', '', m.titulo));
+      if (!m.alvo) { const ck = el('button', 'ck'); ck.type = 'button'; ck.setAttribute('aria-pressed', String(!!m.feita)); ck.setAttribute('aria-label', (m.feita ? 'Desmarcar: ' : 'Marcar como conseguida: ') + m.titulo); ck.addEventListener('click', () => { metaMarca(pid, m); if (!m.feita) toast('Meta batida'); }); cb.appendChild(ck); const s = m.feita ? 'Meta batida' : m.prazo ? 'até ' + dm(m.prazo) : ''; if (s) t.appendChild(el('span', '', s)); }
+      cb.append(t, btLixo(m.titulo, () => certeza('Apagar a meta', m.titulo, 'Sai daqui para todos do projeto.', () => apagar(pid, 'metas', m.id), 'Apagar'))); c.appendChild(cb);
+      if (m.alvo) {
+        const n = el('p', 'mt-n'), pe = el('div', 'mt-pe'), ctl = el('div', 'acoes'), rs = ehRS(m.unidade); n.append(el('b', '', rs ? fmtMeta(m.atual, m.unidade) : f0.format(m.atual || 0)), document.createTextNode(' de ' + fmtMeta(m.alvo, m.unidade)));
+        if (!rs && m.alvo <= 100) { const muda = (dv) => salvar(pid, 'metas', m.id, { ...limpo(m), atual: Math.max(0, (m.atual || 0) + dv) }, false), mn = bot('ic-btn tx', '−', () => muda(-1)), ms = bot('ic-btn', '', () => muda(1)); mn.setAttribute('aria-label', 'Tirar 1 de ' + m.titulo); mn.disabled = !(m.atual > 0); ms.innerHTML = IC.mais; ms.setAttribute('aria-label', 'Somar 1 em ' + m.titulo); ctl.append(mn, ms); } else ctl.appendChild(bot('btn soft sm', 'Atualizar', () => openMeta(pid, m)));
+        pe.append(el('span', '', metaFalta(m)), ctl); c.append(n, barra(metaPct(m)), pe);
+      } g.appendChild(c);
     });
-    w.appendChild(g); return w;
+    w.append(g, arrBarra(pid, 'metas', 'por data', d.length)); return w;
   }
 
   /* ---------- caderno ---------- */
@@ -3870,7 +3889,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function secVisao(p) {
     const pid = p.id, d = docsDe(pid), oc = ocultasDe(pid), ym = HOJE().slice(0, 7), ant = ymAdd(ym, -1), w = el('div', 'vgp'), falta = [], ks = [], cs = []; const usa = (k) => !oc.includes(k), hoje = HOJE();
     const difere = (v, a, rs, nome) => { if (!a && !v) return ['', '']; const x = v - a; return [x === 0 ? '' : `${rs ? brl0.format(Math.abs(x)) : f0.format(Math.abs(x))} a ${x > 0 ? 'mais' : 'menos'} que ${nome}`, x > 0 ? 'sobe' : x < 0 ? 'desce' : '']; }, mAnt = monthName(ant).slice(0, 3);
-    const td = tfDoDia(pid), abertas = tarefasNaOrdem(pid, td.filter((t) => t.status !== 'feito')), fazendo = abertas.filter((t) => t.status === 'fazendo').length, feitas = td.length - abertas.length, semana = d.tarefas.filter((t) => t.status === 'feito' && (t.feito_em || '') > addDays(hoje, -7)).length;
+    const mtA = anoDeMetas(pid), mts = usa('metas') ? metasDoAno(pid, mtA) : [], td = tfDoDia(pid), abertas = tarefasNaOrdem(pid, td.filter((t) => t.status !== 'feito')), fazendo = abertas.filter((t) => t.status === 'fazendo').length, feitas = td.length - abertas.length, semana = d.tarefas.filter((t) => t.status === 'feito' && (t.feito_em || '') > addDays(hoje, -7)).length;
     const temV = usa('vendas') && d.leads.length > 0, km = usa('metricas') ? kpisMes(p, ym).filter((x) => isNum(x.v)) : [], fichas = ctOn(pid) ? ctFichas(pid) : [];
 
     /* números */
@@ -3880,7 +3899,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     } else {
       km.slice(0, 4).forEach((x) => { const [t, c] = isNum(x.pv) ? difere(x.v, x.pv, x.rs, mAnt) : ['', '']; ks.push([x.n, x.rs ? brl0.format(x.v) : f0.format(x.v), t, x.inv && c ? (c === 'sobe' ? 'desce' : 'sobe') : c]); });
       const posts = fichas.filter((n) => n.gr !== 'tut' && n.etapa === 'postado' && vgNoMes(n.postado_em, ym)).length;
-      [usa('tarefas') && ['Tarefas de hoje', String(abertas.length), feitas ? vgPl(feitas, 'feita', 'feitas') : '', ''], usa('tarefas') && ['Concluídas na semana', String(semana), '', ''], fichas.length && ['Postados no mês', String(posts), `${fichas.filter((n) => n.gr !== 'tut' && ctVivo(n)).length} em produção`, ''], d.metas.length && ['Metas batidas', `${d.metas.filter((g) => (g.atual || 0) >= (g.alvo || 1)).length} de ${d.metas.length}`, '', '']].filter(Boolean).forEach((x) => { if (ks.length < 4) ks.push(x); });
+      [usa('tarefas') && ['Tarefas de hoje', String(abertas.length), feitas ? vgPl(feitas, 'feita', 'feitas') : '', ''], usa('tarefas') && ['Concluídas na semana', String(semana), '', ''], fichas.length && ['Postados no mês', String(posts), `${fichas.filter((n) => n.gr !== 'tut' && ctVivo(n)).length} em produção`, ''], mts.length && [`Metas de ${mtA}`, `${mts.filter((g) => metaPct(g) >= 1).length} de ${mts.length}`, mts.length === 1 ? 'batida' : 'batidas', '']].filter(Boolean).forEach((x) => { if (ks.length < 4) ks.push(x); });
     }
 
     /* gráficos e listas */
@@ -3899,7 +3918,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const v = (m) => (d.metricas.find((x) => x.id === m) || {}).v || {}, ms = vgMeses(); if (ms.some((m) => isNum(v(m).fat))) { const c = vgCard('Faturamento e lucro', 'metricas', pid); c.append(vgBarras([{ n: 'faturamento', v: ms.map((m) => v(m).fat || 0) }, { n: 'lucro', v: ms.map((m) => (v(m).fat || 0) - (v(m).gas || 0)) }], true)); const lg = el('div', 'leg'); lg.append(el('span', 'f', 'Faturamento'), el('span', 'l', 'Lucro')); c.appendChild(lg); cs.splice(temV && cs[0].dataset.id === 'Entradas por mês' ? 1 : 0, 0, c); }
       if (!km.length) falta.push(['Números do mês', () => openNumeros(p, ym)]);
     }
-    if (d.metas.length) { const metas = () => metasNaOrdem(pid), c = vgCard('Metas', '', pid, () => openMeta(pid, null)), ls = arr(el('div', 'vg-metas'), { k: 'vg-metas', fim: arrMetas(pid) }); metas().forEach((g) => { const b = bot('', '', () => openMeta(pid, g)); b.dataset.id = g.id; b.replaceChildren(el('b', '', g.titulo), el('span', '', `${fmtMeta(g.atual, g.unidade)} de ${fmtMeta(g.alvo, g.unidade)}`), barra((g.atual || 0) / (g.alvo || 1))); ls.appendChild(b); }); c.appendChild(ls); cs.push(c); } else falta.push(['Meta', () => openMeta(pid, null), 1]);
+    if (mts.length) { const c = vgCard(`Metas de ${mtA}`, 'metas', pid), ls = arr(el('div', 'vg-metas'), { k: 'vg-metas', fim: arrMetas(pid) }); c.dataset.id = 'Metas'; mts.forEach((g) => { const b = bot('', '', () => openMeta(pid, g)); b.dataset.id = g.id; b.replaceChildren(el('b', '', g.titulo), el('span', '', g.alvo ? `${ehRS(g.unidade) ? fmtMeta(g.atual, g.unidade) : f0.format(g.atual || 0)} de ${fmtMeta(g.alvo, g.unidade)}` : g.feita ? 'Batida' : 'Em aberto'), barra(metaPct(g))); ls.appendChild(b); }); c.appendChild(ls); cs.push(c); } else if (usa('metas')) falta.push(['Meta', () => openMeta(pid, null), 1]);
     if (usa('campanhas')) { const ca = campNaOrdem(pid).filter((c) => c.status === 'Ativa' || c.status === 'Aquecendo'); if (ca.length) { const c = vgCard('Campanhas no ar', 'campanhas', pid), ls = arr(el('div', 'vg-metas uma'), { k: 'vg-camp', fim: arrCamp(pid) }); ca.forEach((x) => { const cp = custoPor(x), b = bot('', '', () => ir(`#/p/${pid}/campanhas`)); b.dataset.id = x.id; b.replaceChildren(el('b', '', x.nome), el('span', '', `${brl.format(x.gasto || 0)} gastos${cp !== null ? ', ' + brl.format(cp) + ' por ' + (x.tipo_res || 'resultado') : ''}`)); ls.appendChild(b); }); c.appendChild(ls); cs.push(c); } }
     if (cs.length < 6 && usa('biblioteca') && SB(pid).length) { const c = vgSaber(p); c.classList.add('vg-c'); c.dataset.id = 'Conhecimento'; cs.push(c); }
 
