@@ -492,7 +492,7 @@ body { overscroll-behavior-y: contain; }
 .anx-img { display: block; margin: 2px -6px 4px; border-radius: 12px; overflow: hidden; max-width: 260px; }
 .anx-img img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; }
 .anx-arq { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; padding: 6px 4px; min-width: 200px; }
-.anx-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.12); flex: none; }
+.anx-ic svg { width: 20px; height: 20px; } .anx-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.12); flex: none; }
 .anx-tx { display: grid; min-width: 0; } .anx-tx b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .anx-tx small { font-size: 12px; opacity: .8; }
 .msg-h { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
 .tick { display: inline-grid; } .tick svg { width: 17px; height: 12px; opacity: .75; }
@@ -4134,9 +4134,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const VID_TIPO = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', avi: 'video/x-msvideo' };
   const vidDe = (pid) => docsDe(pid).config.filter((x) => x.cam && x.id.startsWith('video-')).sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));
   const vidUps = []; let vidRodando = false; const vidUso = () => S.projetos.reduce((t, p) => t + vidDe(p.id).reduce((q, x) => q + (x.tam || 0), 0), 0) + vidUps.reduce((t, u) => t + (u.erro ? 0 : u.tam), 0);
-  window.addEventListener('beforeunload', (e) => { if (vidUps.some((u) => !u.erro)) e.preventDefault(); });
+  window.addEventListener('beforeunload', (e) => { if (vidUps.some((u) => !u.erro) || vidBx.size) e.preventDefault(); });
   function vidEscolhe(pid, de) {
-    const velho = $('#vid-fi'); if (velho) velho.remove(); const fi = el('input'); fi.id = 'vid-fi'; fi.type = 'file'; fi.accept = 'video/*,.mkv,.avi,.mov'; fi.multiple = true; fi.hidden = true; document.body.appendChild(fi);
+    const velho = $('#vid-fi'); if (velho) velho.remove(); const fi = el('input'); fi.id = 'vid-fi'; fi.type = 'file'; fi.multiple = true; fi.hidden = true; document.body.appendChild(fi);
     fi.addEventListener('change', () => { const l = [...fi.files], ruins = []; fi.remove();
       l.forEach((f) => { const ext = (/\.(\w+)$/.exec(f.name) || ['', ''])[1].toLowerCase(), por = !VID_TIPO[ext] ? 'não é um vídeo que a Central aceita (mp4, mov, webm, mkv ou avi)' : f.size > VID_MAX ? `tem ${tamTxt(f.size)} e o máximo é 50 MB` : !f.size ? 'está vazio' : vidUso() + f.size > VID_TOTAL ? 'não cabe no espaço que sobrou. Apague algum vídeo antigo' : '';
         if (por) { ruins.push([f.name, por]); return; } const id = novoId(); vidUps.push({ id, pid, de: de || null, gr: ctVe(pid), f, nome: f.name.slice(-120), tam: f.size, mime: VID_TIPO[ext], cam: `${pid}/${id}.${ext}`, foi: 0 }); });
@@ -4146,7 +4146,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* um de cada vez, em partes de 6 MB: se a internet cair, continua da parte em que parou */
   async function vidFila() {
     if (vidRodando) return; vidRodando = true; let u;
-    while ((u = vidUps.find((x) => !x.erro))) { const er = u.pronto ? '' : await vidSobe(u); if (u.parou) vidLarga(u); else if (er) u.erro = er; else { u.pronto = true; if (await salvar(u.pid, 'config', 'video-' + u.id, { cam: u.cam, nome: u.nome, tam: u.tam, mime: u.mime, de: u.de, gr: u.gr }, false)) { vidTira(u); toast('Vídeo guardado'); } else u.erro = 'Subiu, mas não consegui guardar na lista.'; } render(); }
+    while ((u = vidUps.find((x) => !x.erro))) { const er = u.pronto ? '' : await vidSobe(u); if (u.parou) vidLarga(u); else if (er) u.erro = er; else { u.pronto = true; if (await salvar(u.pid, 'config', 'video-' + u.id, { cam: u.cam, nome: u.nome, tam: u.tam, mime: u.mime, de: u.de, gr: u.gr }, false)) { vidTira(u); toast('Arquivo guardado'); } else u.erro = 'Subiu, mas não consegui guardar na lista.'; } render(); }
     vidRodando = false;
   }
   const vidTira = (u) => { const i = vidUps.indexOf(u); if (i >= 0) vidUps.splice(i, 1); };
@@ -4166,25 +4166,37 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       } catch (er) { if (u.parou) break; if (++falhas > 7) return 'Não consegui terminar o envio. Confira a internet.'; u.caiu = true; vidAnda(u, u.foi); await new Promise((r) => { u.pula = r; setTimeout(r, Math.min(15000, 700 * 2 ** falhas)); }); }
     } return '';
   }
-  async function vidAbre(x, baixa) {
-    const w = baixa ? null : window.open('', '_blank'); if (w) w.opener = null; const { data, error } = await S.sb.storage.from('neg-videos').createSignedUrl(x.cam, 3600, baixa ? { download: x.nome } : undefined);
-    if (error || !data) { if (w) w.close(); toast('Não consegui abrir o vídeo. Tente de novo.'); return; } if (w) w.location.replace(data.signedUrl); else { const a = el('a'); a.href = data.signedUrl; if (baixa) a.download = x.nome; document.body.appendChild(a); a.click(); a.remove(); }
+  /* baixa como documento, o arquivo original. No Chrome e no Edge do computador a pessoa escolhe a pasta antes; nos outros, segue a pasta de downloads */
+  const vidBx = new Map(), vidBxTx = (id) => (vidBx.has(id) ? `Baixando ${vidBx.get(id)}%` : 'Baixar'), vidBxVe = (id) => $$(`[data-bx="${id}"]`).forEach((b) => { $('span', b).textContent = vidBxTx(id); b.disabled = vidBx.has(id); });
+  const vidBt = (x) => { const b = bot('btn soft sm', vidBxTx(x.id), () => vidBaixa(x)); b.dataset.bx = x.id; b.disabled = vidBx.has(x.id); return b; };
+  async function vidBaixa(x) {
+    if (vidBx.has(x.id)) return; const ext = (/\.(\w+)$/.exec(x.nome) || ['', ''])[1].toLowerCase(), tipo = VID_TIPO[ext]; let alvo = null, sai = null, foi = 0;
+    if (window.showSaveFilePicker) { try { alvo = await window.showSaveFilePicker({ id: 'central', suggestedName: x.nome, ...(tipo ? { types: [{ description: 'Arquivo de vídeo', accept: { [tipo]: ['.' + ext] } }] } : {}) }); } catch (e) { if (e && e.name === 'AbortError') return; } } // desistiu de salvar
+    const { data, error } = await S.sb.storage.from('neg-videos').createSignedUrl(x.cam, 3600, { download: x.nome }); if (error || !data) { toast('Não consegui baixar. Tente de novo.'); return; }
+    const peloNavegador = () => { const a = el('a'); a.href = data.signedUrl; a.download = x.nome; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => a.replaceWith(), 0); }; if (!alvo) { peloNavegador(); return; }
+    vidBx.set(x.id, 0); vidBxVe(x.id);
+    try {
+      const r = await fetch(data.signedUrl); if (!r.ok || !r.body) throw new Error('baixar'); sai = await alvo.createWritable(); const ld = r.body.getReader();
+      for (;;) { const { done, value } = await ld.read(); if (done) break; await sai.write(value); foi += value.length; const v = Math.min(99, Math.floor(foi / (x.tam || foi) * 100)); if (v !== vidBx.get(x.id)) { vidBx.set(x.id, v); vidBxVe(x.id); } }
+      if (x.tam && foi !== x.tam) throw new Error('incompleto'); await sai.close(); toast('Salvo no seu computador');
+    } catch (e) { if (sai) { try { await sai.abort(); } catch (er) { /* já fechado */ } toast('Não terminou de baixar. Tente de novo.'); } else peloNavegador(); }
+    vidBx.delete(x.id); vidBxVe(x.id);
   }
   const vidApaga = (pid, x) => { const o = osOutros(pid); certeza('Apagar arquivo', x.nome, `O vídeo sai daqui para você${o ? ' e para ' + o : ''}. Se ninguém baixou, ele se perde. Não dá para desfazer.`, async () => { const { error } = await S.sb.storage.from('neg-videos').remove([x.cam]); if (error) { toast('Não apagou. Confira a internet.'); return; } if (await apagar(pid, 'config', x.id)) toast('Apagado'); }, 'Apagar'); };
-  const vidIc = (nome) => el('span', 'anx-ic', (/\.(\w+)$/.exec(nome) || ['', 'vid'])[1].slice(0, 4).toUpperCase());
+  const vidIc = () => { const i = el('span', 'anx-ic'); i.innerHTML = IC_NOTA; return i; };
   function vidLinha(p, x, dentro) {
-    const r = el('div', 'sb-l vid-l'), b = el('button', 'vid-b'), t = el('span', 'anx-tx'), f = !dentro && x.de && ctAcha(p.id, x.de); r.dataset.id = x.id; r.dataset.k = 'vd-' + x.id; b.type = 'button'; b.title = 'Assistir'; b.setAttribute('aria-label', 'Assistir ' + x.nome);
-    t.append(el('b', '', x.nome), el('small', '', [tamTxt(x.tam || 0), x.autor === S.uid ? 'você' : nomeDe(p.id, x.autor).split(' ')[0], dm(diaDe(x.criado_em)), f && f.titulo].filter(Boolean).join(', '))); b.append(vidIc(x.nome), t); b.addEventListener('click', () => vidAbre(x)); r.append(b, bot('btn soft sm', 'Baixar', () => vidAbre(x, true)), btLixo(x.nome, () => vidApaga(p.id, x))); return r;
+    const r = el('div', 'sb-l vid-l'), b = el('button', 'vid-b'), t = el('span', 'anx-tx'), f = !dentro && x.de && ctAcha(p.id, x.de); r.dataset.id = x.id; r.dataset.k = 'vd-' + x.id; b.type = 'button'; b.title = 'Baixar'; b.setAttribute('aria-label', 'Baixar ' + x.nome);
+    t.append(el('b', '', x.nome), el('small', '', [tamTxt(x.tam || 0), x.autor === S.uid ? 'você' : nomeDe(p.id, x.autor).split(' ')[0], dm(diaDe(x.criado_em)), f && f.titulo].filter(Boolean).join(', '))); b.append(vidIc(), t); b.addEventListener('click', () => vidBaixa(x)); r.append(b, vidBt(x), btLixo(x.nome, () => vidApaga(p.id, x))); return r;
   }
   function vidSubindo(u) {
-    const r = el('div', 'sb-l vid-l'), t = el('span', 'anx-tx'), c = el('span', 'vid-b'); r.dataset.up = u.id; t.append(el('b', '', u.nome), el('small', u.erro ? 'atr' : '', vidTxt(u))); if (!u.erro) t.appendChild(barra((u.vai || 0) / u.tam)); c.append(vidIc(u.nome), t); r.appendChild(c); if (u.erro) r.appendChild(bot('btn soft sm', 'Tentar de novo', () => { u.erro = ''; u.caiu = false; render(); vidFila(); }));
+    const r = el('div', 'sb-l vid-l'), t = el('span', 'anx-tx'), c = el('span', 'vid-b'); r.dataset.up = u.id; t.append(el('b', '', u.nome), el('small', u.erro ? 'atr' : '', vidTxt(u))); if (!u.erro) t.appendChild(barra((u.vai || 0) / u.tam)); c.append(vidIc(), t); r.appendChild(c); if (u.erro) r.appendChild(bot('btn soft sm', 'Tentar de novo', () => { u.erro = ''; u.caiu = false; render(); vidFila(); }));
     r.appendChild(bot('btn soft sm', 'Cancelar', () => { u.parou = true; if (u.x) u.x.abort(); if (u.pula) u.pula(); if (u.erro) vidLarga(u); render(); })); return r;
   }
   function ctArquivos(p) {
-    const w = el('div'), pid = p.id, gr = ctVe(pid), noGr = (x) => { const g = ((x.de && ctAcha(pid, x.de)) || {}).gr || x.gr; return !g || g === gr; }, l = naOrdem(pid, 'arquivos', vidDe(pid)).filter(noGr), ups = vidUps.filter((u) => u.pid === pid && !u.parou && noGr(u)), uso = vidUso(), topo = el('div', 'vid-topo'); topo.append(el('p', 'sec-sub', 'Até 50 MB cada.'), bot('btn', 'Enviar vídeos', () => vidEscolhe(pid), IC.mais)); w.appendChild(topo);
+    const w = el('div'), pid = p.id, gr = ctVe(pid), noGr = (x) => { const g = ((x.de && ctAcha(pid, x.de)) || {}).gr || x.gr; return !g || g === gr; }, l = naOrdem(pid, 'arquivos', vidDe(pid)).filter(noGr), ups = vidUps.filter((u) => u.pid === pid && !u.parou && noGr(u)), uso = vidUso(), topo = el('div', 'vid-topo'); topo.append(el('p', 'sec-sub', /iPhone|iPad/.test(navigator.userAgent) ? 'Até 50 MB cada. Para não perder qualidade, toque em "Escolher Arquivos": pela Fototeca o iPhone pode comprimir o vídeo.' : 'Até 50 MB cada.'), bot('btn', 'Enviar arquivos', () => vidEscolhe(pid), IC.mais)); w.appendChild(topo);
     if (ups.length) { const s = el('div', 'lista vid-ups'); ups.forEach((u) => s.appendChild(vidSubindo(u))); w.appendChild(s); }
     if (l.length) { const s = arr(el('div', 'lista'), { k: 'arquivos', fim: (v, id) => guardaOrdem(pid, 'arquivos', naOrdem(pid, 'arquivos', vidDe(pid)).map((x) => x.id), v, id) }); l.forEach((x) => s.appendChild(vidLinha(p, x))); w.append(s, arrBarra(pid, 'arquivos', 'por data', l.length)); }
-    else if (!ups.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum arquivo ainda'), document.createTextNode('Envie o vídeo pronto ou a gravação. Ele fica do mesmo jeito, sem perder qualidade, e só vocês conseguem ver.')); w.appendChild(v); }
+    else if (!ups.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum arquivo ainda'), document.createTextNode('Envie o vídeo como documento. Quem baixar recebe o arquivo original, sem perder qualidade.')); w.appendChild(v); }
     if (uso) w.appendChild(el('p', 'sub vid-uso', `Usando ${tamTxt(uso)} de ${tamTxt(VID_TOTAL).replace(',0', '')}, somando todos os projetos.`)); return w;
   }
   function secConteudo(p) {
@@ -4289,7 +4301,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   function ctProntos(p, l) {
     const w = el('div'), pid = p.id, po = l.filter((n) => n.etapa === 'postado').sort((a, b) => String(b.postado_em).localeCompare(String(a.postado_em))); if (!po.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum tutorial pronto ainda'), document.createTextNode('Quando você marcar um tutorial como pronto, ele vem para cá com o arquivo e o link.')); w.appendChild(v); return w; }
-    const ls = el('div', 'lista'); po.forEach((n) => { const r = el('div', 'ct-it'), t = bot('ct-tx', '', () => ir(`#/p/${pid}/conteudo/f/${n.id}`)), m = el('span', 'ct-m'), a = vidDe(pid).find((x) => x.de === n.id), u = [n.link_post, n.video].find(ctUrl); m.append(el('span', '', `pronto em ${dm(n.postado_em)}`)); if (n.origem && n.origem.t) m.appendChild(el('span', '', n.origem.t)); t.replaceChildren(el('b', '', n.titulo), m); r.appendChild(t); if (a) r.appendChild(bot('btn soft sm', 'Baixar', () => vidAbre(a, true))); else if (u) { const y = el('a', 'btn soft sm', 'Assistir'); y.href = u; y.target = '_blank'; y.rel = 'noopener noreferrer'; r.appendChild(y); } ls.appendChild(r); }); w.appendChild(ls); return w;
+    const ls = el('div', 'lista'); po.forEach((n) => { const r = el('div', 'ct-it'), t = bot('ct-tx', '', () => ir(`#/p/${pid}/conteudo/f/${n.id}`)), m = el('span', 'ct-m'), a = vidDe(pid).find((x) => x.de === n.id), u = [n.link_post, n.video].find(ctUrl); m.append(el('span', '', `pronto em ${dm(n.postado_em)}`)); if (n.origem && n.origem.t) m.appendChild(el('span', '', n.origem.t)); t.replaceChildren(el('b', '', n.titulo), m); r.appendChild(t); if (a) r.appendChild(vidBt(a)); else if (u) { const y = el('a', 'btn soft sm', 'Assistir'); y.href = u; y.target = '_blank'; y.rel = 'noopener noreferrer'; r.appendChild(y); } ls.appendChild(r); }); w.appendChild(ls); return w;
   }
   /* vídeo aberto: o próximo passo e o roteiro; o resto fica recolhido */
   function ctPagina(p, n) {
