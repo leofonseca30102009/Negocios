@@ -986,6 +986,7 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
 @media (max-width: 55.99rem) { .ct-kb .col.vz:not(.fica), .ct-kb.nada { display: none; } }
 @media (min-width: 56rem) { .ct-nada { display: none; } .kanban.ct-kb { grid-template-columns: repeat(var(--n, 5), minmax(168px, 1fr)); gap: 12px; overflow-x: auto; padding: 4px 4px 14px; margin: 0 -4px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent; } .ct-kb .col[data-g="ideia"] { order: -1; } .kanban.ct-kb .lista { min-height: 72px; } .kanban.ct-kb .ct-it { cursor: grab; } }
 .ct-nums { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; } .ct-nums .card { display: grid; gap: 2px; align-content: start; padding: 14px 16px; } .ct-nums span { font-size: 13px; color: var(--tx-2); } .ct-nums b { font-family: var(--font-d); font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; } @media (max-width: 47.99rem) { .ct-nums:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#app .vid-bx { min-height: 40px; padding: 0 16px 0 13px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } #app .vid-bx svg { width: 18px; height: 18px; } #app .vid-bx:disabled { opacity: .8; }
 /* Tutoriais: três colunas lado a lado; no celular desliza para o lado, como no Trello */
 .kanban.ct-kb.tt { align-items: stretch; min-height: 22rem; } .tt .ct-it > .tt-up { grid-column: 1; min-width: 0; } .tt .ct-it.solta, .vid-s.solta, .tt-z.solta, .lista.solta, .card.solta { box-shadow: inset 0 0 0 2px var(--azul-2) !important; } .tt .tt-dica { margin: 0 4px; font-size: 14px; color: #b9b9c4; } .tt .ct-it > .btn svg { width: 16px; height: 16px; }
 .tt-up { display: grid; gap: 6px; } .tt-up small { font-size: 13px; color: #b9b9c4; } .tt-up small.atr { color: #ff8a90; } .tt-up .link { justify-self: start; min-height: 32px; }
@@ -4225,7 +4226,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   /* baixa como documento, o arquivo original. No Chrome e no Edge do computador a pessoa escolhe a pasta antes; nos outros, segue a pasta de downloads */
   const vidBx = new Map(), vidBxTx = (id) => (vidBx.has(id) ? `Baixando ${vidBx.get(id)}%` : 'Baixar'), vidBxVe = (id) => $$(`[data-bx="${id}"]`).forEach((b) => { $('span', b).textContent = vidBxTx(id); b.disabled = vidBx.has(id); });
-  const vidBt = (x) => { const b = bot('btn soft sm', vidBxTx(x.id), () => vidBaixa(x)); b.dataset.bx = x.id; b.disabled = vidBx.has(x.id); return b; };
+  const vidBt = (x) => { const b = bot('btn sm vid-bx', vidBxTx(x.id), () => vidBaixa(x), svg('M12 4v11M7 10.5l5 5 5-5M5 20h14', 2.4)); b.dataset.bx = x.id; b.disabled = vidBx.has(x.id); return b; };
   async function vidBaixa(x) {
     if (vidBx.has(x.id)) return; const ext = (/\.(\w+)$/.exec(x.nome) || ['', ''])[1].toLowerCase(), tipo = VID_TIPO[ext]; let alvo = null, sai = null, foi = 0;
     if (window.showSaveFilePicker) { try { alvo = await window.showSaveFilePicker({ id: 'central', suggestedName: x.nome, ...(tipo ? { types: [{ description: 'Arquivo de vídeo', accept: { [tipo]: ['.' + ext] } }] } : {}) }); } catch (e) { if (e && e.name === 'AbortError') return; } } // desistiu de salvar
