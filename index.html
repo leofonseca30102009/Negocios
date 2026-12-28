@@ -1706,6 +1706,8 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const IC_LIXO = svg('M5 7h14M10 4h4M7 7l.8 12.5h8.4L17 7M10.3 11v5M13.7 11v5', 1.8);
   const btLixo = (nome, fn) => { const x = el('button', 'ic-btn sb-x'); x.type = 'button'; x.innerHTML = IC_LIXO; x.title = 'Apagar'; x.setAttribute('aria-label', 'Apagar ' + nome); x.addEventListener('click', fn); return x; };
   const osOutros = (pid) => membrosDe(pid).filter((m) => m.user_id !== S.uid).map((m) => m.nome.split(' ')[0]).join(' e ');
+  /* apaga quem criou ou o dono do projeto (a mesma regra está no banco); editar é só de quem criou */
+  const podeApagarSaber = (it) => it.autor === S.uid || (proj(it.projeto_id) || {}).dono === S.uid;
   const pedeApagarSaber = (it) => { const o = osOutros(it.projeto_id); certeza('Apagar do Conhecimento', it.titulo, `Sai daqui para você${o ? ' e para ' + o : ''}, com os comentários. Não dá para desfazer.`, () => apagarSaber(it.id), 'Apagar'); };
   let sbTema = 'Todos', sbFiltro = 'todos';
   function secSaber(p) {
@@ -1741,7 +1743,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const vis = vistoPor(it.id).filter((u) => u !== it.autor); const nc = comentsDe(it.id).length;
       m.appendChild(document.createTextNode(`${nomeUser(it.autor)} · ${dm(diaDe(it.criado_em))}${vis.length ? ' · visto por ' + vis.map(nomeUser).join(' e ') : ''}${nc ? ` · ${nc} ${nc === 1 ? 'comentário' : 'comentários'}` : ''}`));
       tx.appendChild(m); b.append(ic, tx); if (!euVi(it)) b.appendChild(el('span', 'sb-novo', 'Novo'));
-      const r = el('div', 'sb-l'); r.dataset.id = it.id; r.appendChild(b); if (it.autor === S.uid) r.appendChild(btLixo(it.titulo, () => pedeApagarSaber(it))); return r;
+      const r = el('div', 'sb-l'); r.dataset.id = it.id; r.appendChild(b); if (podeApagarSaber(it)) r.appendChild(btLixo(it.titulo, () => pedeApagarSaber(it))); return r;
     }));
   }
   const IC_PROC = svg('M5 5h3v3H5zM5 10.5h3v3H5zM5 16h3v3H5zM11 6.5h8M11 12h8M11 17.5h8');
@@ -1854,7 +1856,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     acoes.appendChild(cl);
     if (it.autor === S.uid) { const ed = el('button', 'btn soft sm', 'Editar'); ed.type = 'button'; ed.addEventListener('click', () => openSaber(it));
       const rm = el('button', 'btn danger sm', 'Apagar'); rm.type = 'button'; rm.addEventListener('click', () => pedeApagarSaber(it)); meus = el('div', 'acoes'); meus.append(ed, rm); }
-    else { const nv = el('button', 'btn soft sm', 'Marcar como não visto'); nv.type = 'button'; nv.addEventListener('click', async () => { S.vistos = S.vistos.filter((v) => !(v.item_id === id && v.user_id === S.uid)); await S.sb.from('neg_saber_vistos').delete().match({ item_id: id, user_id: S.uid }); fecharSheet(); render(); }); acoes.appendChild(nv); meus = el('p', 'sub', `Só ${nomeUser(it.autor)} pode editar ou apagar este item.`); }
+    else { const nv = el('button', 'btn soft sm', 'Marcar como não visto'); nv.type = 'button'; nv.addEventListener('click', async () => { S.vistos = S.vistos.filter((v) => !(v.item_id === id && v.user_id === S.uid)); await S.sb.from('neg_saber_vistos').delete().match({ item_id: id, user_id: S.uid }); fecharSheet(); render(); }); acoes.appendChild(nv); if (podeApagarSaber(it)) { meus = el('div', 'acoes'); meus.appendChild(bot('btn danger sm', 'Apagar', () => pedeApagarSaber(it))); } else meus = el('p', 'sub', `Só ${nomeUser(it.autor)} pode editar ou apagar este item.`); }
     corpo.splice(1, 0, meus); corpo.push(acoes); // editar e apagar ficam no alto: num processo comprido, embaixo ninguém acha
     const cw = el('div', 'sb-coms'); cw.id = 'sb-coms'; cw.dataset.item = id; corpo.push(el('p', 'lbl', 'Comentários'), cw);
     const f = el('div', 'chat-f sb-cf'); const ta = el('textarea', 'field'); ta.id = 'sb-ctx'; ta.rows = 1; ta.maxLength = 2000; ta.placeholder = 'Comentar'; ta.setAttribute('aria-label', 'Comentário');
