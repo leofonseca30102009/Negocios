@@ -1723,7 +1723,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
 
   /* ---------- biblioteca: o que vocês usam e sabem, num lugar só ----------
-     É uma para todos os projetos; cada item pertence a um deles e só aparece para quem está nele.
+     Cada projeto tem a sua, e projeto novo começa vazio.
      A categoria mora no campo "tema", porque em "tipo" o banco só aceita nota, link, app e processo.
      O texto pronto para copiar (a skill inteira, o comando do plugin) mora em "etapas", que só os processos usam: [{ uso }]. */
   const IC_APP = svg('M5 4h5v5H5zM14 4h5v5h-5zM5 15h5v5H5zM14 15h5v5h-5z');
@@ -1770,7 +1770,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     { k: 'Processos', p: 'Processos', s: 'Processo', n: 'Novo processo', z: 'Nenhum processo ainda.', c: 'rosa', ic: IC_PROC, d: 'Passo a passo com etapas' }];
   const bbDe = (k) => BB_C.find((c) => c.k === k), bbCat = (it) => bbDe(it.tipo === 'processo' ? 'Processos' : it.tipo === 'nota' ? 'Notas' : BB_C.slice(0, 5).some((c) => c.k === it.tema) ? it.tema : it.tipo === 'app' ? 'Apps' : 'Notas');
   const bbIc = (it) => (bbCat(it).k === 'Notas' && it.url ? (ehVideo(it.url) ? IC_VIDEO : IC.link) : bbCat(it).ic), bbUso = (it) => (it.tipo !== 'processo' && Array.isArray(it.etapas) && it.etapas[0] && it.etapas[0].uso) || '';
-  const BB = () => S.saber.filter((x) => proj(x.projeto_id) && !sbMudou(x)), bbLista = (pid) => naOrdem(pid, 'saber', BB());
+  const bbLista = (pid) => naOrdem(pid, 'saber', SB(pid));
   const IC_COPIA = svg('M9 9h10.5v11.5H9zM15 9V4.5H4.5V16H9', 1.8), IC_MANDA = svg('M12 15V4M8 7.5l4-4 4 4M5.5 12v8h13v-8', 1.8);
   const bbCopia = async (t, ok = 'Copiado') => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { toast('Não consegui copiar'); } };
   /* no celular abre o compartilhar do aparelho; no computador copia pronto para colar */
@@ -1784,9 +1784,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const u = bbUso(it) || (it.tipo === 'nota' ? it.texto : ''), l = []; if (urlOk(it.url)) { const a = el('a', cls, 'Abrir'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', 'Abrir ' + it.titulo); l.push(a); }
     if (u) { const b = bot(cls, 'Copiar', () => bbCopia(u), IC_COPIA); b.setAttribute('aria-label', 'Copiar ' + it.titulo); l.push(b); } return l;
   }
-  let bbC = '';
+  let bbC = '', bbPid = null;
   function secBiblioteca(p) {
-    sbPid = p.id; const tudo = BB(), nv = tudo.filter((it) => !euVi(it)).length; if (!nv && bbC === 'novos') bbC = ''; const c = bbDe(bbC), w = el('div');
+    sbPid = p.id; if (bbPid !== p.id) { bbPid = p.id; bbC = ''; } const tudo = SB(p.id), nv = tudo.filter((it) => !euVi(it)).length; if (!nv && bbC === 'novos') bbC = ''; const c = bbDe(bbC), w = el('div');
     w.acao = bot('btn', c ? c.n : 'Adicionar', () => (c ? openSaber(null, c.k) : escolherTipo()), IC.mais);
     if (!tudo.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'A biblioteca está vazia'), document.createTextNode('Guarde skills, plugins, aplicativos e sites, com a utilidade de cada um.')); w.appendChild(v); return w; }
     const bs = el('div', 'busca'), q = el('input', 'field'); q.id = 'cd-q'; q.type = 'search'; q.placeholder = 'Buscar por nome ou utilidade'; q.setAttribute('aria-label', 'Buscar na biblioteca'); q.addEventListener('input', () => pintaLista()); bs.appendChild(q);
@@ -1800,8 +1800,8 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const l = bbLista(sbPid).filter((it) => (!c || bbCat(it) === c) && (bbC !== 'novos' || !euVi(it)) && (!t || semAcento(`${it.titulo} ${it.texto} ${it.url || ''} ${it.tema} ${bbCat(it).p} ${bbCat(it).s}`).includes(t)));
     if (!l.length) { lista.replaceChildren(el('p', 'vazio', t ? 'Nada encontrado.' : c ? c.z : 'Você já viu tudo.')); return; }
     lista.replaceChildren(...l.map((it) => {
-      const k = bbCat(it), r = el('div', 'card bb-c'), b = el('button', 'bb-b'), ic = el('span', 'bb-ic'), tx = el('span', 'bb-tx'), pe = el('div', 'bb-pe'), fim = el('div', 'bb-fim'), ot = it.projeto_id !== sbPid && proj(it.projeto_id); r.dataset.id = it.id; r.style.setProperty('--cor', corVar(k.c)); b.type = 'button'; b.addEventListener('click', () => verSaber(it.id)); ic.innerHTML = bbIc(it);
-      const et = (it.etapas || []).length; tx.append(el('b', '', it.titulo), el('small', '', [k.k === 'Notas' && it.url ? (ehVideo(it.url) ? 'Vídeo' : 'Link') : k.s, k.k === 'Processos' ? `${et} ${et === 1 ? 'etapa' : 'etapas'}` : '', ot ? ot.nome : ''].filter(Boolean).join(', '))); b.append(ic, tx); if (!euVi(it)) b.appendChild(el('span', 'sb-novo', 'Novo')); if (it.texto) b.appendChild(el('p', '', it.texto));
+      const k = bbCat(it), r = el('div', 'card bb-c'), b = el('button', 'bb-b'), ic = el('span', 'bb-ic'), tx = el('span', 'bb-tx'), pe = el('div', 'bb-pe'), fim = el('div', 'bb-fim'); r.dataset.id = it.id; r.style.setProperty('--cor', corVar(k.c)); b.type = 'button'; b.addEventListener('click', () => verSaber(it.id)); ic.innerHTML = bbIc(it);
+      const et = (it.etapas || []).length; tx.append(el('b', '', it.titulo), el('small', '', [k.k === 'Notas' && it.url ? (ehVideo(it.url) ? 'Vídeo' : 'Link') : k.s, k.k === 'Processos' ? `${et} ${et === 1 ? 'etapa' : 'etapas'}` : ''].filter(Boolean).join(', '))); b.append(ic, tx); if (!euVi(it)) b.appendChild(el('span', 'sb-novo', 'Novo')); if (it.texto) b.appendChild(el('p', '', it.texto));
       const m = bot('ic-btn bb-m', '', () => bbManda(it)); m.innerHTML = IC_MANDA; m.title = 'Compartilhar'; m.setAttribute('aria-label', 'Compartilhar ' + it.titulo); fim.appendChild(m); if (podeApagarSaber(it)) fim.appendChild(btLixo(it.titulo, () => pedeApagarSaber(it)));
       pe.append(...bbUsa(it, 'btn soft sm'), fim); r.append(b, pe); return r;
     }));
@@ -1820,7 +1820,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     let et = (Array.isArray(it.etapas) ? it.etapas : []).map((e, i) => ({ ...e, k: etK(e, i) })); let kNova = Math.max(-1, ...et.map((e) => e.k), ...S.prog.filter((x) => x.item_id === it.id).flatMap((x) => x.feitas || [])) + 1; if (!et.length) et = [{ t: '', d: '', app: '', url: '', tempo: '' }];
     const tit = field('Nome do processo', 'pr-tit', { maxlength: '160', value: it.titulo, placeholder: 'Ex.: Como eu entrego um site, do briefing à entrega' });
     const ds = field('Para que serve (opcional)', 'pr-tx', { tag: 'textarea', rows: '2', maxlength: '2000', value: it.texto || '', placeholder: 'Ex.: o caminho que eu sigo em todo site, para o seu sócio conseguir fazer igual.' });
-    const dl = el('datalist'); dl.id = 'pr-apps'; BB().filter((x) => BB_C.indexOf(bbCat(x)) < 5).forEach((x) => dl.appendChild(new Option(x.titulo)));
+    const dl = el('datalist'); dl.id = 'pr-apps'; SB().filter((x) => BB_C.indexOf(bbCat(x)) < 5).forEach((x) => dl.appendChild(new Option(x.titulo)));
     const box = arr(el('div', 'pr-etapas'), { k: 'pr-et', alca: true, fim: () => { le(); pinta(); } }); const lbl = el('p', 'lbl', 'Etapas');
     const le = () => { $$('.pr-et', box).forEach((c, i) => { et[i] = { ...(c.dataset.etk ? { k: +c.dataset.etk } : {}), t: $('.pe-t', c).value.trim(), d: $('.pe-d', c).value.trim(), app: $('.pe-app', c).value.trim(), url: $('.pe-url', c).value.trim(), tempo: $('.pe-tm', c).value.trim() }; }); };
     const pinta = () => { box.replaceChildren(...et.map((e, i) => {
@@ -1859,7 +1859,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const tx = el('div', 'pr-v-tx'); const h = el('b', ''); h.append(el('span', 'pr-n', `${i + 1}. `), document.createTextNode(e.t)); tx.appendChild(h);
       if (e.d) tx.appendChild(el('p', '', e.d));
       const meta = el('div', 'pr-meta');
-      if (e.app) { const appIt = BB().find((x) => BB_C.indexOf(bbCat(x)) < 5 && x.titulo.toLowerCase() === e.app.toLowerCase()); const ch = el('button', 'pill acc pr-app'); ch.type = 'button'; ch.innerHTML = IC_APP; ch.appendChild(document.createTextNode(e.app)); if (appIt) ch.addEventListener('click', () => { fecharSheet(); setTimeout(() => verSaber(appIt.id), 220); }); else { ch.disabled = true; ch.title = 'Guarde na Biblioteca para abrir a explicação'; } meta.appendChild(ch); }
+      if (e.app) { const appIt = SB(it.projeto_id).find((x) => BB_C.indexOf(bbCat(x)) < 5 && x.titulo.toLowerCase() === e.app.toLowerCase()); const ch = el('button', 'pill acc pr-app'); ch.type = 'button'; ch.innerHTML = IC_APP; ch.appendChild(document.createTextNode(e.app)); if (appIt) ch.addEventListener('click', () => { fecharSheet(); setTimeout(() => verSaber(appIt.id), 220); }); else { ch.disabled = true; ch.title = 'Guarde na Biblioteca para abrir a explicação'; } meta.appendChild(ch); }
       if (e.tempo) meta.appendChild(el('span', 'pill', e.tempo));
       if (e.url && urlOk(e.url)) { const a = el('a', 'link'); a.href = e.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Abrir link'; meta.appendChild(a); }
       if (meta.childElementCount) tx.appendChild(meta);
@@ -3690,7 +3690,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   const clDados = () => {
     const um = (p) => { const f = ctOn(p.id) ? ctFichas(p.id) : []; return { projeto: p.nome, fase: p.fase, sobre: p.descricao || null, pessoas: membrosDe(p.id).map((m) => m.nome), ...resumoJson(p), conteudo: f.filter(ctVivo).map((n) => ({ titulo: n.titulo, etapa: ctE(n).n, data: ctData(n) || null })), conteudos_postados: f.filter((n) => n.etapa === 'postado').length, assuntos_abertos: alItens(p.id).filter((n) => !n.ok).map((n) => ({ titulo: n.titulo, tipo: alTipo(n), texto: String(n.texto || '').slice(0, 400), situacao: alQuem(p.id, n) || null })) }; };
-    const o = { hoje: HOJE(), quem_pergunta: S.nome || null, projetos: S.projetos.map(um), biblioteca: BB().slice(0, 80).map((it) => ({ nome: it.titulo, categoria: bbCat(it).s, para_que_serve: String(it.texto || '').slice(0, 200) || null, link: it.url || null })) }; let t = JSON.stringify(o); if (t.length > 80000) { o.aviso = 'Listas longas foram cortadas: só os primeiros itens de cada uma.'; o.projetos.forEach((p) => Object.keys(p).forEach((k) => { if (Array.isArray(p[k])) p[k] = p[k].slice(0, 25); })); t = JSON.stringify(o); } return t;
+    const o = { hoje: HOJE(), quem_pergunta: S.nome || null, projetos: S.projetos.map(um), biblioteca: S.projetos.flatMap((p) => SB(p.id)).slice(0, 80).map((it) => ({ projeto: proj(it.projeto_id).nome, nome: it.titulo, categoria: bbCat(it).s, para_que_serve: String(it.texto || '').slice(0, 200) || null, link: it.url || null })) }; let t = JSON.stringify(o); if (t.length > 80000) { o.aviso = 'Listas longas foram cortadas: só os primeiros itens de cada uma.'; o.projetos.forEach((p) => Object.keys(p).forEach((k) => { if (Array.isArray(p[k])) p[k] = p[k].slice(0, 25); })); t = JSON.stringify(o); } return t;
   };
   /* texto do Claude: parágrafos, listas, negrito e código, sempre como texto (nunca como HTML) */
   function clTexto(t) {
