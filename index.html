@@ -1001,7 +1001,7 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
   @media (hover: hover) and (pointer: fine) { .lat-it .lat-ic svg, .lat-it .lat-pic { transition: transform .3s cubic-bezier(.34, 1.4, .64, 1); } .lat-it:hover .lat-ic svg, .lat-it:hover .lat-pic { transform: translateX(2px) scale(1.08); } .btn:not(.soft):not(.danger):not(.claude):hover { box-shadow: 0 10px 26px -10px rgba(255, 255, 255, .6); } }
 }
 /* ---------- o mesmo jeito em todas as telas: blocos sólidos, um respiro só, ação principal no alto à direita ---------- */
-.ph.hero .ph-m { gap: 6px 12px; margin-top: 8px; font-size: 14px; } .ph.hero .ph-m .ph-n { margin: 0; font-size: 15px; } .ph.hero .acoes { align-items: center; gap: 10px; } .ph.hero .acoes > .btn { min-height: 44px; margin-right: 4px; }
+.ph.hero .ph-m { gap: 6px 12px; margin-top: 8px; font-size: 14px; } .ph.hero .ph-m .ph-n { margin: 0; font-size: 15px; } .ph.hero .acoes { align-items: center; gap: 10px; }
 .nav-sec button.nav-todas { display: none; } #app .corpo .chips button, #app .cl-sg button { background: #1d1d23; } #app .corpo .chips button[aria-pressed="true"] { background: #4a4a53; } #app .corpo .st-seg, #app .seg#mt-filtro { background: #101015; } .chips { gap: 8px; }
 #app .corpo .busca .field { min-height: 44px; margin: 0; background: #16161c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); } .busca { align-items: center; margin-bottom: 20px; } .card.vazio .btn { display: flex; width: fit-content; margin: 16px auto 0; }
 .corpo > div > :is(.al-grp, .vd-leads, .sec):first-child { margin-top: 0; } .al-grp { margin-top: 28px; } .al-grp .lista > * + * { border-top: 1px solid var(--linha); } .vd-leads { margin-top: 20px; } .vd-leads .vd-eh { margin-top: 0; } .vd-grps { gap: 24px; } .tf-m:empty { display: none; }
@@ -1013,7 +1013,8 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
 @media (min-width: 56rem) { .tf-kb .col { padding: 12px; background: #101015; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .tf-kb .col.alvo { box-shadow: inset 0 0 0 2px var(--azul-2); } .tf-kb .col-h { min-height: 32px; margin: 0 4px 10px; font-size: 16px; font-weight: 600; } .tf-kb .col-h .n { color: #b9b9c4; font-size: 15px; font-weight: 400; } .tf-kb .vazio { visibility: hidden; padding: 0; } .kanban.tf-kb .lista:has(> .vazio:only-child) { background: none; } .kanban.tf-kb .lista { min-height: 64px; } }
 @media (max-width: 55.99rem) { .st-seg { margin-bottom: 16px; } .kanban.tf-kb .lista { min-height: 0; } }
 @media (min-width: 60rem) { #app .corpo { margin-top: 22px; } .vgp:has(.vg-g:is(.n1, .n2, .n3)) { height: auto; grid-template-rows: none; } .vg-g:is(.n1, .n2, .n3) { grid-auto-rows: minmax(220px, 300px); } }
-@media (max-width: 59.99rem) { .ph.hero .acoes > .btn { display: none; } }
+@media (max-width: 59.99rem) { #app :is(.ac-p, .ac-l) { display: none; } }
+@media (min-width: 60rem) { #app .ac-p { flex: none; min-height: 44px; white-space: nowrap; } .ac-l { margin-bottom: 18px; } #app .tf-kb .ac-p { width: 100%; margin: 0 0 10px; } #app .mnav .ac-p { margin-left: 8px; } #app :is(.dc-ver, .of-sg) { display: flex; align-items: center; gap: 12px; max-width: none; } #app .dc-ver .seg { flex: 0 1 26rem; } #app .of-sg .seg { flex: 0 1 30rem; } }
 
 /* ---------- conteúdo: da ideia ao resultado ---------- */
 .ct-topo { display: grid; gap: 14px; margin-bottom: 20px; } @media (min-width: 56rem) { .ct-topo { grid-template-columns: auto minmax(0, 28rem); justify-content: space-between; align-items: start; gap: 24px; } } #app .ct-ideia textarea.field { background: #16161c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); } .ct-ideia { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; } .ct-ideia textarea.field { display: block; min-height: 44px; max-height: 168px; margin: 0; resize: none; overflow-y: auto; field-sizing: content; } .ct-ideia .btn { min-height: 44px; } .ct-dica { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 14px; color: var(--tx-2); } .ct-dica[hidden] { display: none; }
@@ -1837,7 +1838,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const ch = el('div', 'chips bb-ch'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Categorias');
     [['', 'Tudo', 0], ...(nv ? [['novos', 'Novos', nv]] : []), ...BB_C.map((x) => [x.k, x.p, tudo.filter((it) => bbCat(it) === x).length])].forEach(([k, t, n]) => { const b = bot('', t, () => { bbC = k; render(); }); if (n) b.appendChild(el('span', 'n', String(n))); b.setAttribute('aria-pressed', String(bbC === k)); ch.appendChild(b); });
     const l = arr(el('div', 'bb-g'), { k: 'saber', fim: (v, id) => guardaOrdem(p.id, 'saber', bbLista(p.id).map((x) => x.id), v, id) }); l.id = 'sb-lista';
-    w.append(bs, ch, l, arrBarra(p.id, 'saber', 'por data', tudo.length)); requestAnimationFrame(() => { const a = $('[aria-pressed="true"]', ch); if (a && a.offsetLeft + a.offsetWidth > ch.clientWidth) ch.scrollLeft = a.offsetLeft - 24; }); return w;
+    w.em = (a) => bs.prepend(a); w.append(bs, ch, l, arrBarra(p.id, 'saber', 'por data', tudo.length)); requestAnimationFrame(() => { const a = $('[aria-pressed="true"]', ch); if (a && a.offsetLeft + a.offsetWidth > ch.clientWidth) ch.scrollLeft = a.offsetLeft - 24; }); return w;
   }
   function pintaLista() {
     const lista = $('#sb-lista'); if (!lista) return; const t = semAcento($('#cd-q') ? $('#cd-q').value : '').trim(), c = bbDe(bbC);
@@ -2031,6 +2032,8 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
 
   /* ---------- projeto ---------- */
+  /* o botão principal fica junto do que ele cria: onde a parte mandar (em), dentro do aviso de vazio, ou numa linha logo abaixo das abas. No celular ele é o + flutuante */
+  const acPoe = (w) => { const a = w.acao, v = $(':scope > .card.vazio', w); a.classList.add('ac-p'); if (w.em) w.em(a); else if (v) v.appendChild(a); else { const l = el('div', 'ac-l'); l.appendChild(a); w.prepend(l); } };
   function renderProjeto(p, sec) {
     const app = $('#app'); const ms = membrosDe(p.id);
     const ph = el('div', 'ph hero'); const bnp = imgCss(p.banner); if (bnp) { ph.classList.add('com-bn'); ph.style.setProperty('--bn', bnp); } ph.style.setProperty('--cor', corVar(p.cor)); ph.appendChild(fotoEl(p.foto, p.nome, p.cor, 'proj-ic'));
@@ -2049,7 +2052,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const rasc = $('#chat-txt') ? $('#chat-txt').value : null; const foco = document.activeElement && document.activeElement.id === 'chat-txt';
     const busca = $('#cd-q') ? $('#cd-q').value : null; const focoB = document.activeElement && document.activeElement.id === 'cd-q';
     const sx = nav && $('.nav-sec') ? $('.nav-sec').scrollLeft : 0;
-    const tela = fn(p); corpo.appendChild(tela); if (tela.acao) bts.prepend(tela.acao); corpo.setAttribute('role', 'region'); corpo.setAttribute('aria-label', (SECOES.find(([k]) => k === sec) || [0, 'Modelos de site'])[1]);
+    const tela = fn(p); corpo.appendChild(tela); if (tela.acao) acPoe(tela); corpo.setAttribute('role', 'region'); corpo.setAttribute('aria-label', (SECOES.find(([k]) => k === sec) || [0, 'Modelos de site'])[1]);
     app.replaceChildren(el('p', 'pj-mob', 'Projetos'), ph, nav, corpo);
     nav.scrollLeft = sx; const at = nav.querySelector('[aria-current]'); if (at) { const alvo = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2; if (at.offsetLeft < nav.scrollLeft || at.offsetLeft + at.offsetWidth > nav.scrollLeft + nav.clientWidth - td.offsetWidth) nav.scrollLeft = Math.max(0, alvo); } navPresa();
     if (rasc !== null && $('#chat-txt')) { $('#chat-txt').value = rasc; if (foco) $('#chat-txt').focus(); }
@@ -2221,7 +2224,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const sg = el('div', 'seg st-seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Situação');
     ST.forEach(([k, n]) => { const b = el('button'); b.type = 'button'; b.append(document.createTextNode(n), el('span', 'n', String(por[k].length))); b.setAttribute('aria-pressed', String(stVista === k)); b.addEventListener('click', () => { stVista = k; render(); }); sg.appendChild(b); });
     w.appendChild(sg);
-    const kb = el('div', 'kanban tf-kb');
+    const kb = el('div', 'kanban tf-kb'); w.em = (a) => $('.col-h', kb).after(a);
     ST.forEach(([k, n]) => {
       const col = el('div', 'col'); col.hidden = k !== stVista;
       const ch = el('div', 'col-h'); ch.append(document.createTextNode(n), ...(por[k].length ? [el('span', 'n', String(por[k].length))] : [])); col.appendChild(ch);
@@ -2642,7 +2645,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const w = el('div'); const L = docsDe(p.id).leads;
     w.acao = bot('btn', 'Novo lead', () => openLead(p, null), IC.mais);
     if (!L.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhum lead ainda'), document.createTextNode('Cadastre um cliente interessado e cada passo vira tarefa para quem faz.')); const ac = el('div', 'aux'); ac.append(...(pvBase() ? [bot('btn soft sm', 'Modelos de site', () => ir(`#/p/${p.id}/modelos`), IC_SEC.modelos)] : []), bot('btn soft sm', 'Ajustes de vendas', () => openAjustesVendas(p), IC_AJ)); ac.style.marginTop = '14px'; w.append(v, ac); return w; }
-    w.append(vdDinheiro(p), vdLeads(p));
+    w.append(vdDinheiro(p), vdLeads(p)); w.em = (a) => $('.vd-leads .busca', w).prepend(a);
     return w;
   }
   function contaDinheiro(p) {
@@ -3230,7 +3233,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const a = el('button', 'ic-btn'); a.type = 'button'; a.innerHTML = IC.esq; a.setAttribute('aria-label', 'Mês anterior'); a.addEventListener('click', () => { mesM = ymAdd(ym, -1); render(); });
     const b = el('button', 'ic-btn'); b.type = 'button'; b.innerHTML = IC.dir; b.setAttribute('aria-label', 'Próximo mês'); b.disabled = ym >= HOJE().slice(0, 7); b.addEventListener('click', () => { mesM = ymAdd(ym, 1); render(); });
     w.acao = bot('btn', d.metricas.some((x) => x.id === ym) ? 'Atualizar números' : 'Lançar números', () => openNumeros(p, ym), IC.mais);
-    const ge = bot('ic-btn', '', () => openDefMetricas(p)); ge.innerHTML = IC_AJ; ge.setAttribute('aria-label', 'Escolher o que medir'); nav.prepend(a); nav.append(b, ge); w.appendChild(nav);
+    const ge = bot('ic-btn', '', () => openDefMetricas(p)); ge.innerHTML = IC_AJ; ge.setAttribute('aria-label', 'Escolher o que medir'); nav.prepend(a); nav.append(b, ge); w.appendChild(nav); w.em = (x) => ge.before(x);
     const ks = kpisMes(p, ym), kp = arr(el('div', 'kpis'), { k: 'kpis', fim: (v, id) => guardaOrdem(p.id, 'metricas', kpisMes(p, ym).map((x) => x.id), v, id) }); ks.forEach((x) => { const c = kpi(x); c.dataset.id = x.id; kp.appendChild(c); }); w.appendChild(kp);
     // gráfico
     if (cfg.some((m) => m.id === 'fat')) {
@@ -3306,7 +3309,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     dt.addEventListener('blur', () => { const b = dt.value && $(`button[data-v="${dt.value.slice(0, 4)}"]`, seg); if (b && b.dataset.v !== seg.dataset.value) b.click(); }); seg.addEventListener('change', () => { if (dt.value && dt.value.slice(0, 4) !== seg.dataset.value) dt.value = ''; });
   }
   function secMetas(p) {
-    const pid = p.id, h = +HOJE().slice(0, 4), ano = mtVe(pid), d = metasDoAno(pid, ano), w = el('div'), cab = el('div', 'mt-cab'); w.acao = bot('btn', 'Nova meta', () => openMeta(pid, null), IC.mais);
+    const pid = p.id, h = +HOJE().slice(0, 4), ano = mtVe(pid), d = metasDoAno(pid, ano), w = el('div'), cab = el('div', 'mt-cab'); w.acao = bot('btn', 'Nova meta', () => openMeta(pid, null), IC.mais); w.em = (a) => sg.after(a);
     const sg = segField('', 'mt-ano', [...new Set([h, h + 1, ano, ...docsDe(pid).metas.map(metaAno)])].sort().map((a) => [String(a), String(a)]), String(ano)); $('.seg', sg).setAttribute('aria-label', 'Ano das metas'); $('.seg', sg).addEventListener('change', (e) => { mtAno = { pid, a: +e.target.dataset.value }; render(); }); cab.appendChild(sg);
     if (d.length) cab.appendChild(el('p', 'mt-res', `${d.filter((m) => metaPct(m) >= 1).length} de ${d.length} ${d.length === 1 ? 'batida' : 'batidas'}`)); w.appendChild(cab);
     if (!d.length) { const v = el('div', 'card vazio'); v.append(el('b', '', `Nenhuma meta para ${ano}`), document.createTextNode('Escreva o que vocês querem alcançar no ano.')); w.appendChild(v); return w; }
@@ -3442,7 +3445,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (!o) { w.acao = bot('btn', 'Nova oferta', () => openOferta(pid, null), IC.mais); w.appendChild(ofVazio('Nenhuma oferta ainda', 'Comece pelo nome. O resto você completa depois.')); return w; }
     w.acao = ofVe === 'testes' ? bot('btn', 'Novo teste', () => openTeste(pid, o.id, null), IC.mais) : ofVe === 'refs' ? bot('btn', 'Nova referência', () => openRef(pid, o.id, null), IC.mais) : bot('btn', 'Nova oferta', () => openOferta(pid, null), IC.mais);
     if (l.length > 1) { const ch = arr(el('div', 'chips of-ch'), { k: 'ofertas', fim: (v, id) => guardaOrdem(pid, 'ofertas', ofTodas(pid).map((x) => x.id), v, id) }); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Ofertas'); l.forEach((x) => { const b = el('button', '', x.titulo); b.type = 'button'; b.dataset.id = x.id; b.setAttribute('aria-pressed', String(x === o)); b.addEventListener('click', () => ir(`#/p/${pid}/oferta/${x.id}`)); ch.appendChild(b); }); w.appendChild(ch); requestAnimationFrame(() => { const a = $('[aria-pressed="true"]', ch); if (a && (a.offsetLeft + a.offsetWidth > ch.scrollLeft + ch.clientWidth || a.offsetLeft < ch.scrollLeft)) ch.scrollLeft = a.offsetLeft - 24; }); }
-    const sg = segField('', 'of-ve', [['funil', 'Funil'], ['testes', 'Testes'], ['refs', 'Referências']], ofVe); $('.seg', sg).setAttribute('aria-label', 'Partes da oferta'); $('.seg', sg).addEventListener('change', (e) => { ofVe = e.target.dataset.value; render(); }); sg.classList.add('of-sg');
+    const sg = segField('', 'of-ve', [['funil', 'Funil'], ['testes', 'Testes'], ['refs', 'Referências']], ofVe); $('.seg', sg).setAttribute('aria-label', 'Partes da oferta'); $('.seg', sg).addEventListener('change', (e) => { ofVe = e.target.dataset.value; render(); }); sg.classList.add('of-sg'); w.em = (a) => sg.appendChild(a);
     w.append(ofResumo(pid, o), sg, ofVe === 'testes' ? ofTestesVe(pid, o) : ofVe === 'refs' ? ofRefsVe(pid, o) : ofFunil(pid, o)); return w;
   }
 
@@ -4222,7 +4225,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const lista = (l) => { const ls = el('div', 'lista'); ls.append(...l); return ls; }, grp = (t, l) => { const g = el('section', 'dc-g'); g.append(el('h3', '', t), l); return g; }, abre = (x) => () => ir(alUrl(pid, x));
     if (!minhas.some((x) => x.n.id === alFoco[pid])) delete alFoco[pid];
     w.acao = ver === 'notas' || !socio ? bot('btn', 'Nova anotação', () => openAlinhar(pid, null), IC.mais) : bot('btn', 'Propor', () => openPropor(pid), IC.mais);
-    if (socio || es.length) { const sg = segField('', 'al-ver', [['decidir', 'Decidir'], ['notas', 'Anotações']], ver); sg.classList.add('dc-ver'); $('.seg', sg).setAttribute('aria-label', 'Partes do Alinhamento'); $('.seg', sg).addEventListener('change', (e) => { alVer[pid] = e.target.dataset.value; render(); }); w.appendChild(sg); }
+    if (socio || es.length) { const sg = segField('', 'al-ver', [['decidir', 'Decidir'], ['notas', 'Anotações']], ver); sg.classList.add('dc-ver'); $('.seg', sg).setAttribute('aria-label', 'Partes do Alinhamento'); $('.seg', sg).addEventListener('change', (e) => { alVer[pid] = e.target.dataset.value; render(); }); w.appendChild(sg); w.em = (a) => sg.appendChild(a); }
     if (ver === 'decidir') {
       const e = minhas.find((x) => x.n.id === alFoco[pid]) || minhas[0], depois = [...minhas.filter((x) => x !== e).map((x) => linha(x.n, x.n.titulo, () => { alFoco[pid] = x.n.id; render(); scrollTo({ top: 0, behavior: calmo() ? 'auto' : 'smooth' }); })), ...meus.map((x) => linha(x, x.titulo, abre(x)))], fora = es.filter((x) => !x.minha && !['sim', 'fim'].includes(x.k)), g = el('div', 'dc-tela'), b = el('div', 'dc-lado');
       if (e) g.appendChild(decCartao(p, e, 'foco')); else { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para você decidir'), document.createTextNode(fora.length ? `Agora é com ${osOutros(pid)}.` : 'Toque em Propor para mandar uma ideia.')); g.appendChild(v); }
@@ -4783,7 +4786,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       menu.hidden = false; a.setAttribute('aria-expanded', 'true'); $('button', menu).focus({ preventScroll: true });
     };
     const ve = () => {
-      agenda = 0; const v = vista(), ok = S.carregado && v !== 'chat' && !$('form.entrar') && rota().sec !== 'conversa' && !$('#app .chat'); cria = v !== 'projeto'; const novo = ok && !cria ? $('#app .ph .acoes > .btn, #app .sec-h .btn:not(.soft):not(.claude):not(.danger)') : null;
+      agenda = 0; const v = vista(), ok = S.carregado && v !== 'chat' && !$('form.entrar') && rota().sec !== 'conversa' && !$('#app .chat'); cria = v !== 'projeto'; const novo = ok && !cria ? $('#app .ac-p, #app .sec-h .btn:not(.soft):not(.claude):not(.danger)') : null;
       const cel = innerWidth < 960, r = novo && novo.getBoundingClientRect(), some = r && r.bottom < 70, rolou = scrollY > 420, mostra = ok && (cria || (novo && (cel || some))), txt = cria ? 'Criar' : novo ? novo.textContent.trim() : '';
       if (alvo && alvo !== novo) alvo.classList.remove('na-flu'); if (novo) novo.classList.toggle('na-flu', cel); alvo = novo; if (!cria) fecha(); if (mostra && a.dataset.t !== txt) { a.dataset.t = txt; a.innerHTML = IC.mais; a.appendChild(el('span', '', txt)); if (cria) { a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'flu-menu'); } else { a.removeAttribute('aria-expanded'); a.removeAttribute('aria-controls'); } }
       a.hidden = !mostra; topo.hidden = !(ok && rolou && !cel); f.classList.toggle('fora', a.hidden && topo.hidden);
