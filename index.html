@@ -973,7 +973,7 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
 .dc-ver { margin: 0 0 20px; } @media (min-width: 60rem) { .dc-ver { max-width: 26rem; } } .dc-tela { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; } .dc-lado { display: grid; gap: 24px; min-width: 0; } .dc-g > h3, #app .dc-g > h3 { margin: 0 0 10px; font-size: 15px; font-weight: 500; color: var(--tx-2); } .lista + .dc-g { margin-top: 28px; }
 @media (min-width: 75rem) { .dc-tela:has(.dc-lado) { grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); gap: 32px; } .dc-tela:not(:has(.dc-lado)) { max-width: 44rem; } }
 .dc, .dc-sug { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; } .dc { gap: 18px; padding: 22px; background: var(--carvao); border: 1px solid var(--linha); border-radius: var(--r-card); box-shadow: var(--sombra-card); }
-.dc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; } .dc-h h2, #app .dc-h h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; } #app .dc-cv svg { width: 22px; height: 22px; } #app .dc-cv { position: relative; flex: none; margin: -6px -6px 0 0; background: none; color: var(--tx-2); } #app .dc-cv:hover { color: var(--tx); } .dc-cv .badge { position: absolute; top: 0; right: -2px; }
+.dc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; } .dc-h h2, #app .dc-h h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; } #app .dc-cv { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0 -10px; color: var(--tx-2); font-weight: 500; } #app .dc-cv svg { width: 19px; height: 19px; flex: none; } #app .dc-cv:hover { color: var(--tx); }
 .dc-st { margin: 0 0 -10px; font-size: 14px; color: var(--tx-2); } .dc-st.vez { color: var(--azul-2); } .dc-st.ok { color: var(--ok); }
 .dc-sug { gap: 4px; } .dc-sug small { color: var(--tx-2); font-size: 14px; } .dc-sug p { margin: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .dc-sug p.corta { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; } .dc-sug .link { overflow-wrap: anywhere; white-space: normal; } .dc-sug .anx-img { margin: 4px 0 0; } .dc-mot { margin: 0; color: var(--bad); overflow-wrap: anywhere; } .dc-qual { font-size: 17px; overflow-wrap: anywhere; }
 .dc-f { display: grid; gap: 12px; } .dc-f textarea { min-height: 76px; resize: vertical; } .dc-ac { display: flex; flex-wrap: wrap; gap: 8px; } @media (min-width: 40.01rem) { .dc-f .btn { justify-self: start; min-width: 9rem; } }
@@ -1986,9 +1986,23 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   const faseCls = (f) => (f === 'Lançado' ? 'ok' : f === 'Desenvolvimento' ? 'info' : f === 'Pausado' ? '' : 'warn');
 
-  function openProjeto(p) {
-    const novo = !p; p = p || { nome: '', cor: CORES[S.projetos.length % CORES.length], fase: 'Ideia', descricao: '' };
-    const nome = field('Nome do projeto', 'pj-nome', { maxlength: '60', value: p.nome, placeholder: 'Ex.: Cardápio digital' });
+  /* projeto novo começa por um modelo: já vem com as abas, as métricas e as primeiras perguntas daquele tipo de negócio.
+     As perguntas caem no Alinhamento; o que for aprovado vai para o Plano, e dali vira tarefa ou meta */
+  const MD_FIXAS = ['tarefas', 'metas', 'alinhar', 'biblioteca', 'conversa'], MD_FG = [{ id: 'fat', nome: 'Faturamento', tipo: 'R$' }, { id: 'gas', nome: 'Gastos', tipo: 'R$' }], MODELOS = [
+    { k: 'info', n: 'Infoproduto', d: 'Curso, ebook ou planilha com anúncio', c: 'roxo', ic: IC_SEC.oferta, ex: 'Ex.: Planilha de cardápio', tem: ['conteudo', 'oferta', 'campanhas', 'metricas'], met: [...MD_FG, { id: 'mvendas', nome: 'Vendas', tipo: 'n' }], q: ['Qual é o produto e para quem ele é?', 'Quanto ele vai custar?', 'Como as pessoas vão chegar até ele?'] },
+    { k: 'site', n: 'Vender site', d: 'Do primeiro contato à entrega', c: 'azul', ic: IC_SEC.modelos, ex: 'Ex.: Sites para dentistas', tem: ['conteudo', 'vendas', 'metricas'], q: ['Que tipo de negócio vamos procurar primeiro?', 'Quanto vamos cobrar pelo site e pela manutenção?', 'Quem procura os clientes e quem faz os sites?'] },
+    { k: 'video', n: 'Edição de vídeo', d: 'Vídeos para clientes, do roteiro à entrega', c: 'laranja', ic: IC_SEC.conteudo, ex: 'Ex.: Vídeos para barbearias', tem: ['conteudo', 'metricas'], met: [...MD_FG, { id: 'mvideos', nome: 'Vídeos entregues', tipo: 'n' }, { id: 'cli', nome: 'Clientes ativos', tipo: 'n' }], q: ['Que tipo de vídeo vamos fazer e para quem?', 'Quanto vamos cobrar por vídeo?', 'Quem edita e quem fala com o cliente?'] },
+    { k: 'zero', n: 'Começar do zero', d: 'Você escolhe as abas', c: 'cinza', ic: IC.mais, ex: 'Ex.: Cardápio digital' }];
+  function escolherModelo() {
+    const g = el('div', 'tipo-grid bb-tp'); let fecha = null;
+    MODELOS.forEach((m) => { const b = el('button', 'tipo-op'), i = el('span', 'bb-ic'), tx = el('span', 'sb-tx2'); b.type = 'button'; b.dataset.k = m.k; b.style.setProperty('--cor', corVar(m.c)); i.innerHTML = m.ic; tx.append(el('b', '', m.n), el('small', '', m.d)); b.append(i, tx); b.addEventListener('click', () => { fecha(); setTimeout(() => openProjeto(null, m), 220); }); g.appendChild(b); });
+    fecha = sheet('Que tipo de projeto?', [g], null);
+  }
+  /* "Conteúdo, Oferta e Métricas" */
+  const juntaE = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0] || '');
+  function openProjeto(p, md) {
+    if (!p && !md) { escolherModelo(); return; } const novo = !p; p = p || { nome: '', cor: CORES[S.projetos.length % CORES.length], fase: 'Ideia', descricao: '' };
+    const nome = field('Nome do projeto', 'pj-nome', { maxlength: '60', value: p.nome, placeholder: (md || {}).ex || 'Ex.: Cardápio digital' });
     const desc = field('Do que se trata (opcional)', 'pj-desc', { tag: 'textarea', rows: '3', maxlength: '600', value: p.descricao, placeholder: 'Ex.: SaaS de cardápio digital para restaurantes, cobrança mensal.' });
     const eu = novo ? field('Seu nome no projeto', 'pj-eu', { maxlength: '40', value: S.nome || '' }) : null;
     let extra = null;
@@ -1998,21 +2012,24 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const banR = escolhaImagem('Fundo da conversa', 'pj-ban', 'banner', p.banner);
     corR.addEventListener('change', () => fotoR.repinta()); nome.addEventListener('input', () => fotoR.repinta());
     const faseR = segField('Fase do projeto', 'pj-fase', FASES.map((f) => [f, f]), p.fase || 'Ideia');
-    const ocAtual = novo ? OPC_LIGA : ocultasDe(p.id);
+    const ocAtual = !novo ? ocultasDe(p.id) : md.tem ? OPCIONAIS.filter((k) => !MD_FIXAS.includes(k) && !md.tem.includes(k)) : OPC_LIGA;
     const abasR = el('div', 'row'); if (novo) abasR.appendChild(el('span', 'lbl', 'Abas deste projeto')); abasR.appendChild(el('p', 'sub', 'Desligue o que este projeto não usa. Os outros projetos não mudam e nada é apagado.'));
     const ab = el('div', 'chips abas-pj'); ab.id = 'pj-abas'; ab.setAttribute('role', 'group'); ab.setAttribute('aria-label', 'Abas deste projeto');
     SECOES.filter(([k]) => OPCIONAIS.includes(k)).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!ocAtual.includes(k))); b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))); ab.appendChild(b); });
     abasR.appendChild(ab);
     const leAbas = () => $$('#pj-abas button').filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => b.dataset.k);
-    sheet(novo ? 'Novo projeto' : 'Editar projeto', novo ? [nome, desc, S.nome ? null : eu, recolhe('Foto, cor e abas', [fotoR, corR, banR, abasR, S.nome ? eu : null])] : [nome, faseR, desc, recolhe('Foto, cor e fundo da conversa', [fotoR, corR, banR]), recolhe('Abas deste projeto', [abasR])], async () => {
+    const vem = novo && md.tem ? el('p', 'sub', `Já vem com ${juntaE(SECOES.filter(([k]) => md.tem.includes(k)).map(([, n]) => n))}, e ${md.q.length} perguntas para vocês decidirem no Alinhamento.`) : null;
+    sheet(!novo ? 'Editar projeto' : md.tem ? md.n : 'Novo projeto', novo ? [nome, desc, S.nome ? null : eu, vem, recolhe('Foto, cor e abas', [fotoR, corR, banR, abasR, S.nome ? eu : null])] : [nome, faseR, desc, recolhe('Foto, cor e fundo da conversa', [fotoR, corR, banR]), recolhe('Abas deste projeto', [abasR])], async () => {
       const n = $('#pj-nome').value.trim(); if (!n) { toast('Dê um nome ao projeto'); $('#pj-nome').focus(); return false; }
       const cor = $('#pj-cor').dataset.value; const d = $('#pj-desc').value.trim(); const foto = $('#pj-foto').dataset.value || null; const banner = $('#pj-ban').dataset.value || null;
       if (novo) {
         const { data, error } = await S.sb.rpc('neg_criar_projeto', { p_nome: n, p_cor: cor, p_meu_nome: $('#pj-eu').value.trim() || S.nome || 'Eu' });
         if (error) { toast('Não consegui criar agora'); return false; }
         await S.sb.from('neg_projetos').update({ descricao: d, foto, banner }).eq('id', data.id);
-        const ocN = leAbas(); if (ocN.slice().sort().join() !== OPC_LIGA.slice().sort().join()) await S.sb.from('neg_docs').insert({ projeto_id: data.id, colecao: 'config', id: 'secoes', data: dadosSecoes(ocN) });
-        await carregar(); ir('#/p/' + data.id); return true;
+        const ocN = leAbas(), poe = [], doc = (colecao, id, x) => poe.push({ projeto_id: data.id, colecao, id, data: x }), t0 = Date.now(); if (ocN.slice().sort().join() !== OPC_LIGA.slice().sort().join()) doc('config', 'secoes', dadosSecoes(ocN));
+        if (md.met && !ocN.includes('metricas')) doc('config', 'metricas', { lista: md.met }); const qs = ocN.includes('alinhar') ? [] : md.q || []; qs.forEach((q, i) => doc('caderno', novoId() + i, { tipo: 'decisao', titulo: q, texto: '', anexo: null, todos: 1, em: new Date(t0 + i).toISOString() }));
+        if (poe.length) { const { error: em } = await S.sb.from('neg_docs').insert(poe); if (em) { await carregar(); ir('#/p/' + data.id); toast('O projeto foi criado, mas o modelo não entrou. Ligue as abas em Editar projeto.'); return true; } }
+        await carregar(); ir('#/p/' + data.id + (qs.length ? '/alinhar' : '')); return true;
       }
       const fase = $('#pj-fase').dataset.value || p.fase;
       const { error } = await S.sb.from('neg_projetos').update({ nome: n, cor, descricao: d, foto, banner, fase }).eq('id', p.id);
@@ -4228,10 +4245,10 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (socio || es.length) { const sg = segField('', 'al-ver', [['decidir', 'Decidir'], ['notas', 'Anotações']], ver); sg.classList.add('dc-ver'); $('.seg', sg).setAttribute('aria-label', 'Partes do Alinhamento'); $('.seg', sg).addEventListener('change', (e) => { alVer[pid] = e.target.dataset.value; render(); }); w.appendChild(sg); w.em = (a) => sg.appendChild(a); }
     if (ver === 'decidir') {
       const e = minhas.find((x) => x.n.id === alFoco[pid]) || minhas[0], depois = [...minhas.filter((x) => x !== e).map((x) => linha(x.n, x.n.titulo, () => { alFoco[pid] = x.n.id; render(); scrollTo({ top: 0, behavior: calmo() ? 'auto' : 'smooth' }); })), ...meus.map((x) => linha(x, x.titulo, abre(x)))], fora = es.filter((x) => !x.minha && !['sim', 'fim'].includes(x.k)), g = el('div', 'dc-tela'), b = el('div', 'dc-lado');
-      if (e) g.appendChild(decCartao(p, e, 'foco')); else { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para você decidir'), document.createTextNode(fora.length ? `Agora é com ${osOutros(pid)}.` : 'Toque em Propor para mandar uma ideia.')); g.appendChild(v); }
+      if (e) g.appendChild(decCartao(p, e, 'foco')); else { const v = el('div', 'card vazio'); v.append(el('b', '', socio || !fora.length ? 'Nada para você decidir' : 'Você já respondeu'), document.createTextNode(!socio ? 'Quando alguém entrar no projeto, vai poder aprovar as suas respostas.' : fora.length ? `Agora é com ${osOutros(pid)}.` : 'Toque em Propor para mandar uma ideia.')); g.appendChild(v); }
       if (depois.length) b.appendChild(grp('Depois', lista(depois))); if (fora.length) b.appendChild(grp(socio ? 'Com ' + osOutros(pid) : 'Em aberto', lista(fora.map((x) => linha(x.n, x.n.titulo, abre(x.n)))))); const lado = es.filter((x) => x.k === 'fim'); if (es.some((x) => x.k === 'sim')) b.appendChild(bot('link dc-pl', 'Ver no Plano o que já foi combinado', () => ir(plUrl(pid)))); if (lado.length) b.appendChild(recolhe(`Deixadas de lado (${lado.length})`, [lista(lado.map((x) => linha(x.n, x.n.titulo, abre(x.n))))])); if (b.childElementCount) g.appendChild(b); w.appendChild(g);
     } else {
-      const no = its.filter((x) => !x.ok), ok = alItens(pid).filter((x) => x.ok); if (!no.length && !ok.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma anotação'), document.createTextNode('Guarde aqui o que não precisa de resposta.')); w.appendChild(v); }
+      const no = its.filter((x) => !x.ok), ok = alItens(pid).filter((x) => x.ok); if (!no.length && !ok.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma anotação'), document.createTextNode('Recados e informações para lembrar depois. Se precisa de um sim ou não, use Decidir.')); w.appendChild(v); }
       if (no.length) w.appendChild(arr(lista(no.map((x) => linha(x, x.titulo, abre(x)))), { k: 'al-notas', fim: (v, k) => guardaOrdem(pid, 'assuntos', naVez().map((x) => x.id), v, k) })); if (ok.length) w.appendChild(grp('Resolvidas', lista(ok.map((x) => linha(x, x.titulo, abre(x))))));
       w.append(arrBarra(pid, 'assuntos', 'por data', no.length)); if (ctOn(pid) && ctFichas(pid).length) w.appendChild(ctReuniao(p));
     }
@@ -4282,7 +4299,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     }, null, novo ? 'Mandar' : 'Salvar');
   }
   function mandaSug(pid, n, texto, anexo) {
-    if (!docsDe(pid).caderno.some((x) => x.id === n.id)) { toast('Essa proposta foi apagada'); return; } delete alFoco[pid]; salvar(pid, 'caderno', novoId(), { de: n.id, voto: 'outra', texto, anexo: anexo || null }, true); toast(`Mandado para ${osOutros(pid)}`);
+    if (!docsDe(pid).caderno.some((x) => x.id === n.id)) { toast('Essa proposta foi apagada'); return; } delete alFoco[pid]; salvar(pid, 'caderno', novoId(), { de: n.id, voto: 'outra', texto, anexo: anexo || null }, true); const o = osOutros(pid); toast(o ? `Mandado para ${o}` : 'Resposta guardada');
   }
   function openSug(pid, n) {
     const e = decEst(pid, n), tx = field(e.at ? 'O que você sugere no lugar' : 'Sua sugestão', 'dc-sug', { tag: 'textarea', rows: '4', maxlength: '8000' }), ax = campoAnexo(null), q = el('div', 'dc-sug'); if (e.at) q.append(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`), el('p', 'corta', e.at.texto || e.at.link || (e.at.anexo || {}).nome || ''));
@@ -4295,7 +4312,6 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function decCartao(p, e, onde) {
     const pid = p.id, n = e.n, pg = onde === 'pag', c = el('article', 'dc ' + onde), h = el('div', 'dc-h'), a = el('div', 'dc-ac'), sug = e.at ? e.at.id : '', outra = () => openSug(pid, n); c.dataset.id = n.id;
     if (pg) c.appendChild(el('p', 'dc-st' + (e.k === 'sim' ? ' ok' : e.minha ? ' vez' : ''), decSit(pid, e))); h.appendChild(onde === 'chat' ? bot('dc-t', n.titulo, () => ir(alUrl(pid, n))) : el('h2', '', n.titulo)); c.appendChild(h);
-    if (onde === 'foco') { const q = docsDe(pid).mural.filter((m) => m.dec === n.id).length, b = bot('ic-btn dc-cv', '', () => ir(alUrl(pid, n)), IC2.conversa); b.setAttribute('aria-label', q ? `Abrir a conversa, ${q} ${q === 1 ? 'mensagem' : 'mensagens'}` : 'Conversar sobre isso'); $('span', b).remove(); if (q) b.appendChild(el('span', 'badge', String(q))); h.appendChild(b); }
     if (e.at) { const s = el('div', 'dc-sug'); s.appendChild(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`)); if (String(e.at.texto || '').trim()) s.appendChild(comLinks(pg ? '' : 'corta', e.at.texto)); if (e.at.link && urlOk(e.at.link)) s.appendChild(comLinks('', e.at.link)); if (e.at.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(e.at.anexo.url || '')) s.appendChild(anexoEl(e.at.anexo)); c.appendChild(s); }
     if (e.nao) c.appendChild(el('p', 'dc-mot', `${decQuem(pid, e.nao.autor)} reprovou${e.nao.texto ? ': ' + e.nao.texto : '.'}`));
     if (e.minha && e.k === 'espera') { a.classList.add('tres'); a.append(bot('btn', 'Aprovar', () => decResponde(pid, n.id, sug, 'sim')), bot('btn soft', 'Outra sugestão', outra), bot('btn soft', 'Reprovar', () => openReprova(pid, n, sug))); }
@@ -4304,7 +4320,10 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       ta.addEventListener('input', () => { alRasc[k] = ta.value; if (ta.value.trim()) alFoco[pid] = n.id; else delete alFoco[pid]; }); ta.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && matchMedia('(pointer: fine)').matches) { ev.preventDefault(); f.requestSubmit(); } }); if (document.activeElement && document.activeElement.id === 'dc-in' && document.activeElement.dataset.n === n.id) requestAnimationFrame(() => { if (ta.isConnected) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }); ta.dataset.n = n.id;
       f.addEventListener('submit', (ev) => { ev.preventDefault(); const t = ta.value.trim(); if (!t) { ta.focus(); return; } alRasc[k] = ''; ta.value = ''; ta.blur(); mandaSug(pid, n, t); }); c.appendChild(f);
     } else if (pg) { if (e.k === 'sim' && plPodeIr(pid)) { const o = plDaDec(e), f = plSaiu(pid, o[0]); a.appendChild(f ? bot('btn soft', f.n === 'Feita' ? 'Ver a tarefa feita' : f.n.startsWith('Meta') ? 'Ver a meta' : 'Ver a tarefa', f.abre) : bot('btn', 'Virar tarefa ou meta', () => plManda(pid, ...o))); } a.appendChild(bot('btn soft', e.k === 'sim' ? 'Mudar o combinado' : e.k === 'fim' ? 'Retomar' : e.at && e.at.autor === S.uid ? 'Mudar sugestão' : 'Outra sugestão', e.k === 'fim' && e.meu ? () => apagar(pid, 'caderno', e.meu.id) : outra)); }
-    if (a.childElementCount) c.appendChild(a); return c;
+    if (a.childElementCount) c.appendChild(a);
+    /* conversar antes de decidir: com nome, para ninguém precisar adivinhar o que é o balão */
+    if (onde === 'foco') { const q = docsDe(pid).mural.filter((m) => m.dec === n.id).length, o = osOutros(pid); if (q || o) c.appendChild(bot('link dc-cv', q ? `Ver a conversa (${q})` : `Conversar com ${o}`, () => { ir(alUrl(pid, n)); setTimeout(() => { const x = $('#dc-txt'); if (x) x.focus(); }, 120); }, IC2.conversa)); }
+    return c;
   }
   /* no alto do chat: o que falta decidir e o botão de propor */
   function decFaixa(p) {
