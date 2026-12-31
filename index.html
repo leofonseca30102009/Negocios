@@ -284,7 +284,8 @@ textarea.field { min-height: 44px; padding: 10px 12px; line-height: 1.45; resize
 .field { width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-c); border: 1px solid transparent; background: var(--fill); color: var(--fg); }
 .field:focus { outline: none; border-color: var(--accent); background: var(--panel); }
 .field::placeholder { color: var(--fg-3); }
-.form { display: grid; gap: 12px; }
+.form { display: grid; gap: 12px; } .form > *, .row2 > *, .rc { min-width: 0; } .form input.field { min-width: 0; max-width: 100%; }
+.rc { border-top: 1px solid var(--linha); } .rc + .rc { margin-top: -12px; } .rc > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; color: var(--tx-2); font-weight: 500; cursor: pointer; list-style: none; } .rc > summary::-webkit-details-marker { display: none; } .rc > summary:hover, .rc[open] > summary { color: var(--tx); } .rc > summary svg { flex: none; width: 17px; height: 17px; color: var(--tx-3); transition: transform .18s ease; } .rc[open] > summary svg { transform: rotate(90deg); } .rc > .form { padding: 2px 0 16px; } #app .dc-pl { justify-self: start; min-height: 40px; text-align: left; }
 .row { display: grid; gap: 6px; min-width: 0; }
 .row > label, .row > .lbl { font-size: 13px; font-weight: 600; color: var(--fg-2); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1400,6 +1401,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   const fecharSheet = () => { const c = $('#sheet-root .sheet-h .l'); if (c) c.click(); };
   function field(label, id, attrs = {}) { const r = el('div', 'row'); const l = el('label', '', label); l.htmlFor = id; const i = el(attrs.tag === 'textarea' ? 'textarea' : 'input', 'field'); i.id = id; Object.entries(attrs).forEach(([k, v]) => { if (k === 'value') i.value = v ?? ''; else if (k !== 'tag') i.setAttribute(k, v); }); r.append(l, i); return r; }
+  /* formulário curto: o que quase nunca se preenche fica recolhido, com o nome do que tem dentro. foca: leva ao campo mesmo se ele estiver recolhido */
+  function recolhe(rot, itens, aberto) { const d = el('details', 'rc'), r = el('summary'), c = el('div', 'form'); r.append(el('span', '', rot)); r.insertAdjacentHTML('beforeend', IC.dir); c.append(...itens.filter(Boolean)); d.append(r, c); d.open = !!aberto; return d; }
+  const foca = (i) => { const d = i.closest('details'); if (d) d.open = true; i.focus(); }, par = (...l) => { const r = el('div', 'row2'); r.append(...l); return r; };
   function segField(label, id, opts, val) {
     const r = el('div', 'row'); if (label) { const l = el('span', 'lbl', label); l.id = id + '-l'; r.appendChild(l); }
     const s = el('div', 'seg'); s.id = id; s.setAttribute('role', 'group'); if (label) s.setAttribute('aria-labelledby', id + '-l'); s.dataset.value = val ?? '';
@@ -1955,16 +1959,16 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const rm = el('button', 'btn danger sm', 'Apagar'); rm.type = 'button'; rm.addEventListener('click', () => pedeApagarSaber(it)); meus = el('div', 'acoes'); meus.append(ed, rm); }
     else { const nv = el('button', 'btn soft sm', 'Marcar como não visto'); nv.type = 'button'; nv.addEventListener('click', async () => { S.vistos = S.vistos.filter((v) => !(v.item_id === id && v.user_id === S.uid)); await S.sb.from('neg_saber_vistos').delete().match({ item_id: id, user_id: S.uid }); fecharSheet(); render(); }); acoes.appendChild(nv); if (podeApagarSaber(it)) { meus = el('div', 'acoes'); meus.appendChild(bot('btn danger sm', 'Apagar', () => pedeApagarSaber(it))); } else meus = el('p', 'sub', `Só ${nomeUser(it.autor)} pode editar ou apagar este item.`); }
     corpo.splice(2, 0, meus); corpo.push(acoes); // editar e apagar ficam no alto: num processo comprido, embaixo ninguém acha
-    const cw = el('div', 'sb-coms'); cw.id = 'sb-coms'; cw.dataset.item = id; corpo.push(el('p', 'lbl', 'Comentários'), cw);
+    const cw = el('div', 'sb-coms'); cw.id = 'sb-coms'; cw.dataset.item = id; const qc = comentsDe(id).length;
     const f = el('div', 'chat-f sb-cf'); const ta = el('textarea', 'field'); ta.id = 'sb-ctx'; ta.rows = 1; ta.maxLength = 2000; ta.placeholder = 'Comentar'; ta.setAttribute('aria-label', 'Comentário');
     const env = el('button', 'btn', 'Enviar'); env.type = 'button';
     env.addEventListener('click', async () => { const t = ta.value.trim(); if (!t) return; env.disabled = true; const { error } = await S.sb.from('neg_saber_coment').insert({ item_id: id, texto: t }); env.disabled = false; if (error) { toast('Não enviou'); return; } ta.value = ''; carregarSaber(); });
-    f.append(ta, env); corpo.push(f);
+    f.append(ta, env); corpo.push(recolhe(qc ? `Comentários (${qc})` : 'Comentar', [cw, f], qc));
     sheet(it.titulo, corpo, null); pintaComents(id); pintaEtapas(id);
   }
   function pintaComents(id) {
     const cw = $('#sb-coms'); if (!cw) return; const l = comentsDe(id);
-    if (!l.length) { cw.replaceChildren(el('p', 'sub', 'Nenhum comentário. Diga o que achou ou como dá para usar isso.')); return; }
+    if (!l.length) { cw.replaceChildren(); return; }
     cw.replaceChildren(...l.flatMap((c) => { const m = el('div', 'msg' + (c.autor === S.uid ? ' meu' : '')); if (c.autor !== S.uid) m.appendChild(el('p', 'msg-a', nomeUser(c.autor))); m.append(el('p', 'msg-t', c.texto), el('span', 'msg-h', `${dm(diaDe(c.criado_em))} ${hora(c.criado_em)}`));
       if (c.autor !== S.uid) return [m];
       const rm = el('button', 'btn danger sm sb-crm', 'Apagar comentário'); rm.type = 'button'; rm.hidden = true; rm.addEventListener('click', async () => { rm.disabled = true; const { error } = await S.sb.from('neg_saber_coment').delete().eq('id', c.id); if (error) { rm.disabled = false; toast('Não apagou. Confira a internet.'); return; } carregarSaber(); });
@@ -1994,12 +1998,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     corR.addEventListener('change', () => fotoR.repinta()); nome.addEventListener('input', () => fotoR.repinta());
     const faseR = segField('Fase do projeto', 'pj-fase', FASES.map((f) => [f, f]), p.fase || 'Ideia');
     const ocAtual = novo ? OPC_LIGA : ocultasDe(p.id);
-    const abasR = el('div', 'row'); abasR.appendChild(el('span', 'lbl', 'Abas deste projeto')); abasR.appendChild(el('p', 'sub', 'Desligue o que este projeto não usa. Os outros projetos não mudam e nada é apagado.'));
+    const abasR = el('div', 'row'); if (novo) abasR.appendChild(el('span', 'lbl', 'Abas deste projeto')); abasR.appendChild(el('p', 'sub', 'Desligue o que este projeto não usa. Os outros projetos não mudam e nada é apagado.'));
     const ab = el('div', 'chips abas-pj'); ab.id = 'pj-abas'; ab.setAttribute('role', 'group'); ab.setAttribute('aria-label', 'Abas deste projeto');
     SECOES.filter(([k]) => OPCIONAIS.includes(k)).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!ocAtual.includes(k))); b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))); ab.appendChild(b); });
     abasR.appendChild(ab);
     const leAbas = () => $$('#pj-abas button').filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => b.dataset.k);
-    sheet(novo ? 'Novo projeto' : 'Editar projeto', [nome, fotoR, corR, banR, desc, ...(novo ? [] : [faseR]), abasR, eu], async () => {
+    sheet(novo ? 'Novo projeto' : 'Editar projeto', novo ? [nome, desc, S.nome ? null : eu, recolhe('Foto, cor e abas', [fotoR, corR, banR, abasR, S.nome ? eu : null])] : [nome, faseR, desc, recolhe('Foto, cor e fundo da conversa', [fotoR, corR, banR]), recolhe('Abas deste projeto', [abasR])], async () => {
       const n = $('#pj-nome').value.trim(); if (!n) { toast('Dê um nome ao projeto'); $('#pj-nome').focus(); return false; }
       const cor = $('#pj-cor').dataset.value; const d = $('#pj-desc').value.trim(); const foto = $('#pj-foto').dataset.value || null; const banner = $('#pj-ban').dataset.value || null;
       if (novo) {
@@ -2168,7 +2172,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const ops = [...membrosDe(pid).map((m) => [m.user_id, m.user_id === S.uid ? 'Eu' : m.nome]), ['todos', 'Todos']];
     const rs = segField('Quem faz', 'tf-resp', ops.length > 4 ? ops.slice(0, 4) : ops, ops.some((o) => o[0] === t.resp) ? t.resp : S.uid);
     const pz = field('Dia', 'tf-prazo', { type: 'date', value: t.prazo && t.prazo > HOJE() ? t.prazo : HOJE(), min: HOJE() }); pz.appendChild(el('p', 'sub', 'No fim desse dia ela sai da lista.'));
-    const nt = field('Detalhes (opcional)', 'tf-notas', { tag: 'textarea', rows: '3', maxlength: '2000', value: t.notas || '' });
+    const nt = field('Detalhes', 'tf-notas', { tag: 'textarea', rows: '3', maxlength: '2000', value: t.notas || '' });
     // lista de verificação: um item por linha (ex.: um lead por linha no follow-up); marcar salva na hora
     let lista = (Array.isArray(t.lista) ? t.lista : []).map((x) => ({ id: x.id || novoId(), t: String(x.t || ''), feito: !!x.feito }));
     const salvaLista = () => { if (novo) return; const atual = docsDe(pid).tarefas.find((x) => x.id === t.id) || t; salvar(pid, 'tarefas', t.id, { ...limpo(atual), lista: lista.filter((x) => x.t.trim()) }, false); };
@@ -2196,11 +2200,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       novos.forEach((x) => lista.push({ id: novoId(), t: x.slice(0, 400), feito: false })); clNovo.value = ''; clPinta(); salvaLista();
     });
     const clAddBox = el('div', 'cl-add'); clAddBox.append(clNovo, clAdd);
-    clRow.append(el('span', 'lbl', 'Lista (opcional)'), clProg, clItens, clAddBox); clPinta();
+    clRow.append(el('span', 'lbl', 'Lista'), clProg, clItens, clAddBox); clPinta();
     let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar tarefa'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => { fecharSheet(); apagar(pid, 'tarefas', t.id); })); }
-    sheet(novo ? 'Nova tarefa' : 'Tarefa', [tit, st, rs, pz, clRow, nt], () => {
+    const cheio = [t.notas ? nt : null, lista.length ? clRow : null], falta = [t.notas ? null : nt, lista.length ? null : clRow].filter(Boolean);
+    sheet(novo ? 'Nova tarefa' : 'Tarefa', [tit, novo ? null : st, rs, pz, ...cheio, falta.length ? recolhe(falta.length > 1 ? 'Detalhes e lista' : falta[0] === nt ? 'Detalhes' : 'Lista', falta) : null], () => {
       const ti = $('#tf-tit').value.trim(); if (!ti) { toast('Escreva a tarefa'); $('#tf-tit').focus(); return false; }
-      const status = $('#tf-st').dataset.value || 'afazer'; const eraFeito = t.status === 'feito';
+      const status = novo ? t.status || 'afazer' : $('#tf-st').dataset.value || 'afazer'; const eraFeito = t.status === 'feito';
       const pend = clNovo.value.trim(); if (pend) { pend.split('\n').map((l) => l.replace(/^[\s\-•*☐□\[\]]+/, '').trim()).filter(Boolean).forEach((x) => { if (lista.length < 100) lista.push({ id: novoId(), t: x.slice(0, 400), feito: false }); }); clNovo.value = ''; }
       const d = { ...(novo ? (pre && pre.org ? { org: pre.org } : {}) : limpo(t)), titulo: ti, status, resp: $('#tf-resp').dataset.value || null, prazo: $('#tf-prazo').value || null, notas: $('#tf-notas').value.trim(), lista: lista.filter((x) => x.t.trim()) };
       if (status === 'feito' && !eraFeito) { d.feito_em = HOJE(); d.feito_por = S.uid; } if (status !== 'feito') { d.feito_em = null; d.feito_por = null; }
@@ -2239,12 +2244,11 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const novo = !c; c = c || { nome: '', plataforma: 'Meta Ads', objetivo: 'Aquecimento', status: 'Aquecendo', inicio: HOJE(), orcamento_dia: null, gasto: 0, resultados: 0, tipo_res: 'contatos', receita: null, diario: [] };
     const sel = (label, id, opts, val) => { const r = el('div', 'row'); const l = el('label', '', label); l.htmlFor = id; const s = el('select', 'field'); s.id = id; opts.forEach((o) => s.appendChild(new Option(o, o))); s.value = val; r.append(l, s); return r; };
     const nome = field('Nome da campanha', 'cp-nome', { maxlength: '80', value: c.nome, placeholder: 'Ex.: Aquecimento da conta' });
-    const r1 = el('div', 'row2'); r1.append(sel('Plataforma', 'cp-plat', PLAT, c.plataforma), sel('Objetivo', 'cp-obj', OBJ, c.objetivo));
-    const st = segField('Situação', 'cp-st', STC.map((s) => [s, s]), c.status);
-    const r2 = el('div', 'row2'); r2.append(field('Começou em', 'cp-ini', { type: 'date', value: c.inicio || '' }), field('Orçamento por dia (R$)', 'cp-orc', { inputmode: 'decimal', value: isNum(c.orcamento_dia) ? f2.format(c.orcamento_dia) : '', placeholder: '0,00' }));
-    const r3 = el('div', 'row2'); r3.append(field('Gasto total até agora (R$)', 'cp-gasto', { inputmode: 'decimal', value: isNum(c.gasto) ? f2.format(c.gasto) : '', placeholder: '0,00' }), field('Resultados', 'cp-res', { inputmode: 'numeric', value: isNum(c.resultados) ? String(c.resultados) : '', placeholder: '0' }));
-    const r4 = el('div', 'row2'); r4.append(sel('Resultado é', 'cp-tipo', ['contatos', 'leads', 'vendas', 'cliques', 'seguidores'], c.tipo_res || 'contatos'), field('Receita gerada (R$, opcional)', 'cp-rec', { inputmode: 'decimal', value: isNum(c.receita) ? f2.format(c.receita) : '', placeholder: '0,00' }));
-    const corpo = [nome, r1, st, r2, r3, r4];
+    const TR = { Leads: 'leads', Vendas: 'vendas', 'Tráfego': 'cliques', Reconhecimento: 'seguidores' }, r1 = par(sel('Plataforma', 'cp-plat', PLAT, c.plataforma), sel('Objetivo', 'cp-obj', OBJ, c.objetivo)), st = segField('Situação', 'cp-st', STC.map((x) => [x, x]), c.status);
+    const ini = field('Começou em', 'cp-ini', { type: 'date', value: c.inicio || '' }), orc = field('Orçamento por dia (R$)', 'cp-orc', { inputmode: 'decimal', value: isNum(c.orcamento_dia) ? f2.format(c.orcamento_dia) : '', placeholder: '0,00' }), rec = field('Receita gerada (R$)', 'cp-rec', { inputmode: 'decimal', value: isNum(c.receita) ? f2.format(c.receita) : '', placeholder: '0,00' });
+    const gas = field('Gasto até agora (R$)', 'cp-gasto', { inputmode: 'decimal', value: c.gasto ? f2.format(c.gasto) : '', placeholder: '0,00' }), res = field('Resultados', 'cp-res', { inputmode: 'numeric', value: c.resultados ? String(c.resultados) : '', placeholder: '0' }), tipo = sel('Resultado é', 'cp-tipo', ['contatos', 'leads', 'vendas', 'cliques', 'seguidores'], c.tipo_res || 'contatos'), nomeia = () => { const v = $('select', tipo).value; $('label', res).textContent = v.charAt(0).toUpperCase() + v.slice(1) + ' até agora'; };
+    let mexi = !novo; $('select', tipo).addEventListener('change', () => { mexi = true; nomeia(); }); $$('select', r1)[1].addEventListener('change', (e) => { if (!mexi) { $('select', tipo).value = TR[e.target.value] || 'contatos'; nomeia(); } }); nomeia();
+    const corpo = novo ? [nome, r1, orc, recolhe('Situação, início e números', [st, ini, par(gas, res), par(tipo, rec)])] : [st, par(gas, res)];
     let extra = null;
     if (!novo) {
       const di = el('div', 'row'); di.appendChild(el('span', 'lbl', 'Diário da campanha'));
@@ -2255,12 +2259,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       ab.addEventListener('click', () => { const tx = $('#cp-dtx').value.trim(); if (!tx) return; c.diario = [...(c.diario || []), { data: HOJE(), texto: tx, quem: S.uid }].slice(-200); $('#cp-dtx').value = ''; pinta(); salvar(pid, 'campanhas', c.id, { ...limpo(c) }, false); });
       di.append(add, ab, lista); pinta(); corpo.push(di);
       const cl = el('button', 'btn claude'); cl.type = 'button'; cl.innerHTML = IC.claude + '<span>Analisar esta campanha com o Claude</span>';
-      cl.addEventListener('click', () => pedirAoClaude(`Analise esta campanha de anúncios do meu projeto "${proj(pid).nome}" (${proj(pid).descricao || 'sem descrição'}). Hoje é ${HOJE()}. Dados (JSON):\n${JSON.stringify({ ...limpo(c), custo_por_resultado: custoPor(c) })}\n\nDiga se o desempenho está bom para esse objetivo e plataforma, o que pode estar errado, se vale continuar, pausar ou escalar, e 3 ajustes concretos (público, criativo, orçamento ou oferta). Se for aquecimento de conta, diga quantos dias faltam e o que observar. Seja direto, em português do Brasil.`));
+      corpo.push(recolhe('Nome, objetivo e orçamento', [nome, r1, par(ini, orc), par(tipo, rec)])); cl.addEventListener('click', () => pedirAoClaude(`Analise esta campanha de anúncios do meu projeto "${proj(pid).nome}" (${proj(pid).descricao || 'sem descrição'}). Hoje é ${HOJE()}. Dados (JSON):\n${JSON.stringify({ ...limpo(c), custo_por_resultado: custoPor(c) })}\n\nDiga se o desempenho está bom para esse objetivo e plataforma, o que pode estar errado, se vale continuar, pausar ou escalar, e 3 ajustes concretos (público, criativo, orçamento ou oferta). Se for aquecimento de conta, diga quantos dias faltam e o que observar. Seja direto, em português do Brasil.`));
       corpo.push(cl);
       extra = el('button', 'btn danger', 'Apagar campanha'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => { fecharSheet(); apagar(pid, 'campanhas', c.id); }));
     }
     sheet(novo ? 'Nova campanha' : c.nome || 'Campanha', corpo, () => {
-      const n = $('#cp-nome').value.trim(); if (!n) { toast('Dê um nome à campanha'); $('#cp-nome').focus(); return false; }
+      const n = $('#cp-nome').value.trim(); if (!n) { toast('Dê um nome à campanha'); foca($('#cp-nome')); return false; }
       const d = { ...(novo ? {} : limpo(c)), nome: n, plataforma: $('#cp-plat').value, objetivo: $('#cp-obj').value, status: $('#cp-st').dataset.value, inicio: $('#cp-ini').value || null, orcamento_dia: lerNum($('#cp-orc').value), gasto: lerNum($('#cp-gasto').value) || 0, resultados: Math.round(lerNum($('#cp-res').value) || 0), tipo_res: $('#cp-tipo').value, receita: lerNum($('#cp-rec').value), diario: c.diario || [] };
       salvar(pid, 'campanhas', novo ? novoId() : c.id, d, novo); return true;
     }, extra);
@@ -2454,7 +2458,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     mt.append(mc, el('p', 'vd-dica', `Com a entrada paga e o material completo, o cliente vai para Produção e vira a tarefa "Site de…" para ${quemNome(pid, cfg.producao) === 'Você' ? 'você' : quemNome(pid, cfg.producao)}, com prazo de ${plural(cfg.prazo, 'dia', 'dias')}.`));
     // pedido fora do pacote
     const ex = l.extra || {}; const souProd = cfg.producao === S.uid;
-    const xr = el('div', 'row'); xr.appendChild(el('span', 'lbl', 'Pedido fora do pacote'));
+    const xr = el('div', 'row'); 
     const xp = el('textarea', 'field'); xp.id = 'ld-xp'; xp.rows = 2; xp.maxLength = 600; xp.value = ex.pedido || ''; xp.placeholder = 'Ex.: quer agendamento online e uma aba de cardápio'; xp.setAttribute('aria-label', 'Pedido fora do pacote');
     const xv = field(souProd ? 'Seu preço para o pedido (R$)' : `Preço que ${quemNome(pid, cfg.producao)} deu (R$)`, 'ld-xv', { inputmode: 'decimal', value: isNum(ex.preco) ? f2.format(ex.preco) : '', placeholder: souProd ? '0,00' : 'Esperando o preço' });
     xr.append(xp);
@@ -2463,9 +2467,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     xr.appendChild(xv);
     const nt = field('Anotações', 'ld-nt', { tag: 'textarea', rows: '3', maxlength: '3000', value: l.notas || '', placeholder: 'O que o cliente quer, como acha clientes hoje, objeções…' });
     const hs = el('div', 'row');
-    if (!novo && (l.hist || []).length) { hs.appendChild(el('span', 'lbl', 'Histórico')); const ul = el('ul', 'vd-hist'); (l.hist || []).slice().reverse().forEach((h) => { const li = el('li'); li.append(el('small', '', `${dm(diaDe(h.em))} ${hora(h.em)}`), document.createTextNode(`${h.por === S.uid ? 'Você' : nomeDe(pid, h.por)}: ${h.t}`)); ul.appendChild(li); }); hs.appendChild(ul); }
+    if (!novo && (l.hist || []).length) { const ul = el('ul', 'vd-hist'); (l.hist || []).slice().reverse().forEach((h) => { const li = el('li'); li.append(el('small', '', `${dm(diaDe(h.em))} ${hora(h.em)}`), document.createTextNode(`${h.por === S.uid ? 'Você' : nomeDe(pid, h.por)}: ${h.t}`)); ul.appendChild(li); }); hs.appendChild(ul); }
     const pos = (k) => ETAPAS.findIndex((x) => x[0] === k);
-    const mostra = () => { const k = $('#ld-et').value; pg.hidden = pos(k) < pos('proposta') && !pago(l.entrada); mt.hidden = pos(k) < pos('fechado') || k === 'perdido'; };
+    const mostra = () => { const k = $('#ld-et').value; pg.hidden = pos(k) < pos('proposta') && !pago(l.entrada); mt.hidden = pos(k) < pos('fechado') || k === 'perdido'; if (k === 'proposta' || k === 'negociando') gVal.open = true; };
     ets.addEventListener('change', mostra);
     let extra = null;
     if (!novo) {
@@ -2479,11 +2483,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const del = el('button', 'btn danger', 'Apagar lead'); del.type = 'button'; del.addEventListener('click', () => confirmar(del, () => { fecharSheet(); apagar(pid, 'leads', l.id); })); extra.appendChild(del);
     }
     const nch = segField('Nicho do site', 'ld-nicho', NICHOS, l.nicho || pvNicho(l.segmento) || '');
-    sheet(l.nome, [nome, r1, nch, r2, et, rs, st, prt.el, fot.el, r3, pk, r4, pg, mt, xr, nt, hs], async () => {
-      const n = $('#ld-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#ld-nome').focus(); return false; }
-      const site = linkOk($('#ld-site').value); if (site === null) { toast('Esse link do site não parece certo'); $('#ld-site').focus(); return false; }
+    const gSite = recolhe('Site, print e fotos', [st, prt.el, fot.el]), gVal = recolhe('Pacote e valor', [pk, r4]);
+    sheet(l.nome, [et, rs, pg, mt, nt, recolhe('Dados do cliente', [nome, nch, r1, r2]), gSite, gVal, recolhe('Próximo passo', [r3], !!l.prox), recolhe('Pedido fora do pacote', [xr], !!ex.pedido), hs.childElementCount ? recolhe('Histórico', [hs]) : null], async () => {
+      const n = $('#ld-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); foca($('#ld-nome')); return false; }
+      const site = linkOk($('#ld-site').value); if (site === null) { toast('Esse link do site não parece certo'); foca($('#ld-site')); return false; }
       if (fot.ocupado() || prt.ocupado()) { toast('Espere terminar de enviar'); return false; }
-      if ($('#ld-et').value === 'pronto' && l.etapa !== 'pronto' && !(site && prt.get())) { toast('Para "Site pronto", coloque o link e o print do site'); return false; }
+      if ($('#ld-et').value === 'pronto' && l.etapa !== 'pronto' && !(site && prt.get())) { gSite.open = true; gSite.scrollIntoView({ block: 'center' }); toast('Para "Site pronto", coloque o link e o print do site'); return false; }
       const etapa = $('#ld-et').value; const hoje = HOJE();
       const ev = lerNum($('#ld-ev').value), ee = $('#ld-ee').value, fv = lerNum($('#ld-fv').value), fe = $('#ld-fe').value;
       const mat = {}; $$('#ld-mat button').forEach((b) => { if (b.getAttribute('aria-pressed') === 'true') mat[b.dataset.k] = true; });
@@ -2506,7 +2511,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       if (d.etapa !== etapa) toast(`${n}: ${ETQ[d.etapa]}`); return true;
     }, extra);
     mostra();
-    if (foco) setTimeout(() => { const f = $('#' + foco); if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); } }, 280);
+    if (foco) setTimeout(() => { const f = $('#' + foco); if (f) { const g = f.closest('details'); if (g) g.open = true; f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); } }, 280);
   }
   // fotos e arquivos do cliente (logo, fotos, cardápio...): campo reaproveitado no cadastro e na ficha
   function campoFotos(ini, titulo) {
@@ -2562,8 +2567,8 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function openNovoLead(p) {
     const pid = p.id; const cfg = cfgVendas(p); const ms = membrosDe(pid);
     const nome = field('Nome do negócio', 'nl-nome', { maxlength: '80', placeholder: 'Ex.: Clínica Ana Nutri' });
-    const r1 = el('div', 'row2'); r1.append(field('Ramo', 'nl-seg', { maxlength: '60', placeholder: 'Ex.: Nutricionista' }), field('Cidade', 'nl-cid', { maxlength: '60' }));
-    const r2 = el('div', 'row2'); r2.append(field('WhatsApp', 'nl-wa', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999' }), field('Instagram', 'nl-ig', { maxlength: '60', placeholder: '@perfil' }));
+    const ramo = field('Qual ramo', 'nl-seg', { maxlength: '60', placeholder: 'Ex.: Nutricionista' }); ramo.hidden = true;
+    const r2 = par(field('WhatsApp', 'nl-wa', { inputmode: 'tel', maxlength: '30', placeholder: '(11) 99999-9999' }), field('Cidade', 'nl-cid', { maxlength: '60' })), ig = field('Instagram', 'nl-ig', { maxlength: '60', placeholder: '@perfil' });
     const qr = field('O que o cliente quer no site', 'nl-quer', { tag: 'textarea', rows: '3', maxlength: '3000', placeholder: 'Ex.: mostrar os serviços, fotos do espaço e um botão de WhatsApp. Cores da logo.' });
     const fot = campoFotos([], 'Fotos e logo do cliente');
     const outro = (ms.find((m) => m.user_id !== cfg.producao) || {}).user_id;
@@ -2571,14 +2576,14 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const rs = segField('Quem mostra o site ao cliente', 'nl-resp', ops, S.uid !== cfg.producao ? S.uid : outro || S.uid);
     const prod = quemNome(pid, cfg.producao);
     const dica = el('p', 'vd-dica', `Ao salvar, ${prod === 'Você' ? 'você recebe' : prod + ' recebe'} a tarefa de fazer o site de amostra em até ${plural(cfg.prazo, 'dia', 'dias')}.`);
-    const nch = segField('Nicho do site', 'nl-nicho', NICHOS, '');
-    sheet('Novo lead', [nome, r1, nch, r2, qr, fot.el, rs, dica], async () => {
+    const nch = segField('Nicho do site', 'nl-nicho', NICHOS, ''); $('.seg', nch).addEventListener('change', (e) => { ramo.hidden = e.target.dataset.value !== 'outro'; });
+    sheet('Novo lead', [nome, nch, ramo, r2, qr, recolhe('Instagram, fotos e quem mostra o site', [ig, fot.el, rs]), dica], async () => {
       const n = $('#nl-nome').value.trim(); if (!n) { toast('Escreva o nome do negócio'); $('#nl-nome').focus(); return false; }
       if (docsDe(pid).leads.some((x) => String(x.nome || '').trim().toLowerCase() === n.toLowerCase())) { toast(`"${n}" já está cadastrado`); return false; }
       if (!$('#nl-nicho').dataset.value) { toast('Escolha o nicho do site'); return false; }
       if (fot.ocupado()) { toast('Espere terminar de enviar'); return false; }
       const hoje = HOJE();
-      const d = { nome: n, segmento: $('#nl-seg').value.trim(), nicho: $('#nl-nicho').dataset.value, cidade: $('#nl-cid').value.trim(), whats: $('#nl-wa').value.trim(), insta: $('#nl-ig').value.trim(), notas: $('#nl-quer').value.trim(), anexos: fot.get(),
+      const nic = $('#nl-nicho').dataset.value, d = { nome: n, segmento: nic === 'outro' ? $('#nl-seg').value.trim() : (NICHOS.find((x) => x[0] === nic) || [])[1] || '', nicho: nic, cidade: $('#nl-cid').value.trim(), whats: $('#nl-wa').value.trim(), insta: $('#nl-ig').value.trim(), notas: $('#nl-quer').value.trim(), anexos: fot.get(),
         etapa: 'site', resp: $('#nl-resp').dataset.value || S.uid, pacote: '', valor: null, manut: false, material: {}, datas: { site: hoje }, hist: [{ em: new Date().toISOString(), por: S.uid, t: 'Lead cadastrado: fazer o site de amostra' }] };
       const ef = aplicaRegras(p, null, d, () => {});
       await salvar(pid, 'leads', novoId(), d, true); ef.forEach((f) => f()); toast(`${n}: ${prod === 'Você' ? 'você faz' : prod + ' faz'} o site`); return true;
@@ -3244,8 +3249,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   function openNumeros(p, ym) {
     const cfg = cfgMetricas(p.id); const reg = docsDe(p.id).metricas.find((x) => x.id === ym) || {}; const v = reg.v || {};
-    const g = el('div', 'row2'); cfg.forEach((m) => g.appendChild(field(m.nome + (m.tipo === 'R$' ? ' (R$)' : ''), 'mx-' + m.id, { inputmode: m.tipo === 'R$' ? 'decimal' : 'numeric', value: isNum(v[m.id]) ? (m.tipo === 'R$' ? f2.format(v[m.id]) : String(v[m.id])) : '', placeholder: m.tipo === 'R$' ? '0,00' : '0' })));
-    sheet('Números de ' + monthName(ym), [g], () => {
+    const vd = ocultasDe(p.id).includes('vendas') ? {} : { fat: vgEntrou(p, ym), nov: vgFechou(p, ym) }, veio = cfg.filter((m) => !isNum(v[m.id]) && vd[m.id] > 0), val = (m) => (isNum(v[m.id]) ? v[m.id] : vd[m.id] > 0 ? vd[m.id] : null);
+    const g = el('div', 'row2'); cfg.forEach((m) => g.appendChild(field(m.nome + (m.tipo === 'R$' ? ' (R$)' : ''), 'mx-' + m.id, { inputmode: m.tipo === 'R$' ? 'decimal' : 'numeric', value: isNum(val(m)) ? (m.tipo === 'R$' ? f2.format(val(m)) : String(val(m))) : '', placeholder: m.tipo === 'R$' ? '0,00' : '0' })));
+    sheet('Números de ' + monthName(ym), [veio.length ? el('p', 'sub', `${veio.map((m) => m.nome).join(' e ')} ${veio.length > 1 ? 'vieram' : 'veio'} da aba Vendas. Confira antes de salvar.`) : null, g], () => {
       const nv = {}; cfg.forEach((m) => { const x = lerNum($('#mx-' + m.id).value); if (x !== null) nv[m.id] = m.tipo === 'R$' ? Math.round(x * 100) / 100 : Math.round(x); });
       salvar(p.id, 'metricas', ym, { v: nv, por: S.uid }, !reg.id); return true;
     });
@@ -3279,21 +3285,24 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (metaPct(m) >= 1) return 'Meta batida'; const n = (v) => fmtMeta(v, ehRS(m.unidade) ? m.unidade : ''), a = metaAno(m), f = m.alvo - (m.atual || 0), fim = m.prazo || `${a}-12-31`, hj = HOJE(), ini = hj > `${a}-01-01` ? hj : `${a}-01-01`, fa = f === 1 ? 'Falta' : 'Faltam';
     if (fim < hj) return `${f === 1 ? 'Faltou' : 'Faltaram'} ${n(f)}`; const ms = (+fim.slice(0, 4) - +ini.slice(0, 4)) * 12 + +fim.slice(5, 7) - +ini.slice(5, 7) + 1; return `${fa} ${n(f)}${m.prazo ? ' até ' + dm(m.prazo) : ''}${ms > 1 && f / ms >= 1 ? `, cerca de ${n(Math.ceil(f / ms))} por mês` : ''}`;
   }
+  /* "Fechar 50 sites" já diz o alvo e o que conta. Não vale para prazo (em 30 dias), ano, porcentagem nem ritmo (3 por semana) */
+  const mtLe = (tx) => { for (const m of String(tx).matchAll(/(R\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(,\d{1,2})?(\s*mil(?![a-zà-ÿ]))?(\s*%)?(?:\s+(?:de\s+)?([a-zà-ÿ]+))?(\s*(?:\/|por\s+|ao\s+|a\s+cada\s+)(?:dia|semana|m[eê]s))?/gi)) { const u = (m[6] || '').toLowerCase(), v = +(m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')) * (m[4] ? 1000 : 1), rs = !!m[1] || u === 'reais'; if (!v || m[5] || m[7] || /^(dias?|semanas?|m[eê]s|meses|anos?|horas?|minutos?|por|ao)$/.test(u) || (!rs && !m[4] && v > 1999 && v < 2100)) continue; return { alvo: v, un: rs ? 'R$' : u.length > 2 && !/^(em|at[eé]|para|com|nos?|nas?|que|ainda|neste|este|todos?)$/.test(u) ? u.slice(0, 20) : '' }; } return null; };
   function openMeta(pid, g, pre) {
     const novo = !g, h = +HOJE().slice(0, 4), ini = novo ? mtVe(pid) : metaAno(g); g = g || { titulo: '', alvo: null, atual: 0, unidade: '', prazo: '', ...pre };
-    const tit = field('Meta', 'mt-tit', { maxlength: '100', value: g.titulo, placeholder: 'Ex.: Fechar 50 sites' });
+    const tit = field(novo ? `Meta de ${ini}` : 'Meta', 'mt-tit', { maxlength: '100', value: g.titulo, placeholder: 'Ex.: Fechar 50 sites' });
     const sg = segField('Ano', 'mt-qual', [...new Set([h, h + 1, ini])].sort().map((a) => [String(a), String(a)]), String(ini));
-    const r = el('div', 'row2'); r.append(field('Alvo em número (opcional)', 'mt-alvo', { inputmode: 'decimal', value: isNum(g.alvo) ? String(g.alvo) : '', placeholder: 'Ex.: 50' }), field('Já temos', 'mt-atual', { inputmode: 'decimal', value: String(g.atual || 0) }));
-    const r2 = el('div', 'row2'); r2.append(field('O que conta (opcional)', 'mt-un', { maxlength: '20', value: g.unidade || '', placeholder: 'sites, clientes, R$' }), field('Até quando (opcional)', 'mt-prazo', { type: 'date', value: g.prazo || '' }));
-    const dica = el('p', 'sub', 'Sem número, é só marcar quando conseguir.'), mostra = () => { const v = lerNum($('#mt-alvo').value); dica.hidden = isNum(v) && v > 0; };
+    const r = el('div', 'row2'); r.append(field('Alvo em número', 'mt-alvo', { inputmode: 'decimal', value: isNum(g.alvo) ? String(g.alvo) : '', placeholder: 'Ex.: 50' }), field('Já temos', 'mt-atual', { inputmode: 'decimal', value: String(g.atual || 0) }));
+    const r2 = el('div', 'row2'); r2.append(field('O que conta', 'mt-un', { maxlength: '20', value: g.unidade || '', placeholder: 'sites, clientes, R$' }), field('Até quando', 'mt-prazo', { type: 'date', value: g.prazo || '' }));
+    const dica = el('p', 'sub', 'Sem número, é só marcar quando conseguir.'), mostra = () => { const v = lerNum($('#mt-alvo').value), tem = isNum(v) && v > 0, un = $('#mt-un').value.trim(); dica.textContent = tem ? `Vai contar até ${ehRS(un) ? fmtMeta(v, un) : `${f0.format(v)}${un ? ' ' + un : ''}`}.` : 'Sem número, é só marcar quando conseguir.'; dica.hidden = tem && !novo; };
     let extra = null; if (!novo) { extra = el('button', 'btn danger', 'Apagar meta'); extra.type = 'button'; extra.addEventListener('click', () => confirmar(extra, () => { fecharSheet(); apagar(pid, 'metas', g.id); })); }
-    sheet(novo ? 'Nova meta' : 'Meta', [tit, sg, r, dica, r2], () => {
-      const ti = $('#mt-tit').value.trim(), at = $('#mt-alvo').value.trim(), alvo = at ? lerNum(at) : null, prazo = $('#mt-prazo').value || null; if (!ti) { toast('Escreva a meta'); $('#mt-tit').focus(); return false; } if (at && (!isNum(alvo) || alvo <= 0)) { toast('O alvo precisa ser maior que zero'); $('#mt-alvo').focus(); return false; }
-      const ano = +$('#mt-qual').dataset.value; if (prazo && +prazo.slice(0, 4) !== ano) { toast(`Escolha uma data de ${ano}`); $('#mt-prazo').focus(); return false; } mtAno = { pid, a: ano };
+    sheet(novo ? 'Nova meta' : 'Meta', novo ? [tit, dica, recolhe('Número, prazo e ano', [r, r2, sg])] : [tit, r, dica, recolhe('O que conta, prazo e ano', [r2, sg])], () => {
+      const ti = $('#mt-tit').value.trim(), at = $('#mt-alvo').value.trim(), alvo = at ? lerNum(at) : null, prazo = $('#mt-prazo').value || null; if (!ti) { toast('Escreva a meta'); $('#mt-tit').focus(); return false; } if (at && (!isNum(alvo) || alvo <= 0)) { toast('O alvo precisa ser maior que zero'); foca($('#mt-alvo')); return false; }
+      const ano = +$('#mt-qual').dataset.value; if (prazo && +prazo.slice(0, 4) !== ano) { toast(`Escolha uma data de ${ano}`); foca($('#mt-prazo')); return false; } mtAno = { pid, a: ano };
       salvar(pid, 'metas', novo ? novoId() : g.id, { ...(novo ? (pre && pre.org ? { org: pre.org } : {}) : limpo(g)), titulo: ti, ano, alvo, atual: Math.max(0, lerNum($('#mt-atual').value) || 0), unidade: $('#mt-un').value.trim(), prazo }, novo); return true;
     }, extra);
     /* a data e o ano andam juntos: mudar um acerta o outro */
-    $('#mt-alvo').addEventListener('input', mostra); mostra(); const seg = $('#mt-qual'), dt = $('#mt-prazo');
+    let meu = false; const leTit = () => { if (!novo || meu) return; const x = mtLe($('#mt-tit').value); $('#mt-alvo').value = x ? String(x.alvo).replace('.', ',') : ''; $('#mt-un').value = x ? x.un : ''; mostra(); };
+    ['mt-alvo', 'mt-un'].forEach((k) => $('#' + k).addEventListener('input', () => { meu = true; mostra(); })); $('#mt-tit').addEventListener('input', leTit); mostra(); leTit(); if (novo) $('#mt-qual').addEventListener('change', () => { $('label', tit).textContent = `Meta de ${$('#mt-qual').dataset.value}`; }); const seg = $('#mt-qual'), dt = $('#mt-prazo');
     dt.addEventListener('blur', () => { const b = dt.value && $(`button[data-v="${dt.value.slice(0, 4)}"]`, seg); if (b && b.dataset.v !== seg.dataset.value) b.click(); }); seg.addEventListener('change', () => { if (dt.value && dt.value.slice(0, 4) !== seg.dataset.value) dt.value = ''; });
   }
   function secMetas(p) {
@@ -3335,8 +3344,8 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const ofMexe = (pid, id, d) => { const n = docsDe(pid).caderno.find((x) => x.id === id); if (!n) { toast('Este item já foi apagado'); return null; } return salvar(pid, 'caderno', id, { ...limpo(n), ...(typeof d === 'function' ? d(n) : d) }, false); };
   const ofMexeEt = (pid, id, k, d) => ofMexe(pid, id, (n) => ({ funil: { ...(n.funil || {}), [k]: { ...ofEt(n, k), ...d } } }));
   /* lê os campos da janela. Vazio volta null (ou ''), e undefined quer dizer que precisa corrigir. "1.500" é mil e quinhentos */
-  const ofLe = (id, oque, inteiro) => { const i = $('#' + id), t = i.value.trim(); if (!t) return null; const v = lerNum(/^\D*\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); if (isNum(v) && v >= 0 && (!inteiro || Number.isInteger(v))) return v; toast('Confira ' + oque); i.focus(); return undefined; };
-  const ofLink = (id) => { const i = $('#' + id); let u = i.value.trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; if (!/\s/.test(u) && urlOk(u) && new URL(u).hostname.includes('.')) return u; toast('Confira o link'); i.focus(); return undefined; };
+  const ofLe = (id, oque, inteiro) => { const i = $('#' + id), t = i.value.trim(); if (!t) return null; const v = lerNum(/^\D*\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); if (isNum(v) && v >= 0 && (!inteiro || Number.isInteger(v))) return v; toast('Confira ' + oque); foca(i); return undefined; };
+  const ofLink = (id) => { const i = $('#' + id); let u = i.value.trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; if (!/\s/.test(u) && urlOk(u) && new URL(u).hostname.includes('.')) return u; toast('Confira o link'); foca(i); return undefined; };
   const ofCampoLink = (rot, id, v, ph) => field(rot, id, { inputmode: 'url', autocapitalize: 'off', autocomplete: 'off', maxlength: '600', value: v || '', placeholder: ph || 'Cole o link' });
   const ofSel = (rot, ops, v, fn) => { const s = el('select', 'of-st'); s.setAttribute('aria-label', rot); ops.forEach(([k, t]) => s.appendChild(new Option(t, k))); s.value = ops.some((x) => x[0] === v) ? v : ops[0][0]; s.dataset.v = s.value; s.addEventListener('change', () => fn(s.value)); return s; };
   const ofVai = (u, rot) => { const a = el('a', 'ic-btn of-lk'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.innerHTML = IC.link; a.title = 'Abrir o link'; a.setAttribute('aria-label', rot); return a; };
@@ -3344,15 +3353,15 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const ofBtTira = (txt, fn) => { const b = el('button', 'btn danger', txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
   function openOferta(pid, o, foco) {
-    const v = o || { fase: 'Estudo' }, r = el('div', 'row2'); r.append(ctSelR('Fase', 'of-fase', OF_FASES.map((f) => [f, f]), v.fase), field('Preço', 'of-preco', { inputmode: 'decimal', maxlength: '14', value: ofTxt(v.preco), placeholder: 'Ex.: 27,90' }));
-    sheet(o ? 'Oferta' : 'Nova oferta', [field('Nome', 'of-nome', { maxlength: '80', value: v.titulo || '', placeholder: 'Ex.: Planilha de cardápio' }), r, field('Próxima ação', 'of-prox', { maxlength: '200', value: v.prox || '', placeholder: 'Ex.: gravar 3 criativos' }), field('Promessa', 'of-prom', { tag: 'textarea', rows: '2', maxlength: '400', value: v.promessa || '', placeholder: 'O que a pessoa consegue com isso' }), field('Público', 'of-pub', { maxlength: '200', value: v.publico || '', placeholder: 'Para quem é' }), ofCampoLink('Link da Utmify', 'of-utm', v.utmify, 'Cole o link do seu painel')], () => {
+    const v = o || { fase: 'Estudo' }, fase = ctSelR('Fase', 'of-fase', OF_FASES.map((f) => [f, f]), v.fase), preco = field('Preço', 'of-preco', { inputmode: 'decimal', maxlength: '14', value: ofTxt(v.preco), placeholder: 'Ex.: 27,90' });
+    sheet(o ? 'Oferta' : 'Nova oferta', [field('Nome', 'of-nome', { maxlength: '80', value: v.titulo || '', placeholder: 'Ex.: Planilha de cardápio' }), par(fase, preco), field('Próxima ação', 'of-prox', { maxlength: '200', value: v.prox || '', placeholder: 'Ex.: gravar 3 criativos' }), recolhe('Promessa, público e Utmify', [field('Promessa', 'of-prom', { tag: 'textarea', rows: '2', maxlength: '400', value: v.promessa || '', placeholder: 'O que a pessoa consegue com isso' }), field('Público', 'of-pub', { maxlength: '200', value: v.publico || '', placeholder: 'Para quem é' }), ofCampoLink('Link da Utmify', 'of-utm', v.utmify, 'Cole o link do seu painel')], v.promessa || v.publico)], () => {
       const titulo = $('#of-nome').value.trim(); if (!titulo) { toast('Dê um nome à oferta'); $('#of-nome').focus(); return false; } const preco = ofLe('of-preco', 'o preço'); if (preco === undefined) return false; const utmify = ofLink('of-utm'); if (utmify === undefined) return false;
       const d = { titulo, fase: $('#of-fase').value, preco, prox: $('#of-prox').value.trim(), promessa: $('#of-prom').value.trim(), publico: $('#of-pub').value.trim(), utmify };
       if (o) ofMexe(pid, o.id, d); else { const id = novoId(); salvar(pid, 'caderno', id, { tipo: 'oferta', plano: 1, ...d, funil: {} }, true); ir(`#/p/${pid}/oferta/${id}`); } return true;
     }, o && ofBtTira('Apagar oferta', () => {
       const t = ofDe(pid, 'oferta-teste', o.id), f = ofDe(pid, 'oferta-ref', o.id), j = [t.length && ofN(t.length, 'teste', 'testes'), f.length && ofN(f.length, 'referência', 'referências')].filter(Boolean).join(' e ');
       certeza('Apagar a oferta', o.titulo, `Sai daqui para todos do projeto${j ? `, junto com ${j}` : ''}.`, () => { fecharSheet(); gravaJunto(pid, [o, ...t, ...f].map((x) => ({ col: 'caderno', id: x.id, data: { ...limpo(x), apagado: true } }))); }, 'Apagar');
-    })); if (foco) setTimeout(() => { const i = $('#' + foco); if (i) i.focus(); }, 80);
+    })); if (foco) setTimeout(() => { const i = $('#' + foco); if (i) foca(i); }, 80);
   }
   const openProx = (pid, o) => sheet('Próxima ação', [field('O que fazer agora', 'ox-tx', { maxlength: '200', value: o.prox || '', placeholder: 'Ex.: gravar 3 criativos' })], () => { ofMexe(pid, o.id, { prox: $('#ox-tx').value.trim() }); return true; });
   function openEtapaOf(pid, o, k) {
@@ -3363,10 +3372,10 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     });
   }
   function openTeste(pid, of, t) {
-    const v = t || { data: HOJE(), criativos: [] }, r = el('div', 'row2'), cx = el('div', 'row'), ls = el('div', 'of-ed'); r.append(field('Data', 'ot-data', { type: 'date', value: v.data || '' }), field('Verba máxima', 'ot-verba', { inputmode: 'decimal', maxlength: '14', value: ofTxt(v.verba), placeholder: 'Ex.: 150' }));
+    const v = t || { data: HOJE(), criativos: [] }, cx = el('div', 'row'), ls = el('div', 'of-ed'); const dataR = field('Data', 'ot-data', { type: 'date', value: v.data || '' }), verbaR = field('Verba máxima', 'ot-verba', { inputmode: 'decimal', maxlength: '14', value: ofTxt(v.verba), placeholder: 'Ex.: 150' });
     const linha = (c) => { const x = el('div', 'of-ed-l'), a = el('input', 'field'), b = el('input', 'field'); x.dataset.id = c.id; a.value = c.nome || ''; b.value = c.angulo || ''; a.maxLength = b.maxLength = 80; a.placeholder = 'Criativo'; b.placeholder = 'Ângulo'; a.setAttribute('aria-label', 'Nome do criativo'); b.setAttribute('aria-label', 'Ângulo do criativo'); x.append(a, b, btLixo(c.nome || 'criativo', () => x.remove())); return x; };
     ((v.criativos || []).length ? v.criativos : [{ id: novoId() }]).forEach((c) => ls.appendChild(linha(c))); cx.append(el('span', 'lbl', 'Criativos'), ls, bot('btn soft sm of-mais', 'Adicionar criativo', () => { const x = linha({ id: novoId() }); ls.appendChild(x); $('input', x).focus(); }, IC.mais));
-    sheet(t ? 'Teste' : 'Novo teste', [field('Estrutura', 'ot-est', { maxlength: '60', value: v.estrutura || '', placeholder: 'Ex.: 1-3-1 ABO' }), r, field('O que mudou', 'ot-mudou', { tag: 'textarea', rows: '2', maxlength: '400', value: v.mudou || '', placeholder: 'Ex.: nova primeira cena, mesma página' }), cx], () => {
+    sheet(t ? 'Teste' : 'Novo teste', [par(field('Estrutura', 'ot-est', { maxlength: '60', value: v.estrutura || '', placeholder: 'Ex.: 1-3-1 ABO' }), verbaR), cx, recolhe('Data e o que mudou', [dataR, field('O que mudou', 'ot-mudou', { tag: 'textarea', rows: '2', maxlength: '400', value: v.mudou || '', placeholder: 'Ex.: nova primeira cena, mesma página' })], v.mudou)], () => {
       const verba = ofLe('ot-verba', 'a verba'); if (verba === undefined) return false; const cr = $$('.of-ed-l', ls).map((x) => { const [a, b] = $$('input', x); return { id: x.dataset.id, nome: a.value.trim(), angulo: b.value.trim() }; }).filter((c) => c.nome || c.angulo);
       /* o status do criativo muda no cartão, então vale o que estiver lá agora */
       const d = (n) => ({ estrutura: $('#ot-est').value.trim(), data: $('#ot-data').value || HOJE(), verba, mudou: $('#ot-mudou').value.trim(), criativos: cr.map((c) => ({ ...c, st: ((n.criativos || []).find((y) => y.id === c.id) || { st: 'rodando' }).st })) });
@@ -3383,7 +3392,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   function openRef(pid, of, x) {
     const v = x || {}, r = el('div', 'row2'); r.append(field('Preço', 'or-preco', { inputmode: 'decimal', maxlength: '14', value: ofTxt(v.preco), placeholder: 'Ex.: 37' }), field('Ângulo', 'or-ang', { maxlength: '80', value: v.angulo || '', placeholder: 'Ex.: economia' }));
-    sheet(x ? 'Referência' : 'Nova referência', [field('Nome', 'or-nome', { maxlength: '80', value: v.titulo || '', placeholder: 'Nome da oferta que você achou' }), ofCampoLink('Link', 'or-link', v.link, 'Página ou anúncio'), r, field('Promessa', 'or-prom', { tag: 'textarea', rows: '2', maxlength: '400', value: v.promessa || '' }), field('O que dá para fazer melhor', 'or-melhor', { tag: 'textarea', rows: '2', maxlength: '600', value: v.melhor || '' })], () => {
+    sheet(x ? 'Referência' : 'Nova referência', [field('Nome', 'or-nome', { maxlength: '80', value: v.titulo || '', placeholder: 'Nome da oferta que você achou' }), ofCampoLink('Link', 'or-link', v.link, 'Página ou anúncio'), field('O que dá para fazer melhor', 'or-melhor', { tag: 'textarea', rows: '2', maxlength: '600', value: v.melhor || '' }), recolhe('Preço, ângulo e promessa', [r, field('Promessa', 'or-prom', { tag: 'textarea', rows: '2', maxlength: '400', value: v.promessa || '' })], isNum(v.preco) || v.angulo || v.promessa)], () => {
       const preco = ofLe('or-preco', 'o preço'); if (preco === undefined) return false; const link = ofLink('or-link'); if (link === undefined) return false; const promessa = $('#or-prom').value.trim(), titulo = $('#or-nome').value.trim() || (link ? new URL(link).hostname.replace(/^www\./, '') : promessa.slice(0, 60)); if (!titulo) { toast('Escreva o nome ou cole o link'); $('#or-nome').focus(); return false; }
       const d = { titulo, link, preco, promessa, angulo: $('#or-ang').value.trim(), melhor: $('#or-melhor').value.trim() }; if (x) ofMexe(pid, x.id, d); else { ofVe = 'refs'; salvar(pid, 'caderno', novoId(), { tipo: 'oferta-ref', plano: 1, of, ...d }, true); } return true;
     }, x && ofBtTira('Apagar referência', () => ofTira(pid, x, 'Apagar a referência', x.titulo)));
@@ -4193,17 +4202,17 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const tx = field('Texto', 'al-texto', { tag: 'textarea', rows: '9', maxlength: String(AL_MAX), value: n.texto || '', placeholder: rot ? 'Cole o roteiro inteiro aqui.' : 'O que vale a pena guardar.' }); const dica = el('p', 'sub'); tx.appendChild(dica);
     const ve = () => { const v = $('textarea', tx).value; if ($('.seg', tp).dataset.value !== 'roteiro') { dica.textContent = ''; return; } const s = alPartes(v); dica.textContent = v.length >= AL_MAX ? 'O texto chegou no limite. Divida em dois roteiros.' : s ? `Separei em ${s.partes.length} vídeos: ${s.partes.slice(0, 3).map((q) => q.t).join(', ')}${s.partes.length > 3 ? '...' : '.'}` : rotOn ? 'Pode colar do jeito que veio. Depois de salvar, o Claude separa os vídeos.' : 'Para separar sozinho, comece cada vídeo com "Vídeo 1", "Vídeo 2" ou "1.", "2.".'; };
     $('textarea', tx).addEventListener('input', ve); tp.addEventListener('change', ve); tp.addEventListener('click', () => setTimeout(ve, 0));
-    const lk = field('Link (opcional)', 'al-link', { type: 'url', maxlength: '500', value: n.link || '', placeholder: 'https://' });
+    const lk = n.link ? field('Link', 'al-link', { type: 'url', maxlength: '500', value: n.link, placeholder: 'https://' }) : null;
     const ax = campoAnexo(n.anexo);
     const ms = membrosDe(pid); const qm = ms.length > 1 && (rot || n.com) ? segField('Esperando resposta de', 'al-com', [['', 'Ninguém'], ...ms.slice(0, 3).map((m) => [m.user_id, m.user_id === S.uid ? 'Mim' : m.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || '') : null;
     let ex = null; if (!novo) { ex = el('button', 'btn danger', 'Apagar'); ex.type = 'button'; ex.addEventListener('click', () => ctApaga(pid, n)); } const gq = rotOn && rot ? segField('Grupo', 'al-gr', CT_GR, n.gr || ctVe(pid)) : null;
     sheet(rot ? (novo ? 'Colar roteiro' : 'Editar roteiro') : novo ? 'Nova anotação' : 'Editar anotação', [tp, gq, ti, tx, lk, ax.el, qm], () => {
-      const texto = $('#al-texto').value.trim(), link = $('#al-link').value.trim(); const tit = $('#al-tit').value.trim() || texto.split('\n')[0].slice(0, 80) || (ax.v ? ax.v.nome : ''); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!tit) { toast('Escreva um título ou um texto'); return false; }
+      const texto = $('#al-texto').value.trim(), link = lk ? $('#al-link').value.trim() : ''; const tit = $('#al-tit').value.trim() || texto.split('\n')[0].slice(0, 80) || (ax.v ? ax.v.nome : ''); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!tit) { toast('Escreva um título ou um texto'); return false; }
       if (link && !/^https?:\/\//i.test(link)) { toast('O link precisa começar com https://'); return false; }
       const atual = novo ? {} : limpo(docsDe(pid).caderno.find((x) => x.id === n.id) || n); const id = novo ? novoId() : n.id; salvar(pid, 'caderno', id, { ...atual, tipo: $('#al-tipo').dataset.value || 'nota', titulo: tit, texto, cortes: atual.texto === texto ? atual.cortes || null : null, link: link || null, anexo: ax.v, ...(gq ? { gr: $('#al-gr').dataset.value } : {}), com: qm ? $('#al-com').dataset.value || '' : '' }, novo); if (gq && !novo) { const fs = ctFichas(pid).filter((x) => x.origem && x.origem.id === id && x.gr !== $('#al-gr').dataset.value); if (fs.length) ctPoeGr(pid, fs, $('#al-gr').dataset.value); } if (novo) ir(`#/p/${pid}/${volta}/${id}`); return true;
     }, ex); ve();
   }
-  /* Uma decisão por vez, grande; as outras são só títulos. Combinados e Anotações ficam cada um na sua parte, para não disputar a atenção. */
+  /* Uma decisão por vez, grande; as outras são só títulos. As Anotações ficam na parte delas, e o que foi combinado mora no Plano do projeto. */
   const alVer = {}, alFoco = {};
   function secAlinhar(p) {
     const pid = p.id, w = el('div'), id = alId(), n = id && docsDe(pid).caderno.find((x) => x.id === id && !x.de && !x.cont && !x.plano); if (n) return ehDec(n) ? decPagina(p, n) : alPagina(p, n);
@@ -4213,14 +4222,11 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const lista = (l) => { const ls = el('div', 'lista'); ls.append(...l); return ls; }, grp = (t, l) => { const g = el('section', 'dc-g'); g.append(el('h3', '', t), l); return g; }, abre = (x) => () => ir(alUrl(pid, x));
     if (!minhas.some((x) => x.n.id === alFoco[pid])) delete alFoco[pid];
     w.acao = ver === 'notas' || !socio ? bot('btn', 'Nova anotação', () => openAlinhar(pid, null), IC.mais) : bot('btn', 'Propor', () => openPropor(pid), IC.mais);
-    if (socio || es.length) { const sg = segField('', 'al-ver', [['decidir', 'Decidir'], ['feitas', 'Combinados'], ['notas', 'Anotações']], ver); sg.classList.add('dc-ver'); $('.seg', sg).setAttribute('aria-label', 'Partes do Alinhamento'); $('.seg', sg).addEventListener('change', (e) => { alVer[pid] = e.target.dataset.value; render(); }); w.appendChild(sg); }
+    if (socio || es.length) { const sg = segField('', 'al-ver', [['decidir', 'Decidir'], ['notas', 'Anotações']], ver); sg.classList.add('dc-ver'); $('.seg', sg).setAttribute('aria-label', 'Partes do Alinhamento'); $('.seg', sg).addEventListener('change', (e) => { alVer[pid] = e.target.dataset.value; render(); }); w.appendChild(sg); }
     if (ver === 'decidir') {
       const e = minhas.find((x) => x.n.id === alFoco[pid]) || minhas[0], depois = [...minhas.filter((x) => x !== e).map((x) => linha(x.n, x.n.titulo, () => { alFoco[pid] = x.n.id; render(); scrollTo({ top: 0, behavior: calmo() ? 'auto' : 'smooth' }); })), ...meus.map((x) => linha(x, x.titulo, abre(x)))], fora = es.filter((x) => !x.minha && !['sim', 'fim'].includes(x.k)), g = el('div', 'dc-tela'), b = el('div', 'dc-lado');
       if (e) g.appendChild(decCartao(p, e, 'foco')); else { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para você decidir'), document.createTextNode(fora.length ? `Agora é com ${osOutros(pid)}.` : 'Toque em Propor para mandar uma ideia.')); g.appendChild(v); }
-      if (depois.length) b.appendChild(grp('Depois', lista(depois))); if (fora.length) b.appendChild(grp(socio ? 'Com ' + osOutros(pid) : 'Em aberto', lista(fora.map((x) => linha(x.n, x.n.titulo, abre(x.n)))))); if (b.childElementCount) g.appendChild(b); w.appendChild(g);
-    } else if (ver === 'feitas') {
-      const l = es.filter((x) => ['sim', 'fim'].includes(x.k)).sort((a, b) => b.em.localeCompare(a.em)); if (!l.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada combinado ainda'), document.createTextNode('O que vocês aprovarem fica guardado aqui.')); w.appendChild(v); }
-      else w.appendChild(lista(l.map((x) => linha(x.n, x.n.titulo, abre(x.n), x.k === 'fim' ? 'Deixado de lado' : x.at.texto || x.at.link || (x.at.anexo || {}).nome, dm(diaDe(x.quando || x.em))))));
+      if (depois.length) b.appendChild(grp('Depois', lista(depois))); if (fora.length) b.appendChild(grp(socio ? 'Com ' + osOutros(pid) : 'Em aberto', lista(fora.map((x) => linha(x.n, x.n.titulo, abre(x.n)))))); const lado = es.filter((x) => x.k === 'fim'); if (es.some((x) => x.k === 'sim')) b.appendChild(bot('link dc-pl', 'Ver no Plano o que já foi combinado', () => ir(plUrl(pid)))); if (lado.length) b.appendChild(recolhe(`Deixadas de lado (${lado.length})`, [lista(lado.map((x) => linha(x.n, x.n.titulo, abre(x.n))))])); if (b.childElementCount) g.appendChild(b); w.appendChild(g);
     } else {
       const no = its.filter((x) => !x.ok), ok = alItens(pid).filter((x) => x.ok); if (!no.length && !ok.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma anotação'), document.createTextNode('Guarde aqui o que não precisa de resposta.')); w.appendChild(v); }
       if (no.length) w.appendChild(arr(lista(no.map((x) => linha(x, x.titulo, abre(x)))), { k: 'al-notas', fim: (v, k) => guardaOrdem(pid, 'assuntos', naVez().map((x) => x.id), v, k) })); if (ok.length) w.appendChild(grp('Resolvidas', lista(ok.map((x) => linha(x, x.titulo, abre(x))))));
@@ -4300,7 +4306,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* no alto do chat: o que falta decidir e o botão de propor */
   function decFaixa(p) {
     if (membrosDe(p.id).length < 2 || ocultasDe(p.id).includes('alinhar')) return null; const es = decs(p.id).map((n) => decEst(p.id, n)), eu = es.filter((e) => e.minha).length, fora = es.filter((e) => e.vez.length && !e.minha).length;
-    const f = el('div', 'dc-faixa'); f.append(bot('link' + (eu ? ' vez' : ''), eu ? `${eu} para você decidir` : fora ? `${fora} com ${osOutros(p.id)}` : es.length ? 'Combinados' : 'Nada para decidir', () => { alVer[p.id] = eu || fora || !es.length ? 'decidir' : 'feitas'; ir(`#/p/${p.id}/alinhar`); }), bot('btn soft sm', 'Propor', () => openPropor(p.id), IC.mais)); return f;
+    const f = el('div', 'dc-faixa'); f.append(bot('link' + (eu ? ' vez' : ''), eu ? `${eu} para você decidir` : fora ? `${fora} com ${osOutros(p.id)}` : es.some((x) => x.k === 'sim') ? 'Ver o Plano' : 'Nada para decidir', () => { if (!eu && !fora && es.some((x) => x.k === 'sim')) { ir(plUrl(p.id)); return; } alVer[p.id] = 'decidir'; ir(`#/p/${p.id}/alinhar`); }), bot('btn soft sm', 'Propor', () => openPropor(p.id), IC.mais)); return f;
   }
   function decPagina(p, n) {
     const pid = p.id, w = el('div'), e = decEst(pid, n), pg = el('div', 'al-pg'), a = el('div'), b = el('div'), cc = el('div', 'card'), cl = el('div', 'al-com'), pe = el('div', 'dc-pe'), sug = e.at ? e.at.id : ''; w.appendChild(bot('link al-volta', 'Alinhamento', () => ir(`#/p/${pid}/alinhar`), IC.voltar));
@@ -4319,7 +4325,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function alPagina(p, n) {
     const w = el('div'), pid = p.id; const v = bot('link al-volta', alUrl(pid, n).includes('/r/') ? 'Conteúdo' : 'Alinhamento', () => ir(alUrl(pid, n).replace(/(\/r)?\/[^/]+$/, '')), IC.voltar); w.appendChild(v); const pg = el('div', 'al-pg'), a = el('div'), b = el('div');
     const c = el('div', 'card al-topo'); const m = el('div', 'al-m'); m.append(el('span', 'pill' + (n.tipo === 'duvida' ? ' warn' : n.tipo === 'roteiro' ? ' acc' : ''), alTipo(n)), el('span', '', `${n.autor === S.uid ? 'você' : nomeDe(pid, n.autor)}, ${dm(diaDe(n.criado_em))}`)); if (n.ok) m.appendChild(el('span', 'pill ok', 'resolvido')); c.append(m, el('h2', '', n.titulo || 'Sem título'));
-    const s = alProg(n, pid); const solto = s ? s.antes : n.texto; if (solto && solto.trim() !== String(n.titulo || '').trim()) c.appendChild(el('p', 'al-tx', solto)); if (n.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(n.anexo.url || '')) c.appendChild(anexoEl(n.anexo));
+    const s = alProg(n, pid); const solto = s ? s.antes : n.texto; if (solto && solto.trim() !== String(n.titulo || '').trim()) c.appendChild(comLinks('al-tx', solto)); if (n.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(n.anexo.url || '')) c.appendChild(anexoEl(n.anexo));
     if (n.link && /^https?:\/\//i.test(n.link)) { const l = el('a', 'link', n.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); l.href = n.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; c.appendChild(l); }
     const ac = el('div', 'acoes'), propoe = !n.ok && !alEhRot(n) && n.autor === S.uid && membrosDe(pid).length > 1; if (propoe) ac.appendChild(bot('btn sm', 'Pedir aprovação', () => { const x = docsDe(pid).caderno.find((q) => q.id === n.id) || n; salvar(pid, 'caderno', n.id, { ...limpo(x), tipo: 'decisao', com: '', em: new Date().toISOString() }, false); toast(`Mandado para ${osOutros(pid)}`); })); ac.append(bot(propoe || n.ok || (ctOn(pid) && alEhRot(n)) ? 'btn soft sm' : 'btn sm', n.ok ? 'Reabrir' : ctOn(pid) && alEhRot(n) ? 'Arquivar' : 'Marcar como resolvido', () => { const r = ctOn(pid) && alEhRot(n); alMuda(pid, n.id, { ok: !n.ok }); toast(r ? (n.ok ? 'Roteiro de volta na Produção' : 'Roteiro arquivado. Ele continua em Ajustes') : n.ok ? 'Assunto reaberto' : 'Assunto resolvido'); }), bot('btn soft sm', 'Editar', () => openAlinhar(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n)), bot('btn danger sm', 'Apagar', () => ctApaga(pid, n))); c.appendChild(ac); a.appendChild(c); const rc = rtConvite(pid, n, s); if (rc && !s) a.prepend(rc);
     if (s) {
