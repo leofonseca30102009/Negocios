@@ -961,7 +961,7 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
   .aux .btn.claude { width: 100%; padding: 0 12px; font-size: 14px; white-space: nowrap; }
 }
 @media (min-width: 60rem) { body:has(form.entrar) .lat { display: none; } body:has(form.entrar) #app.wrap { margin-left: 14px; } }
-/* ---------- alinhamento: roteiros, dúvidas e combinados do projeto ---------- */
+/* ---------- decisões e anotações do projeto ---------- */
 .al-it { display: grid; gap: 5px; width: 100%; padding: 14px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .al-it:hover { background: rgba(255, 255, 255, .05); } .al-it > b { font-size: 16px; overflow-wrap: anywhere; }
 .al-it p { margin: 0; color: var(--tx-2); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .al-m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--tx-2); } .al-it .barra { max-width: 16rem; }
 .al-grp { margin-top: 22px; } .al-grp > h3 { margin: 0 0 10px; } .al-grp > h3 span { color: var(--tx-3); font-weight: 500; } .al-sub { margin: 4px 0 0; color: var(--tx-2); max-width: 40rem; }
@@ -969,21 +969,24 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
 .al-topo h2 { font-size: 24px; overflow-wrap: anywhere; margin: 8px 0 6px; } .al-topo .acoes { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; } .al-tx { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; max-width: 46rem; } .al-topo .al-tx { margin-top: 14px; }
 .al-pt { border-top: 1px solid var(--linha); } .al-pt:first-child { border-top: 0; } .al-pt-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; } .al-pt-h > button:last-child { flex: 1; min-width: 0; min-height: 32px; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-align: left; cursor: pointer; } .al-pt-h span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .al-pt-h svg { flex: none; width: 16px; height: 16px; color: var(--tx-3); transition: transform .2s; } .al-pt.aberto .al-pt-h svg { transform: rotate(90deg); } .al-pt.feito .al-pt-h span { color: var(--tx-3); text-decoration: line-through; } .al-pt-c { padding: 0 16px 16px 52px; } .al-pt-c .btn { margin-top: 14px; }
 .al-prog { display: grid; gap: 8px; } .al-prog b { font-family: var(--font-d); } .al-com { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; } .al-com .msg { max-width: 92%; } .al-f { display: flex; align-items: flex-end; gap: 8px; } .al-f textarea { flex: 1; min-height: 44px; resize: vertical; }
-/* decidir junto: uma decisão grande por vez, o resto só em títulos */
-.dc-ver { margin: 0 0 20px; } @media (min-width: 60rem) { .dc-ver { max-width: 26rem; } } .dc-tela { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; } .dc-lado { display: grid; gap: 24px; min-width: 0; } .dc-g > h3, #app .dc-g > h3 { margin: 0 0 10px; font-size: 15px; font-weight: 500; color: var(--tx-2); } .lista + .dc-g { margin-top: 28px; }
-@media (min-width: 75rem) { .dc-tela:has(.dc-lado) { grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); gap: 32px; } .dc-tela:not(:has(.dc-lado)) { max-width: 44rem; } }
-.dc, .dc-sug { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; } .dc { gap: 18px; padding: 22px; background: var(--carvao); border: 1px solid var(--linha); border-radius: var(--r-card); box-shadow: var(--sombra-card); }
-.dc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; } .dc-h h2, #app .dc-h h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; } #app .dc-cv { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0 -10px; color: var(--tx-2); font-weight: 500; } #app .dc-cv svg { width: 19px; height: 19px; flex: none; } #app .dc-cv:hover { color: var(--tx); }
-.dc-st { margin: 0 0 -10px; font-size: 14px; color: var(--tx-2); } .dc-st.vez { color: var(--azul-2); } .dc-st.ok { color: var(--ok); }
-.dc-sug { gap: 4px; } .dc-sug small { color: var(--tx-2); font-size: 14px; } .dc-sug p { margin: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .dc-sug p.corta { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; } .dc-sug .link { overflow-wrap: anywhere; white-space: normal; } .dc-sug .anx-img { margin: 4px 0 0; } .dc-mot { margin: 0; color: var(--bad); overflow-wrap: anywhere; } .dc-qual { font-size: 17px; overflow-wrap: anywhere; }
-.dc-f { display: grid; gap: 12px; } .dc-f textarea { min-height: 76px; resize: vertical; } .dc-ac { display: flex; flex-wrap: wrap; gap: 8px; } @media (min-width: 40.01rem) { .dc-f .btn { justify-self: start; min-width: 9rem; } }
-.dc-r { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .dc-r + .dc-r { border-top: 1px solid var(--linha); } .dc-r:hover { background: rgba(255, 255, 255, .05); } .dc-r-t { display: grid; gap: 2px; min-width: 0; } .dc-r b { font-weight: 500; line-height: 1.35; } .dc-r b, .dc-r-t span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .dc-r-t span { color: var(--tx-2); font-size: 15px; } .dc-r small { flex: none; color: var(--tx-3); font-size: 13px; }
-.dc-pe { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 0 4px; } #app .dc-pe .link { min-height: 40px; font-size: 14px; font-weight: 500; color: var(--tx-2); } #app .dc-pe .link:hover { color: var(--tx); }
+/* decisões: uma coluna, e quatro tamanhos de letra: a pergunta, a sugestão, os títulos e o apoio */
+.dc-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 52rem; } .dc-col > .al-volta { justify-self: start; margin-bottom: -4px; } .dc-col > .card.vazio, .dc-col > .aux, .dc-col > .arr-b { margin: 0; }
+.dc-topo { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; } .dc-topo h2, #app .corpo .dc-topo h2 { margin: 0; font-size: 18px; line-height: 1.3; } .dc-topo.so h2, #app .corpo .dc-topo.so h2 { font-size: 28px; } #app .dc-topo .ac-p { margin: 0; }
+.dc, .dc-sug { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; } .dc { gap: 20px; padding: 28px; background: var(--carvao); border: 1px solid var(--linha); border-radius: var(--r-card); box-shadow: var(--sombra-card); }
+.dc > h2, #app .dc > h2 { margin: 0; font-size: 32px; font-weight: 700 !important; line-height: 1.18; overflow-wrap: anywhere; text-wrap: balance; } .dc-st { margin: 0 0 -12px; font-size: 14px; color: var(--tx-2); } .dc-st.ok { color: var(--ok); }
+.dc-sug { gap: 6px; } .dc-sug small { color: var(--tx-2); font-size: 14px; } .dc-sug p { margin: 0; font-size: 21px; font-weight: 500; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; } .dc-sug p.longa { font-size: 17px; font-weight: 400; line-height: 1.55; max-width: 42rem; } .dc-sug p.corta { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; } .dc-sug .link { overflow-wrap: anywhere; white-space: normal; } #app .dc-tudo { justify-self: start; min-height: 40px; } .dc-sug .anx-img { margin: 4px 0 0; } .dc-mot { margin: 0; color: var(--bad); overflow-wrap: anywhere; } .dc-qual { font-size: 17px; overflow-wrap: anywhere; } .form .dc-sug p { font-size: 16px; font-weight: 400; }
+.dc-f { display: grid; gap: 12px; } .dc-f textarea { min-height: 84px; font-size: 17px; resize: vertical; } .dc-ac { display: flex; flex-wrap: wrap; gap: 10px; } .dc-ops { display: grid; gap: 10px; }
+.dc-pe { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: -16px; padding-top: 10px; border-top: 1px solid var(--linha); } #app .dc-pe .link { min-height: 44px; font-size: 15px; font-weight: 500; color: var(--tx-2); } #app .dc-pe .link:hover { color: var(--tx); } #app .dc-pe .dc-mais { margin-left: auto; }
+.dc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; } .dc-h h2, #app .dc-h h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; overflow-wrap: anywhere; }
+.dc-g { margin-top: 16px; } .dc-g > h3, #app .dc-g > h3 { margin: 0 0 12px; font-size: 18px; line-height: 1.3; }
+.dc-r { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; width: 100%; min-height: 56px; padding: 16px 18px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .dc-r + .dc-r { border-top: 1px solid var(--linha); } .dc-r:hover { background: rgba(255, 255, 255, .05); } .dc-r b { flex: 1 1 0; min-width: 0; font-size: 16px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; } .dc-r small { flex: none; font-size: 14px; color: var(--tx-2); } .dc-r small.vez { font-weight: 600; color: var(--azul-2); } .dc-r span { flex: 1 0 100%; font-size: 15px; color: var(--tx-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.dc-fim { margin-top: 16px; border-bottom: 1px solid var(--linha); } .dc-fim > .rc + .dc-an, .dc-fim > .rc { margin: 0; } #app .dc-an { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid var(--linha); background: none; font: inherit; font-weight: 500; color: var(--tx-2); text-align: left; cursor: pointer; } #app .dc-an:hover { color: var(--tx); } .dc-an svg { flex: none; width: 17px; height: 17px; color: var(--tx-3); }
+@media (min-width: 40.01rem) { .dc.foco .dc-ac .btn, .dc.pag .dc-ac .btn, .dc-f .btn { min-width: 9.5rem; } .dc-f .btn { justify-self: start; } }
 .dc-ev { align-self: center; max-width: 92%; margin: 6px 0; padding: 4px 10px; border: 0; background: none; font: inherit; font-size: 13px; line-height: 1.4; color: var(--tx-2); text-align: center; overflow-wrap: anywhere; } .al-com > p.dc-ev { margin: 0; } .al-com:empty { display: none; } .al-com:empty + .al-f { margin-top: 12px; } button.dc-ev { cursor: pointer; } button.dc-ev:hover { color: var(--tx); }
 .dc-faixa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--linha); } .dc-faixa .link { min-width: 0; text-align: left; } .dc-faixa .link:not(.vez) { color: var(--tx-2); } .dc-faixa .btn { flex: none; }
 .chat-l > .dc { align-self: flex-start; flex: none; gap: 10px; width: 100%; max-width: 28rem; margin: 8px 0; padding: 14px; background: var(--carvao-2); } #app .dc-t { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; line-height: 1.35; color: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; } #app .dc-t:hover { color: var(--azul-2); } .chat-l .dc-sug p { font-size: inherit; }
 .msg-dc { display: block; max-width: 100%; margin: 0 0 4px; padding: 3px 9px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .14); font: inherit; font-size: 13px; color: inherit; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 40rem) { .dc { padding: 18px; } .dc-ac.tres { display: grid; grid-template-columns: 1fr 1fr; } #app .dc-ac.tres .btn { padding-inline: 8px; white-space: nowrap; } .dc-ac.tres .btn:first-child { grid-column: 1 / -1; } }
+@media (max-width: 40rem) { .dc { gap: 18px; padding: 20px 18px; } .dc > h2, #app .dc > h2 { font-size: 26px; } .dc-sug p { font-size: 19px; } .dc-topo.so h2, #app .corpo .dc-topo.so h2 { font-size: 24px; } .dc-topo { min-height: 0; } .dc-r b { flex-basis: 100%; } .dc-f .btn, .dc.foco .dc-ac:not(.tres) .btn, .dc.pag .dc-ac:not(.tres) .btn { width: 100%; } .dc-ac.tres { display: grid; grid-template-columns: 1fr 1fr; } #app .dc-ac.tres .btn { padding-inline: 8px; white-space: nowrap; } .dc-ac.tres .btn:first-child { grid-column: 1 / -1; } }
 @media (max-width: 59.99rem) { .al-pt-c { padding-left: 16px; } } @media (min-width: 60rem) and (max-width: 95rem) { .nav-sec button, .nav-sec button.nav-chat { padding: 0 10px; } }
 /* ---------- hero: próximos passos em carrossel e movimento, como no Painel ---------- */
 .ag-trilho { display: flex; gap: 24px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: 20px; } .ag-trilho::-webkit-scrollbar { display: none; } .ag-trilho .agora { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
@@ -1014,7 +1017,7 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
 @media (max-width: 55.99rem) { .st-seg { margin-bottom: 16px; } .kanban.tf-kb .lista { min-height: 0; } }
 @media (min-width: 60rem) { #app .corpo { margin-top: 22px; } .vgp:has(.vg-g:is(.n1, .n2, .n3)) { height: auto; grid-template-rows: none; } .vg-g:is(.n1, .n2, .n3) { grid-auto-rows: minmax(220px, 300px); } }
 @media (max-width: 59.99rem) { #app :is(.ac-p, .ac-l) { display: none; } }
-@media (min-width: 60rem) { #app .ac-p { flex: none; min-height: 44px; white-space: nowrap; } .ac-l { margin-bottom: 18px; } #app .tf-kb .ac-p { width: 100%; margin: 0 0 10px; } #app .mnav .ac-p { margin-left: 8px; } #app :is(.dc-ver, .of-sg) { display: flex; align-items: center; gap: 12px; max-width: none; } #app .dc-ver .seg { flex: 0 1 26rem; } #app .of-sg .seg { flex: 0 1 30rem; } }
+@media (min-width: 60rem) { #app .ac-p { flex: none; min-height: 44px; white-space: nowrap; } .ac-l { margin-bottom: 18px; } #app .tf-kb .ac-p { width: 100%; margin: 0 0 10px; } #app .mnav .ac-p { margin-left: 8px; } #app .of-sg { display: flex; align-items: center; gap: 12px; max-width: none; } #app .of-sg .seg { flex: 0 1 30rem; } }
 
 /* ---------- conteúdo: da ideia ao resultado ---------- */
 .ct-topo { display: grid; gap: 14px; margin-bottom: 20px; } @media (min-width: 56rem) { .ct-topo { grid-template-columns: auto minmax(0, 28rem); justify-content: space-between; align-items: start; gap: 24px; } } #app .ct-ideia textarea.field { background: #16161c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); } .ct-ideia { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; } .ct-ideia textarea.field { display: block; min-height: 44px; max-height: 168px; margin: 0; resize: none; overflow-y: auto; field-sizing: content; } .ct-ideia .btn { min-height: 44px; } .ct-dica { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 14px; color: var(--tx-2); } .ct-dica[hidden] { display: none; }
@@ -1524,7 +1527,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const abasNaOrdem = (pid) => { const o = ordemDe(pid, 'abas'); if (!o) return SECOES; const l = naOrdem(pid, 'abas', SECOES, true, ([k]) => k).filter(([k]) => o.includes(k)); SECOES.forEach((s, i) => { if (!o.includes(s[0])) l.splice(i ? l.findIndex(([k]) => k === SECOES[i - 1][0]) + 1 : 0, 0, s); }); return l; };
   const secoesDe = (pid) => { const o = ocultasDe(pid); return abasNaOrdem(pid).filter(([k]) => !o.includes(k)); };
   const arrAbas = (pid) => (v, id) => guardaOrdem(pid, 'abas', abasNaOrdem(pid).map(([k]) => k), v, id);
-  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['alinhar', 'Alinhamento'], ['conteudo', 'Conteúdo'], ['vendas', 'Vendas'], ['oferta', 'Oferta'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['biblioteca', 'Biblioteca'], ['conversa', 'Chat']];
+  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['alinhar', 'Decisões'], ['conteudo', 'Conteúdo'], ['vendas', 'Vendas'], ['oferta', 'Oferta'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['biblioteca', 'Biblioteca'], ['conversa', 'Chat']];
   const rota = () => { const m = /^#\/p\/([^/]+)(?:\/(\w+))?/.exec(location.hash); const k = m && (m[2] === 'saber' ? 'biblioteca' : m[2]); return m ? { pid: m[1], sec: k === 'modelos' || SECOES.some((x) => x[0] === k) ? k : 'visao' } : { pid: null, sec: null }; };
   const vista = () => (/^#\/tarefas/.test(location.hash) ? 'tarefas' : /^#\/chat/.test(location.hash) ? 'chat' : rota().pid ? 'projeto' : 'inicio');
   const ir = (h) => { if (location.hash !== h) location.hash = h; else render(); };
@@ -1987,7 +1990,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const faseCls = (f) => (f === 'Lançado' ? 'ok' : f === 'Desenvolvimento' ? 'info' : f === 'Pausado' ? '' : 'warn');
 
   /* projeto novo começa por um modelo: já vem com as abas, as métricas e as primeiras perguntas daquele tipo de negócio.
-     As perguntas caem no Alinhamento; o que for aprovado vai para o Plano, e dali vira tarefa ou meta */
+     As perguntas caem em Decisões; o que for aprovado vai para o Plano, e dali vira tarefa ou meta */
   const MD_FIXAS = ['tarefas', 'metas', 'alinhar', 'biblioteca', 'conversa'], MD_FG = [{ id: 'fat', nome: 'Faturamento', tipo: 'R$' }, { id: 'gas', nome: 'Gastos', tipo: 'R$' }], MODELOS = [
     { k: 'info', n: 'Infoproduto', d: 'Curso, ebook ou planilha com anúncio', c: 'roxo', ic: IC_SEC.oferta, ex: 'Ex.: Planilha de cardápio', tem: ['conteudo', 'oferta', 'campanhas', 'metricas'], met: [...MD_FG, { id: 'mvendas', nome: 'Vendas', tipo: 'n' }], q: ['Qual é o produto e para quem ele é?', 'Quanto ele vai custar?', 'Como as pessoas vão chegar até ele?'] },
     { k: 'site', n: 'Vender site', d: 'Do primeiro contato à entrega', c: 'azul', ic: IC_SEC.modelos, ex: 'Ex.: Sites para dentistas', tem: ['conteudo', 'vendas', 'metricas'], q: ['Que tipo de negócio vamos procurar primeiro?', 'Quanto vamos cobrar pelo site e pela manutenção?', 'Quem procura os clientes e quem faz os sites?'] },
@@ -2018,7 +2021,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     SECOES.filter(([k]) => OPCIONAIS.includes(k)).forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!ocAtual.includes(k))); b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))); ab.appendChild(b); });
     abasR.appendChild(ab);
     const leAbas = () => $$('#pj-abas button').filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => b.dataset.k);
-    const vem = novo && md.tem ? el('p', 'sub', `Já vem com ${juntaE(SECOES.filter(([k]) => md.tem.includes(k)).map(([, n]) => n))}, e ${md.q.length} perguntas para vocês decidirem no Alinhamento.`) : null;
+    const vem = novo && md.tem ? el('p', 'sub', `Já vem com ${juntaE(SECOES.filter(([k]) => md.tem.includes(k)).map(([, n]) => n))}, e ${md.q.length} perguntas para vocês decidirem.`) : null;
     sheet(!novo ? 'Editar projeto' : md.tem ? md.n : 'Novo projeto', novo ? [nome, desc, S.nome ? null : eu, vem, recolhe('Foto, cor e abas', [fotoR, corR, banR, abasR, S.nome ? eu : null])] : [nome, faseR, desc, recolhe('Foto, cor e fundo da conversa', [fotoR, corR, banR]), recolhe('Abas deste projeto', [abasR])], async () => {
       const n = $('#pj-nome').value.trim(); if (!n) { toast('Dê um nome ao projeto'); $('#pj-nome').focus(); return false; }
       const cor = $('#pj-cor').dataset.value; const d = $('#pj-desc').value.trim(); const foto = $('#pj-foto').dataset.value || null; const banner = $('#pj-ban').dataset.value || null;
@@ -3347,7 +3350,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* ---------- oferta: infoproduto low ticket ----------
      São três tipos de documento na coleção "caderno": 'oferta', 'oferta-teste' e 'oferta-ref' (os dois últimos dizem de qual oferta são em "of").
      Cada um é um documento separado, para duas pessoas mexerem ao mesmo tempo sem uma apagar a outra.
-     O plano: 1 deixa eles fora do Alinhamento e do Conteúdo, inclusive para quem ainda está com a página antiga aberta. */
+     O plano: 1 deixa eles fora de Decisões e do Conteúdo, inclusive para quem ainda está com a página antiga aberta. */
   const OF_FASES = ['Estudo', 'Mineração', 'Validação', 'Escala', 'Pausada'], OF_FC = { 'Mineração': ' info', 'Validação': ' warn', Escala: ' ok' };
   const OF_ET = [['criativo', 'Criativo'], ['pagina', 'Página'], ['checkout', 'Checkout'], ['bump', 'Order bump'], ['upsell', 'Upsell'], ['entrega', 'Entrega']];
   const OF_ST = [['afazer', 'A fazer'], ['fazendo', 'Fazendo'], ['pronto', 'Pronto']], OF_CR = [['rodando', 'Rodando'], ['pausado', 'Pausado'], ['campeao', 'Campeão']], OF_DE = [['pausar', 'Pausar'], ['manter', 'Manter'], ['escalar', 'Escalar']];
@@ -4087,9 +4090,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   const vgLeg = (its) => { const l = el('ul', 'vg-leg'); its.forEach(([n, v, cl]) => { const li = el('li'); li.append(el('i', cl), el('span', '', n), el('b', '', String(v))); l.appendChild(li); }); return l; };
   /* ---------- plano do projeto ----------
-     Um por projeto: o documento de id "plano" da coleção "caderno", que os dois leem e mudam. O plano: 1 deixa ele fora do Alinhamento, inclusive na página antiga.
+     Um por projeto: o documento de id "plano" da coleção "caderno", que os dois leem e mudam. O plano: 1 deixa ele fora de Decisões, inclusive na página antiga.
      A Visão geral mostra o começo; a página #/p/<projeto>/visao/plano mostra inteiro.
-     É o meio do funil: o que for aprovado no Alinhamento aparece aqui sozinho (é lido de lá, não copiado) e cada linha vira tarefa ou meta.
+     É o meio do funil: o que for aprovado em Decisões aparece aqui sozinho (é lido de lá, não copiado) e cada linha vira tarefa ou meta.
      A tarefa e a meta guardam de onde vieram em "org": "dc:<id da decisão>" ou "li:<texto da linha>". */
   const PL_MAX = 30000, plRasc = {}, plDe = (pid) => docsDe(pid).caderno.find((n) => n.id === 'plano' && String(n.texto || '').trim()) || null, plUrl = (pid) => `#/p/${pid}/visao/plano`;
   const plComb = (pid) => decs(pid).map((n) => decEst(pid, n)).filter((e) => e.k === 'sim').sort((a, b) => a.em.localeCompare(b.em)), plLimpa = (x) => String(x || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
@@ -4175,12 +4178,12 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const cl = $('.btn.claude', secVisaoBase(p)); if (cl) { cl.classList.remove('sec'); cl.classList.add('sm'); const ct = $('span', cl); if (ct) ct.textContent = 'Resumo com o Claude'; ax.appendChild(cl); } w.appendChild(ax); return w;
   }
 
-  /* ---------- alinhamento: roteiros, dúvidas e combinados num lugar só ----------
+  /* ---------- roteiros, dúvidas e anotações: a base que Decisões e Conteúdo usam ----------
      Cada assunto é um documento da coleção "caderno"; cada resposta é um documento separado (de: id do assunto),
      para duas pessoas responderem ao mesmo tempo sem uma apagar a outra. */
   const AL_TIPOS = [['roteiro', 'Roteiro'], ['nota', 'Anotação'], ['duvida', 'Dúvida'], ['combinado', 'Combinado']]; const AL_MAX = 60000; const alAbertas = new Set(); const alRasc = {};
   const alTipo = (n) => alEhRot(n) ? 'Roteiro' : (AL_TIPOS.find(([k]) => k === n.tipo) || AL_TIPOS[1])[1];
-  /* roteiro mora em Conteúdo; dúvidas e decisões, no Alinhamento; o que se consulta sempre, na Biblioteca */
+  /* roteiro mora em Conteúdo; dúvidas e decisões, em Decisões; o que se consulta sempre, na Biblioteca */
   const alEhRot = (n) => n.tipo === 'roteiro' || ((!n.tipo || n.tipo === 'nota') && /roteiro/i.test(n.titulo || '') && !!alPartes(n.texto));
   const alTudo = (pid) => docsDe(pid).caderno.filter((n) => !n.de && !n.cont && !n.plano && !ehDec(n)).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
   const alItens = (pid) => alTudo(pid).filter((n) => !ctOn(pid) || !alEhRot(n)); const alRots = (pid) => (ctOn(pid) ? alTudo(pid).filter(alEhRot) : []);
@@ -4232,28 +4235,36 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const atual = novo ? {} : limpo(docsDe(pid).caderno.find((x) => x.id === n.id) || n); const id = novo ? novoId() : n.id; salvar(pid, 'caderno', id, { ...atual, tipo: $('#al-tipo').dataset.value || 'nota', titulo: tit, texto, cortes: atual.texto === texto ? atual.cortes || null : null, link: link || null, anexo: ax.v, ...(gq ? { gr: $('#al-gr').dataset.value } : {}), com: qm ? $('#al-com').dataset.value || '' : '' }, novo); if (gq && !novo) { const fs = ctFichas(pid).filter((x) => x.origem && x.origem.id === id && x.gr !== $('#al-gr').dataset.value); if (fs.length) ctPoeGr(pid, fs, $('#al-gr').dataset.value); } if (novo) ir(`#/p/${pid}/${volta}/${id}`); return true;
     }, ex); ve();
   }
-  /* Uma decisão por vez, grande; as outras são só títulos. As Anotações ficam na parte delas, e o que foi combinado mora no Plano do projeto. */
-  const alVer = {}, alFoco = {};
+  /* Decisões: uma coluna só. A pergunta da vez grande, com a sugestão e os botões juntos; embaixo, uma lista com as outras em aberto,
+     dizendo de quem é a vez; no rodapé, o que já foi resolvido e as Anotações (endereço alinhar/notas). */
+  const alFoco = {};
+  const dcLinha = (id, tit, st, vez, fn) => { const b = el('button', 'dc-r'); b.type = 'button'; b.dataset.id = id; b.dataset.k = 'al-' + id; b.appendChild(el('b', '', tit || 'Sem título')); if (st) b.appendChild(el('small', vez ? 'vez' : '', st)); b.addEventListener('click', fn); return b; };
+  const dcLista = (l) => { const ls = el('div', 'lista'); ls.append(...l); return ls; };
   function secAlinhar(p) {
-    const pid = p.id, w = el('div'), id = alId(), n = id && docsDe(pid).caderno.find((x) => x.id === id && !x.de && !x.cont && !x.plano); if (n) return ehDec(n) ? decPagina(p, n) : alPagina(p, n);
-    const naVez = () => naOrdem(pid, 'assuntos', alItens(pid)), its = naVez(), socio = membrosDe(pid).length > 1, es = decs(pid).map((x) => decEst(pid, x)), ver = socio || es.length ? alVer[pid] || 'decidir' : 'notas';
-    const ordem = (e) => (e.k === 'espera' ? 0 : e.k === 'nao' ? 1 : 2), minhas = es.filter((e) => e.minha).sort((a, b) => ordem(a) - ordem(b) || a.em.localeCompare(b.em)), meus = its.filter(alMeu);
-    const linha = (x, tit, fn, sub, dir) => { const b = el('button', 'dc-r'), tx = el('span', 'dc-r-t'); b.type = 'button'; b.dataset.id = x.id; b.dataset.k = 'al-' + x.id; tx.appendChild(el('b', '', tit || 'Sem título')); if (sub) tx.appendChild(el('span', '', sub)); b.append(tx); if (dir) b.appendChild(el('small', '', dir)); b.addEventListener('click', fn); return b; };
-    const lista = (l) => { const ls = el('div', 'lista'); ls.append(...l); return ls; }, grp = (t, l) => { const g = el('section', 'dc-g'); g.append(el('h3', '', t), l); return g; }, abre = (x) => () => ir(alUrl(pid, x));
-    if (!minhas.some((x) => x.n.id === alFoco[pid])) delete alFoco[pid];
-    w.acao = ver === 'notas' || !socio ? bot('btn', 'Nova anotação', () => openAlinhar(pid, null), IC.mais) : bot('btn', 'Propor', () => openPropor(pid), IC.mais);
-    if (socio || es.length) { const sg = segField('', 'al-ver', [['decidir', 'Decidir'], ['notas', 'Anotações']], ver); sg.classList.add('dc-ver'); $('.seg', sg).setAttribute('aria-label', 'Partes do Alinhamento'); $('.seg', sg).addEventListener('change', (e) => { alVer[pid] = e.target.dataset.value; render(); }); w.appendChild(sg); w.em = (a) => sg.appendChild(a); }
-    if (ver === 'decidir') {
-      const e = minhas.find((x) => x.n.id === alFoco[pid]) || minhas[0], depois = [...minhas.filter((x) => x !== e).map((x) => linha(x.n, x.n.titulo, () => { alFoco[pid] = x.n.id; render(); scrollTo({ top: 0, behavior: calmo() ? 'auto' : 'smooth' }); })), ...meus.map((x) => linha(x, x.titulo, abre(x)))], fora = es.filter((x) => !x.minha && !['sim', 'fim'].includes(x.k)), g = el('div', 'dc-tela'), b = el('div', 'dc-lado');
-      if (e) g.appendChild(decCartao(p, e, 'foco')); else { const v = el('div', 'card vazio'); v.append(el('b', '', socio || !fora.length ? 'Nada para você decidir' : 'Você já respondeu'), document.createTextNode(!socio ? 'Quando alguém entrar no projeto, vai poder aprovar as suas respostas.' : fora.length ? `Agora é com ${osOutros(pid)}.` : 'Toque em Propor para mandar uma ideia.')); g.appendChild(v); }
-      if (depois.length) b.appendChild(grp('Depois', lista(depois))); if (fora.length) b.appendChild(grp(socio ? 'Com ' + osOutros(pid) : 'Em aberto', lista(fora.map((x) => linha(x.n, x.n.titulo, abre(x.n)))))); const lado = es.filter((x) => x.k === 'fim'); if (es.some((x) => x.k === 'sim')) b.appendChild(bot('link dc-pl', 'Ver no Plano o que já foi combinado', () => ir(plUrl(pid)))); if (lado.length) b.appendChild(recolhe(`Deixadas de lado (${lado.length})`, [lista(lado.map((x) => linha(x.n, x.n.titulo, abre(x.n))))])); if (b.childElementCount) g.appendChild(b); w.appendChild(g);
-    } else {
-      const no = its.filter((x) => !x.ok), ok = alItens(pid).filter((x) => x.ok); if (!no.length && !ok.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma anotação'), document.createTextNode('Recados e informações para lembrar depois. Se precisa de um sim ou não, use Decidir.')); w.appendChild(v); }
-      if (no.length) w.appendChild(arr(lista(no.map((x) => linha(x, x.titulo, abre(x)))), { k: 'al-notas', fim: (v, k) => guardaOrdem(pid, 'assuntos', naVez().map((x) => x.id), v, k) })); if (ok.length) w.appendChild(grp('Resolvidas', lista(ok.map((x) => linha(x, x.titulo, abre(x))))));
-      w.append(arrBarra(pid, 'assuntos', 'por data', no.length)); if (ctOn(pid) && ctFichas(pid).length) w.appendChild(ctReuniao(p));
-    }
-    if (!socio) { const a = el('div', 'aux'); a.append(el('span', '', 'Para decidir junto, chame alguém.'), bot('btn soft sm', 'Convidar', () => openPessoas(p))); w.appendChild(a); }
-    return w;
+    const pid = p.id, id = alId(), n = id && docsDe(pid).caderno.find((x) => x.id === id && !x.de && !x.cont && !x.plano); if (n) return ehDec(n) ? decPagina(p, n) : alPagina(p, n); if (id === 'notas') return secNotas(p);
+    const w = el('div', 'dc-col'), o = osOutros(pid), es = decs(pid).map((x) => decEst(pid, x)), abre = (x) => () => ir(alUrl(pid, x)), sobe = () => scrollTo({ top: 0, behavior: calmo() ? 'auto' : 'smooth' });
+    const ordem = (e) => (e.k === 'espera' ? 0 : e.k === 'nao' ? 1 : 2), minhas = es.filter((e) => e.minha).sort((a, b) => ordem(a) - ordem(b) || a.em.localeCompare(b.em)), fora = es.filter((x) => !x.minha && !['sim', 'fim'].includes(x.k)), fim = es.filter((x) => ['sim', 'fim'].includes(x.k)).sort((a, b) => b.em.localeCompare(a.em)), meus = alItens(pid).filter(alMeu), q = minhas.length + meus.length;
+    if (![...minhas, ...fora].some((x) => x.n.id === alFoco[pid])) delete alFoco[pid];
+    const e = [...minhas, ...fora].find((x) => x.n.id === alFoco[pid]) || minhas[0], resto = [...minhas, ...fora].filter((x) => x !== e).map((x) => dcLinha(x.n.id, x.n.titulo, decSit(pid, x), x.minha, () => { alFoco[pid] = x.n.id; render(); sobe(); })), notas = meus.map((x) => dcLinha(x.id, x.titulo, 'Sua vez', true, abre(x)));
+    /* com uma decisão na frente, o botão que manda é o dela; o de criar fica neutro */
+    w.acao = bot(e ? 'btn soft' : 'btn', 'Nova decisão', () => openPropor(pid), IC.mais);
+    if (e || fora.length || meus.length) {
+      const tp = el('div', 'dc-topo' + (e ? '' : ' so')); tp.appendChild(el('h2', '', q ? `${q} para você decidir` : o ? `Agora é com ${o}` : 'Você já respondeu')); w.appendChild(tp); w.em = (a) => tp.appendChild(a); if (e) w.appendChild(decCartao(p, e, 'foco'));
+      if (resto.length || notas.length) { const g = el('section', 'dc-g'); if (e) g.appendChild(el('h3', '', 'Outras em aberto')); const l = [...resto]; l.splice(minhas.filter((x) => x !== e).length, 0, ...notas); g.appendChild(dcLista(l)); w.appendChild(g); }
+    } else { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para decidir'), document.createTextNode(o ? `Mande uma ideia ou uma pergunta para ${o} responder.` : 'Escreva o que vocês precisam resolver antes de começar.')); w.appendChild(v); }
+    if (!o) { const a = el('div', 'aux'); a.append(el('span', '', 'Para decidir junto, chame alguém.'), bot('btn soft sm', 'Convidar', () => openPessoas(p))); w.appendChild(a); }
+    const pe = el('div', 'dc-fim'), nt = alItens(pid).filter((x) => !x.ok).length; if (fim.length) pe.appendChild(recolhe(`Já resolvidas (${fim.length})`, [dcLista(fim.map((x) => { const b = dcLinha(x.n.id, x.n.titulo, x.k === 'sim' ? '' : 'Deixada de lado', false, abre(x.n)); if (x.k === 'sim') $('b', b).after(el('span', '', plSug(x))); return b; }))], dcAberto.has(pid)));
+    const rc = $('details', pe); if (rc) rc.addEventListener('toggle', () => { dcAberto[rc.open ? 'add' : 'delete'](pid); });
+    const an = bot('dc-an', nt ? `Anotações (${nt})` : 'Anotações', () => ir(`#/p/${pid}/alinhar/notas`)); an.insertAdjacentHTML('beforeend', IC.dir); pe.appendChild(an); w.appendChild(pe); return w;
+  }
+  const dcAberto = new Set();
+  /* recados e informações que não precisam de aprovação */
+  function secNotas(p) {
+    const pid = p.id, w = el('div', 'dc-col'), naVez = () => naOrdem(pid, 'assuntos', alItens(pid)), no = naVez().filter((x) => !x.ok), ok = alItens(pid).filter((x) => x.ok), li = (x) => dcLinha(x.id, x.titulo, alMeu(x) ? 'Sua vez' : '', true, () => ir(alUrl(pid, x))), tp = el('div', 'dc-topo so');
+    w.acao = bot('btn', 'Nova anotação', () => openAlinhar(pid, null), IC.mais); w.append(bot('link al-volta', 'Decisões', () => ir(`#/p/${pid}/alinhar`), IC.voltar), tp); tp.appendChild(el('h2', '', 'Anotações')); if (no.length || ok.length) w.em = (a) => tp.appendChild(a);
+    if (!no.length && !ok.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma anotação'), document.createTextNode('Recados e informações para lembrar depois. Se precisa de um sim ou não, crie uma decisão.')); w.appendChild(v); }
+    if (no.length) w.appendChild(arr(dcLista(no.map(li)), { k: 'al-notas', fim: (v, k) => guardaOrdem(pid, 'assuntos', naVez().map((x) => x.id), v, k) })); w.append(arrBarra(pid, 'assuntos', 'por data', no.length)); if (ok.length) { const pe = el('div', 'dc-fim'); pe.appendChild(recolhe(`Resolvidas (${ok.length})`, [dcLista(ok.map(li))])); w.appendChild(pe); }
+    if (ctOn(pid) && ctFichas(pid).length) w.appendChild(ctReuniao(p)); return w;
   }
 
   /* ---------- decidir junto ----------
@@ -4279,7 +4290,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function decFrase(pid, n, x, dentro) {
     const q = decQuem(pid, x.autor), tx = dentro === 'curto' ? '' : String(x.texto || '').trim(), t = n.titulo || 'sem título';
     if (!x.voto) return x !== n ? `${q}${dentro ? '' : ` em ${t}`}: ${tx}` : !dentro ? `${q} propôs: ${t}` : tx ? `${q} sugeriu: ${tx}` : dentro === 'curto' ? `${q} fez a proposta` : `${q} perguntou`;
-    const f = { outra: 'deu outra sugestão', sim: 'aprovou', nao: 'reprovou', fim: 'deixou de lado' }[x.voto] || 'respondeu'; return dentro ? `${q} ${f}${tx ? ': ' + tx : ''}` : `${q} ${f}${x.voto === 'outra' ? ' em ' : ': '}${t}`;
+    const pri = x.voto === 'outra' && !String(n.texto || '').trim() && !n.link && !n.anexo && decEvs(pid, n).find((y) => y.voto === 'outra').id === x.id, f = { outra: pri ? 'deu uma sugestão' : 'deu outra sugestão', sim: 'aprovou', nao: 'reprovou', fim: 'deixou de lado' }[x.voto] || 'respondeu'; return dentro ? `${q} ${f}${tx ? ': ' + tx : ''}` : `${q} ${f}${x.voto === 'outra' ? ' em ' : ': '}${t}`;
   }
   /* responde só se a sugestão ainda é a que a pessoa está vendo */
   function decResponde(pid, id, sug, voto, texto = '') {
@@ -4292,14 +4303,14 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   function openPropor(pid, n) {
     const novo = !n, o = osOutros(pid), ti = field('O que vocês precisam decidir', 'dc-tit', { maxlength: '120', value: novo ? '' : n.titulo, placeholder: 'Ex.: Em qual cidade começar' }), tx = field('Sua sugestão', 'dc-sug', { tag: 'textarea', rows: '4', maxlength: '8000', value: novo ? '' : n.texto || '', placeholder: 'Sem ideia ainda? Deixe vazio.' }), ax = campoAnexo(novo ? null : n.anexo);
-    sheet(novo ? 'Propor' : 'Editar proposta', [ti, tx, ax.el], () => {
+    sheet(novo ? 'Nova decisão' : 'Editar decisão', [ti, tx, ax.el], () => {
       const titulo = $('#dc-tit').value.trim(); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!titulo) { toast('Escreva o que precisa decidir'); $('#dc-tit').focus(); return false; }
       const at = novo ? null : docsDe(pid).caderno.find((x) => x.id === n.id); if (!novo && (!at || alResp(pid, n.id).some((x) => x.voto))) { toast('Já responderam. Mande outra sugestão'); return true; }
-      salvar(pid, 'caderno', novo ? novoId() : n.id, { ...(novo ? {} : limpo(at)), tipo: 'decisao', titulo, texto: $('#dc-sug').value.trim(), anexo: ax.v }, novo); toast(novo ? `Mandado para ${o}` : 'Proposta salva'); return true;
+      salvar(pid, 'caderno', novo ? novoId() : n.id, { ...(novo ? {} : limpo(at)), tipo: 'decisao', titulo, texto: $('#dc-sug').value.trim(), anexo: ax.v }, novo); toast(!novo ? 'Decisão salva' : o ? `Mandado para ${o}` : 'Decisão criada'); return true;
     }, null, novo ? 'Mandar' : 'Salvar');
   }
   function mandaSug(pid, n, texto, anexo) {
-    if (!docsDe(pid).caderno.some((x) => x.id === n.id)) { toast('Essa proposta foi apagada'); return; } delete alFoco[pid]; salvar(pid, 'caderno', novoId(), { de: n.id, voto: 'outra', texto, anexo: anexo || null }, true); const o = osOutros(pid); toast(o ? `Mandado para ${o}` : 'Resposta guardada');
+    if (!docsDe(pid).caderno.some((x) => x.id === n.id)) { toast('Essa decisão foi apagada'); return; } delete alFoco[pid]; salvar(pid, 'caderno', novoId(), { de: n.id, voto: 'outra', texto, anexo: anexo || null }, true); const o = osOutros(pid); toast(o ? `Mandado para ${o}` : 'Resposta guardada');
   }
   function openSug(pid, n) {
     const e = decEst(pid, n), tx = field(e.at ? 'O que você sugere no lugar' : 'Sua sugestão', 'dc-sug', { tag: 'textarea', rows: '4', maxlength: '8000' }), ax = campoAnexo(null), q = el('div', 'dc-sug'); if (e.at) q.append(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`), el('p', 'corta', e.at.texto || e.at.link || (e.at.anexo || {}).nome || ''));
@@ -4308,35 +4319,44 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     }, null, 'Mandar');
   }
   function openReprova(pid, n, sug) { sheet('Reprovar', [el('b', 'dc-qual', n.titulo), field('Por quê? (opcional)', 'dc-pq', { tag: 'textarea', rows: '3', maxlength: '2000' })], () => { decResponde(pid, n.id, sug, 'nao', $('#dc-pq').value.trim()); return true; }, null, 'Reprovar'); }
-  /* foco: a decisão da vez, na aba; pag: a página dela, com a conversa; chat: só quando falta aprovar */
+  /* o que se faz de vez em quando com uma decisão fica junto, num lugar só */
+  function dcOpcoes(pid, id) {
+    const n = docsDe(pid).caderno.find((x) => x.id === id), e = n && decEst(pid, n), g = el('div', 'dc-ops'); if (!e) return; let fecha = null; const op = (c, tx, fn) => g.appendChild(bot(c, tx, () => { fecha(); setTimeout(fn, 220); }));
+    if (n.autor === S.uid && !alResp(pid, id).some((r) => r.voto)) op('btn soft', 'Editar', () => openPropor(pid, docsDe(pid).caderno.find((r) => r.id === id) || n)); if (e.meu && e.k !== 'fim') op('btn soft', e.meu.voto === 'sim' ? 'Tirar minha aprovação' : 'Tirar minha reprovação', () => apagar(pid, 'caderno', e.meu.id));
+    if (!['sim', 'fim'].includes(e.k)) op('btn soft', 'Deixar de lado', () => decResponde(pid, id, e.at ? e.at.id : '', 'fim')); op('btn danger', 'Apagar', () => ctApaga(pid, n)); fecha = sheet('Mais opções', [el('b', 'dc-qual', n.titulo), g], null);
+  }
+  /* foco: a decisão da vez, na aba; pag: a página dela, com a conversa; chat: só quando falta aprovar.
+     Ordem fixa: pergunta, sugestão, botões na mesma linha e, embaixo do traço, conversar e mais opções */
   function decCartao(p, e, onde) {
-    const pid = p.id, n = e.n, pg = onde === 'pag', c = el('article', 'dc ' + onde), h = el('div', 'dc-h'), a = el('div', 'dc-ac'), sug = e.at ? e.at.id : '', outra = () => openSug(pid, n); c.dataset.id = n.id;
-    if (pg) c.appendChild(el('p', 'dc-st' + (e.k === 'sim' ? ' ok' : e.minha ? ' vez' : ''), decSit(pid, e))); h.appendChild(onde === 'chat' ? bot('dc-t', n.titulo, () => ir(alUrl(pid, n))) : el('h2', '', n.titulo)); c.appendChild(h);
-    if (e.at) { const s = el('div', 'dc-sug'); s.appendChild(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`)); if (String(e.at.texto || '').trim()) s.appendChild(comLinks(pg ? '' : 'corta', e.at.texto)); if (e.at.link && urlOk(e.at.link)) s.appendChild(comLinks('', e.at.link)); if (e.at.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(e.at.anexo.url || '')) s.appendChild(anexoEl(e.at.anexo)); c.appendChild(s); }
+    const pid = p.id, n = e.n, gr = onde !== 'chat', c = el('article', 'dc ' + onde), a = el('div', 'dc-ac'), sug = e.at ? e.at.id : '', outra = () => openSug(pid, n); c.dataset.id = n.id;
+    if (gr && !e.minha) c.appendChild(el('p', 'dc-st' + (e.k === 'sim' ? ' ok' : ''), decSit(pid, e))); c.appendChild(gr ? el('h2', '', n.titulo) : bot('dc-t', n.titulo, () => ir(alUrl(pid, n))));
+    if (e.at) {
+      const s = el('div', 'dc-sug'), tx = String(e.at.texto || '').trim(); s.appendChild(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`));
+      if (tx) { const q = comLinks((onde === 'pag' ? '' : 'corta') + (tx.length > 180 ? ' longa' : ''), tx); s.appendChild(q); if (onde === 'foco' && (tx.length > 240 || tx.split('\n').length > 5)) { const m = bot('link dc-tudo', 'Ler tudo', () => { q.classList.remove('corta'); m.remove(); }); s.appendChild(m); } }
+      if (e.at.link && urlOk(e.at.link)) s.appendChild(comLinks('', e.at.link)); if (e.at.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(e.at.anexo.url || '')) s.appendChild(anexoEl(e.at.anexo)); c.appendChild(s);
+    }
     if (e.nao) c.appendChild(el('p', 'dc-mot', `${decQuem(pid, e.nao.autor)} reprovou${e.nao.texto ? ': ' + e.nao.texto : '.'}`));
     if (e.minha && e.k === 'espera') { a.classList.add('tres'); a.append(bot('btn', 'Aprovar', () => decResponde(pid, n.id, sug, 'sim')), bot('btn soft', 'Outra sugestão', outra), bot('btn soft', 'Reprovar', () => openReprova(pid, n, sug))); }
     else if (e.minha) {
       const f = el('form', 'dc-f'), ta = el('textarea', 'field'), k = 'in-' + n.id, en = el('button', 'btn', 'Mandar'); ta.id = 'dc-in'; ta.rows = 2; ta.maxLength = 8000; ta.placeholder = e.at ? 'O que você sugere no lugar?' : 'O que você sugere?'; ta.setAttribute('aria-label', 'Sua sugestão para: ' + n.titulo); ta.value = alRasc[k] || ''; en.type = 'submit'; f.append(ta, en);
       ta.addEventListener('input', () => { alRasc[k] = ta.value; if (ta.value.trim()) alFoco[pid] = n.id; else delete alFoco[pid]; }); ta.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && matchMedia('(pointer: fine)').matches) { ev.preventDefault(); f.requestSubmit(); } }); if (document.activeElement && document.activeElement.id === 'dc-in' && document.activeElement.dataset.n === n.id) requestAnimationFrame(() => { if (ta.isConnected) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }); ta.dataset.n = n.id;
       f.addEventListener('submit', (ev) => { ev.preventDefault(); const t = ta.value.trim(); if (!t) { ta.focus(); return; } alRasc[k] = ''; ta.value = ''; ta.blur(); mandaSug(pid, n, t); }); c.appendChild(f);
-    } else if (pg) { if (e.k === 'sim' && plPodeIr(pid)) { const o = plDaDec(e), f = plSaiu(pid, o[0]); a.appendChild(f ? bot('btn soft', f.n === 'Feita' ? 'Ver a tarefa feita' : f.n.startsWith('Meta') ? 'Ver a meta' : 'Ver a tarefa', f.abre) : bot('btn', 'Virar tarefa ou meta', () => plManda(pid, ...o))); } a.appendChild(bot('btn soft', e.k === 'sim' ? 'Mudar o combinado' : e.k === 'fim' ? 'Retomar' : e.at && e.at.autor === S.uid ? 'Mudar sugestão' : 'Outra sugestão', e.k === 'fim' && e.meu ? () => apagar(pid, 'caderno', e.meu.id) : outra)); }
-    if (a.childElementCount) c.appendChild(a);
-    /* conversar antes de decidir: com nome, para ninguém precisar adivinhar o que é o balão */
-    if (onde === 'foco') { const q = docsDe(pid).mural.filter((m) => m.dec === n.id).length, o = osOutros(pid); if (q || o) c.appendChild(bot('link dc-cv', q ? `Ver a conversa (${q})` : `Conversar com ${o}`, () => { ir(alUrl(pid, n)); setTimeout(() => { const x = $('#dc-txt'); if (x) x.focus(); }, 120); }, IC2.conversa)); }
-    return c;
+    } else if (gr) { if (e.k === 'sim' && plPodeIr(pid)) { const o = plDaDec(e), f = plSaiu(pid, o[0]); a.appendChild(f ? bot('btn soft', f.n === 'Feita' ? 'Ver a tarefa feita' : f.n.startsWith('Meta') ? 'Ver a meta' : 'Ver a tarefa', f.abre) : bot('btn', 'Virar tarefa ou meta', () => plManda(pid, ...o))); } a.appendChild(bot('btn soft', e.k === 'sim' ? 'Mudar o combinado' : e.k === 'fim' ? 'Retomar' : e.at && e.at.autor === S.uid ? 'Mudar sugestão' : 'Outra sugestão', e.k === 'fim' && e.meu ? () => apagar(pid, 'caderno', e.meu.id) : outra)); }
+    if (a.childElementCount) c.appendChild(a); if (!gr) return c;
+    const pe = el('div', 'dc-pe'), q = docsDe(pid).mural.filter((m) => m.dec === n.id).length, o = osOutros(pid); if (onde === 'foco' && (q || o)) pe.appendChild(bot('link dc-cv', q ? `Ver a conversa (${q})` : `Conversar com ${o}`, () => { ir(alUrl(pid, n)); setTimeout(() => { const x = $('#dc-txt'); if (x) x.focus(); }, 120); }));
+    pe.appendChild(bot('link dc-mais', 'Mais opções', () => dcOpcoes(pid, n.id))); c.appendChild(pe); return c;
   }
   /* no alto do chat: o que falta decidir e o botão de propor */
   function decFaixa(p) {
     if (membrosDe(p.id).length < 2 || ocultasDe(p.id).includes('alinhar')) return null; const es = decs(p.id).map((n) => decEst(p.id, n)), eu = es.filter((e) => e.minha).length, fora = es.filter((e) => e.vez.length && !e.minha).length;
-    const f = el('div', 'dc-faixa'); f.append(bot('link' + (eu ? ' vez' : ''), eu ? `${eu} para você decidir` : fora ? `${fora} com ${osOutros(p.id)}` : es.some((x) => x.k === 'sim') ? 'Ver o Plano' : 'Nada para decidir', () => { if (!eu && !fora && es.some((x) => x.k === 'sim')) { ir(plUrl(p.id)); return; } alVer[p.id] = 'decidir'; ir(`#/p/${p.id}/alinhar`); }), bot('btn soft sm', 'Propor', () => openPropor(p.id), IC.mais)); return f;
+    const f = el('div', 'dc-faixa'); f.append(bot('link' + (eu ? ' vez' : ''), eu ? `${eu} para você decidir` : fora ? `${fora} com ${osOutros(p.id)}` : es.some((x) => x.k === 'sim') ? 'Ver o Plano' : 'Nada para decidir', () => { if (!eu && !fora && es.some((x) => x.k === 'sim')) { ir(plUrl(p.id)); return; } ir(`#/p/${p.id}/alinhar`); }), bot('btn soft sm', 'Nova decisão', () => openPropor(p.id), IC.mais)); return f;
   }
   function decPagina(p, n) {
-    const pid = p.id, w = el('div'), e = decEst(pid, n), pg = el('div', 'al-pg'), a = el('div'), b = el('div'), cc = el('div', 'card'), cl = el('div', 'al-com'), pe = el('div', 'dc-pe'), sug = e.at ? e.at.id : ''; w.appendChild(bot('link al-volta', 'Alinhamento', () => ir(`#/p/${pid}/alinhar`), IC.voltar));
-    if (e.meu && e.k !== 'fim') pe.appendChild(bot('link', e.meu.voto === 'sim' ? 'Tirar minha aprovação' : 'Tirar minha reprovação', () => apagar(pid, 'caderno', e.meu.id))); if (n.autor === S.uid && !alResp(pid, n.id).some((r) => r.voto)) pe.appendChild(bot('link', 'Editar', () => openPropor(pid, docsDe(pid).caderno.find((r) => r.id === n.id) || n))); if (!['sim', 'fim'].includes(e.k)) pe.appendChild(bot('link', 'Deixar de lado', () => decResponde(pid, n.id, sug, 'fim'))); pe.appendChild(bot('link', 'Apagar', () => ctApaga(pid, n))); a.append(decCartao(p, e, 'pag'), pe);
+    const pid = p.id, w = el('div', 'dc-col'), e = decEst(pid, n), cc = el('div', 'card'), cl = el('div', 'al-com'); w.append(bot('link al-volta', 'Decisões', () => ir(`#/p/${pid}/alinhar`), IC.voltar), decCartao(p, e, 'pag'));
     let aut = ''; [...decEvs(pid, n).filter((x) => x !== n || (e.at && e.at !== n && String(n.texto || '').trim())).map((x) => ({ x, em: decEm(x) })), ...docsDe(pid).mural.filter((m) => m.dec === n.id).map((m) => ({ m, em: m.criado_em || '' }))].sort((x, y) => x.em.localeCompare(y.em)).forEach(({ x, m }) => { if (m) { cl.appendChild(msgBalao(p, m, aut !== m.autor, true)); aut = m.autor; } else { aut = ''; cl.appendChild(el('p', 'dc-ev', decFrase(pid, n, x, x === e.at ? 'curto' : 'todo'))); } });
     const f = el('form', 'al-f'), ta = el('textarea', 'field'), k = 'dc-' + n.id; ta.id = 'dc-txt'; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = 'Mensagem'; ta.setAttribute('aria-label', 'Mensagem sobre esta decisão'); ta.value = alRasc[k] || ''; ta.addEventListener('input', () => { alRasc[k] = ta.value; }); if (document.activeElement && document.activeElement.id === 'dc-txt') requestAnimationFrame(() => { if (ta.isConnected) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } });
     const en = el('button', 'btn soft', 'Enviar'); en.type = 'submit'; f.append(ta, en); f.addEventListener('submit', (ev) => { ev.preventDefault(); const t = ta.value.trim(); if (!t) return; alRasc[k] = ''; ta.value = ''; salvar(pid, 'mural', novoId(), { texto: t, dec: n.id }, true); });
-    cc.append(el('h3', '', 'Conversa'), cl, f); b.appendChild(cc); pg.append(a, b); w.appendChild(pg); return w;
+    cc.append(el('h3', '', 'Conversa'), cl, f); w.appendChild(cc); return w;
   }
   function alRespostas(pid, id) {
     const cc = el('div', 'card'), rs = alResp(pid, id); cc.appendChild(el('h3', '', 'Respostas')); const cl = el('div', 'al-com'); if (!rs.length) cl.appendChild(el('p', 'sub', 'Nenhuma resposta ainda.'));
@@ -4345,7 +4365,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const en = el('button', 'btn', 'Enviar'); en.type = 'submit'; f.append(ta, en); f.addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; alRasc[id] = ''; ta.value = ''; salvar(pid, 'caderno', novoId(), { de: id, texto: t }, true); }); cc.appendChild(f); return cc;
   }
   function alPagina(p, n) {
-    const w = el('div'), pid = p.id; const v = bot('link al-volta', alUrl(pid, n).includes('/r/') ? 'Conteúdo' : 'Alinhamento', () => ir(alUrl(pid, n).replace(/(\/r)?\/[^/]+$/, '')), IC.voltar); w.appendChild(v); const pg = el('div', 'al-pg'), a = el('div'), b = el('div');
+    const w = el('div'), pid = p.id; const v = bot('link al-volta', alUrl(pid, n).includes('/r/') ? 'Conteúdo' : 'Anotações', () => ir(alUrl(pid, n).includes('/r/') ? alUrl(pid, n).replace(/\/r\/[^/]+$/, '') : `#/p/${pid}/alinhar/notas`), IC.voltar); w.appendChild(v); const pg = el('div', 'al-pg'), a = el('div'), b = el('div');
     const c = el('div', 'card al-topo'); const m = el('div', 'al-m'); m.append(el('span', 'pill' + (n.tipo === 'duvida' ? ' warn' : n.tipo === 'roteiro' ? ' acc' : ''), alTipo(n)), el('span', '', `${n.autor === S.uid ? 'você' : nomeDe(pid, n.autor)}, ${dm(diaDe(n.criado_em))}`)); if (n.ok) m.appendChild(el('span', 'pill ok', 'resolvido')); c.append(m, el('h2', '', n.titulo || 'Sem título'));
     const s = alProg(n, pid); const solto = s ? s.antes : n.texto; if (solto && solto.trim() !== String(n.titulo || '').trim()) c.appendChild(comLinks('al-tx', solto)); if (n.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(n.anexo.url || '')) c.appendChild(anexoEl(n.anexo));
     if (n.link && /^https?:\/\//i.test(n.link)) { const l = el('a', 'link', n.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); l.href = n.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; c.appendChild(l); }
@@ -4354,7 +4374,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const pr = el('div', 'al-prog'); pr.append(el('b', '', `${s.feitas} de ${s.partes.length} prontos`), barra(s.partes.length ? s.feitas / s.partes.length : 0)); a.appendChild(pr); if (ctOn(pid)) { const fal = s.partes.filter((q) => !ctDaParte(pid, n.id, q.k)), ax = el('div', 'aux'); if (fal.length) ax.append(el('span', '', fal.length === s.partes.length ? ctTut(pid, n) ? 'Os vídeos ainda não estão no quadro.' : 'Falta marcar o dia de gravar, editar e postar cada vídeo.' : `${fal.length} ${fal.length === 1 ? 'vídeo ainda está' : 'vídeos ainda estão'} ${ctTut(pid, n) ? 'fora do quadro' : 'sem data'}.`), bot('btn sm', ctTut(pid, n) ? 'Pôr em A fazer' : 'Marcar as datas', () => openDoRoteiro(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n, fal))); else ax.append(el('span', '', 'Todos os vídeos já estão em Conteúdo.'), bot('btn soft sm', 'Ver os vídeos', () => ir(`#/p/${pid}/conteudo`))); a.appendChild(ax); } const ls = el('div', 'lista');
       s.partes.forEach((q) => { const ch = n.id + q.k, fc = ctDaParte(pid, n.id, q.k), ok = fc ? fc.etapa === 'postado' : (n.feitos || []).includes(q.k), d = el('div', 'al-pt' + (ok ? ' feito' : '') + (alAbertas.has(ch) ? ' aberto' : '')), h = el('div', 'al-pt-h'); const ck = el('button', 'ck'); ck.type = 'button'; ck.setAttribute('aria-pressed', String(ok)); ck.setAttribute('aria-label', (ok ? 'Reabrir: ' : 'Marcar pronto: ') + q.t); ck.addEventListener('click', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, f = (at.feitos || []).filter((k) => k !== q.k); alMuda(pid, n.id, { feitos: ok ? f : [...f, q.k] }); });
         const tt = el('button'); tt.type = 'button'; tt.setAttribute('aria-expanded', String(alAbertas.has(ch))); tt.append(el('span', '', q.t)); if (fc) { const pi = el('small', 'pill' + (ok ? ' ok' : ' acc'), ctE(fc).n); tt.appendChild(pi); } tt.insertAdjacentHTML('beforeend', IC.dir); const cp = el('div', 'al-pt-c'); cp.hidden = !alAbertas.has(ch); cp.appendChild(el('p', 'al-tx', q.x || 'Sem texto nesta parte.'));
-        const tid = (n.tarefas || {})[q.k], tar = tid && tfDoDia(pid).find((x) => x.id === tid); if (fc || tar || !ctOn(pid)) cp.appendChild(fc ? bot('btn soft sm', 'Abrir o vídeo', () => ir(`#/p/${pid}/conteudo/f/${fc.id}`)) : tar ? bot('btn soft sm', 'Abrir a tarefa', () => openTarefa(pid, tar)) : bot('btn soft sm', 'Criar tarefa', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, nt = novoId(); salvar(pid, 'tarefas', nt, { titulo: q.t.slice(0, 160), status: 'afazer', resp: S.uid, prazo: null, notas: `Do assunto "${n.titulo}", em Alinhamento.`, lista: [] }, true); alMuda(pid, n.id, { tarefas: { ...(at.tarefas || {}), [q.k]: nt } }); toast('Tarefa criada para você'); }, IC.mais));
+        const tid = (n.tarefas || {})[q.k], tar = tid && tfDoDia(pid).find((x) => x.id === tid); if (fc || tar || !ctOn(pid)) cp.appendChild(fc ? bot('btn soft sm', 'Abrir o vídeo', () => ir(`#/p/${pid}/conteudo/f/${fc.id}`)) : tar ? bot('btn soft sm', 'Abrir a tarefa', () => openTarefa(pid, tar)) : bot('btn soft sm', 'Criar tarefa', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, nt = novoId(); salvar(pid, 'tarefas', nt, { titulo: q.t.slice(0, 160), status: 'afazer', resp: S.uid, prazo: null, notas: `Do assunto "${n.titulo}", em Decisões.`, lista: [] }, true); alMuda(pid, n.id, { tarefas: { ...(at.tarefas || {}), [q.k]: nt } }); toast('Tarefa criada para você'); }, IC.mais));
         tt.addEventListener('click', () => { const ab = cp.hidden; cp.hidden = !ab; d.classList.toggle('aberto', ab); tt.setAttribute('aria-expanded', String(ab)); alAbertas[ab ? 'add' : 'delete'](ch); }); if (fc || ctOn(pid)) h.append(tt); else h.append(ck, tt); d.append(h, cp); ls.appendChild(d); }); a.appendChild(ls); if (rc) a.appendChild(rc);
     }
     const ms = membrosDe(pid); if (ms.length > 1 && !n.ok && (n.com || alEhRot(n))) { const q = el('div', 'card'); const sg = segField('Esperando resposta de', 'al-vez', [['', 'Ninguém'], ...ms.slice(0, 3).map((x) => [x.user_id, x.user_id === S.uid ? 'Mim' : x.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || ''); sg.querySelector('.seg').addEventListener('change', (e) => alMuda(pid, n.id, { com: e.target.dataset.value || '' })); q.appendChild(sg); b.appendChild(q); }
@@ -4364,7 +4384,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   /* ---------- conteúdo: da ideia ao resultado ----------
      Cada vídeo é uma ficha única (coleção "caderno", cont: 1) que anda pelas etapas até ser postada.
      Três telas: Produção (o que falta fazer), Calendário (quando) e Postados (o que deu resultado).
-     Os ajustes do projeto são o documento de id "cont-plano". As respostas usam o mesmo formato do Alinhamento (de: id). */
+     Os ajustes do projeto são o documento de id "cont-plano". As respostas usam o mesmo formato das decisões (de: id). */
   const CT = [
     { k: 'ideia', n: 'Ideia', bt: 'Fazer' },
     { k: 'roteiro', n: 'Roteiro', v: 'Escrever', bt: 'Roteiro pronto' },
@@ -4508,7 +4528,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const ex = el('button', 'btn danger', 'Apagar vídeo'); ex.type = 'button'; ex.addEventListener('click', () => ctApaga(pid, n));
     sheet('Etapa e histórico', [et, hs.length ? h : null], () => { const k = $('#ct-et').value; if (k !== n.etapa) { ctVai(pid, n.id, k); const x = ctAcha(pid, n.id); if (x && ctVivo(x)) ctConta(pid, x); } return true; }, ex);
   }
-  /* roteiro do Alinhamento vira uma ficha por vídeo, com gravações em lote */
+  /* roteiro vira uma ficha por vídeo, com gravações em lote */
   const ctDaParte = (pid, aid, k) => (ctOn(pid) ? ctFichas(pid).find((f) => f.origem && f.origem.id === aid && f.origem.k === k) : null);
   function openDoRoteiro(pid, n, partes) {
     const pl = ctPlano(pid); if (ctTut(pid, n)) { ctVe(pid, 'tut'); ctPoeGr(pid, [n], 'tut'); toast(`${partes.length} ${partes.length === 1 ? 'vídeo' : 'vídeos'} em A fazer`); ir(`#/p/${pid}/conteudo`); return; }
@@ -4734,7 +4754,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     });
     const nada = !tem && fil !== 'tudo'; if (nada) kb.classList.add('nada'); w.appendChild(kb); if (nada) { const v = el('div', 'card vazio ct-nada'); v.appendChild(el('b', '', 'Nada aqui agora')); w.appendChild(v); } if (sx) queueMicrotask(() => { kb.scrollLeft = sx; }); return w;
   }
-  /* reunião da semana: fica em Alinhamento, já preenchida com o que saiu e o que atrasou */
+  /* reunião da semana: fica nas Anotações, já preenchida com o que saiu e o que atrasou */
   function ctReuniao(p) {
     const pid = p.id, l = ctFichas(pid), so = membrosDe(pid).length < 2, s0 = ctSeg(HOJE()), s1 = addDays(s0, 6), re = el('div', 'aux'); re.append(bot('btn soft sm', so ? 'Fechar a semana' : 'Registrar reunião da semana', () => { const li = (t, x) => `${t}: ${x.length ? x.map((n) => n.titulo).join('; ') : 'nenhum'}`; openAlinhar(pid, null, { tipo: 'combinado', titulo: `Semana de ${dm(s0)} a ${dm(s1)}`, texto: [li('Postados', l.filter((n) => n.gr !== 'tut' && n.etapa === 'postado' && n.postado_em >= s0 && n.postado_em <= s1)), ...(l.some((n) => n.gr === 'tut') ? [li('Tutoriais finalizados', l.filter((n) => n.gr === 'tut' && n.etapa === 'postado' && n.postado_em >= s0 && n.postado_em <= s1))] : []), li('Atrasados', l.filter(ctAtras).sort(ctOrd)), ...(so ? [] : [li('Esperando aprovação', l.filter((n) => n.etapa === 'aprovacao'))]), '', 'O que funcionou:', '', 'O que travou:', '', 'Prioridades da próxima semana:', ''].join('\n') }); })); return re;
   }
