@@ -968,6 +968,16 @@ svg rect[fill="var(--accent)"] { fill: #f1f5fd; } svg rect[fill="var(--accent)"]
 .al-topo h2 { font-size: 24px; overflow-wrap: anywhere; margin: 8px 0 6px; } .al-topo .acoes { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; } .al-tx { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; max-width: 46rem; } .al-topo .al-tx { margin-top: 14px; }
 .al-pt { border-top: 1px solid var(--linha); } .al-pt:first-child { border-top: 0; } .al-pt-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; } .al-pt-h > button:last-child { flex: 1; min-width: 0; min-height: 32px; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-align: left; cursor: pointer; } .al-pt-h span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .al-pt-h svg { flex: none; width: 16px; height: 16px; color: var(--tx-3); transition: transform .2s; } .al-pt.aberto .al-pt-h svg { transform: rotate(90deg); } .al-pt.feito .al-pt-h span { color: var(--tx-3); text-decoration: line-through; } .al-pt-c { padding: 0 16px 16px 52px; } .al-pt-c .btn { margin-top: 14px; }
 .al-prog { display: grid; gap: 8px; } .al-prog b { font-family: var(--font-d); } .al-com { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; } .al-com .msg { max-width: 92%; } .al-f { display: flex; align-items: flex-end; gap: 8px; } .al-f textarea { flex: 1; min-height: 44px; resize: vertical; }
+/* decidir junto: a proposta com os botões de responder, igual no Alinhamento e no chat */
+.dc, .dc-sug { grid-template-columns: minmax(0, 1fr); } .dc { display: grid; gap: 12px; padding: 16px; min-width: 0; background: var(--carvao); border: 1px solid var(--linha); border-radius: var(--r-card); box-shadow: var(--sombra-card); } .dc.vez { border-color: rgba(111, 157, 255, .5); } .dc > .sub { margin: 0; } .dc-ls { display: grid; gap: 12px; align-items: start; } .dc-ls + .lista { margin-top: 12px; }
+.dc-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; } .dc-h h2 { margin: 0; font-size: 24px; overflow-wrap: anywhere; } .dc-h .pill { flex: none; margin-top: 2px; } #app .dc-t { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 600; line-height: 1.35; color: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; } #app .dc-t:hover { color: var(--azul-2); }
+.dc-sug { display: grid; gap: 4px; padding: 12px 14px; min-width: 0; border-radius: 14px; background: rgba(255, 255, 255, .05); } .dc-sug small { color: var(--tx-2); font-size: 13px; } .dc-sug p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; } .dc-sug p.corta { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; } .dc-sug .link { overflow-wrap: anywhere; white-space: normal; } .dc-sug .anx-img { margin: 4px 0 0; } .dc-qual { font-size: 17px; overflow-wrap: anywhere; }
+.dc-mot { margin: 0; color: var(--bad); overflow-wrap: anywhere; } .dc-ac, .dc-pe { display: flex; flex-wrap: wrap; gap: 8px; } .dc-pe { padding-top: 12px; border-top: 1px solid var(--linha); } .dc-cv { justify-self: start; } .dc-mais { margin-top: 12px; }
+.dc-ev { align-self: center; max-width: 92%; margin: 6px 0; padding: 4px 10px; border: 0; background: none; font: inherit; font-size: 13px; line-height: 1.4; color: var(--tx-2); text-align: center; overflow-wrap: anywhere; } .al-com > p.dc-ev { margin: 0; } button.dc-ev { cursor: pointer; } button.dc-ev:hover { color: var(--tx); }
+.dc-faixa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--linha); } .dc-faixa .link { min-width: 0; text-align: left; } .dc-faixa .link:not(.vez) { color: var(--tx-2); } .dc-faixa .btn { flex: none; }
+.chat-l > .dc { align-self: flex-start; flex: none; width: 100%; max-width: 30rem; margin: 8px 0; background: var(--carvao-2); } .chat-l > .dc.meu { align-self: flex-end; }
+.msg-dc { display: block; max-width: 100%; margin: 0 0 4px; padding: 3px 9px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .14); font: inherit; font-size: 13px; color: inherit; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 40rem) { .dc-ac.tres { display: grid; grid-template-columns: 1fr 1fr; } #app .dc-ac.tres .btn { padding-inline: 8px; white-space: nowrap; } .dc-ac.tres .btn:first-child { grid-column: 1 / -1; } } @media (min-width: 75rem) { .dc-ls { grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); } }
 @media (max-width: 59.99rem) { .al-pt-c { padding-left: 16px; } } @media (min-width: 60rem) and (max-width: 95rem) { .nav-sec button, .nav-sec button.nav-chat { padding: 0 10px; } }
 /* ---------- hero: próximos passos em carrossel e movimento, como no Painel ---------- */
 .ag-trilho { display: flex; gap: 24px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: 20px; } .ag-trilho::-webkit-scrollbar { display: none; } .ag-trilho .agora { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
@@ -1476,8 +1486,8 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const vistoK = (pid) => 'ng-visto-' + pid;
   // até onde cada pessoa leu a conversa (fica no banco, para o outro ver o "visto")
   const vistoEm = (pid, uid) => { const c = docsDe(pid).config.find((x) => x.id === 'visto-' + uid); return (c && c.em) || ''; };
-  const naoLidas = (pid) => { let v = ''; try { v = localStorage.getItem(vistoK(pid)) || ''; } catch (e) { /* sem armazenamento */ } const sv = vistoEm(pid, S.uid); if (sv > v) v = sv; return docsDe(pid).mural.filter((m) => m.autor !== S.uid && (m.criado_em || '') > v).length; };
-  const marcaVisto = (pid) => { const l = docsDe(pid).mural; const u = l.length ? l.map((x) => x.criado_em).sort().pop() : ''; if (!u) return; try { localStorage.setItem(vistoK(pid), u); } catch (e) { /* sem armazenamento */ }
+  const naoLidas = (pid) => { let v = ''; try { v = localStorage.getItem(vistoK(pid)) || ''; } catch (e) { /* sem armazenamento */ } const sv = vistoEm(pid, S.uid); if (sv > v) v = sv; return ocultasDe(pid).includes('conversa') ? 0 : docsDe(pid).mural.filter((m) => m.autor !== S.uid && (m.criado_em || '') > v).length + decNovas(pid, v); };
+  const marcaVisto = (pid) => { const u = (chatItens(pid).pop() || {}).em; if (!u) return; try { localStorage.setItem(vistoK(pid), u); } catch (e) { /* sem armazenamento */ }
     if (u > vistoEm(pid, S.uid) && document.visibilityState === 'visible') { const id = 'visto-' + S.uid; const novo = !docsDe(pid).config.some((x) => x.id === id); aplica({ projeto_id: pid, colecao: 'config', id, data: { em: u }, autor: S.uid }); const q = novo ? S.sb.from('neg_docs').insert({ projeto_id: pid, colecao: 'config', id, data: { em: u } }) : S.sb.from('neg_docs').update({ data: { em: u } }).match({ projeto_id: pid, colecao: 'config', id }); q.then(() => {}); } };
   // quem já viu uma mensagem minha
   const quemViu = (pid, m) => membrosDe(pid).filter((x) => x.user_id !== S.uid && vistoEm(pid, x.user_id) >= (m.criado_em || '9'));
@@ -1492,9 +1502,9 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const abasNaOrdem = (pid) => { const o = ordemDe(pid, 'abas'); if (!o) return SECOES; const l = naOrdem(pid, 'abas', SECOES, true, ([k]) => k).filter(([k]) => o.includes(k)); SECOES.forEach((s, i) => { if (!o.includes(s[0])) l.splice(i ? l.findIndex(([k]) => k === SECOES[i - 1][0]) + 1 : 0, 0, s); }); return l; };
   const secoesDe = (pid) => { const o = ocultasDe(pid); return abasNaOrdem(pid).filter(([k]) => !o.includes(k)); };
   const arrAbas = (pid) => (v, id) => guardaOrdem(pid, 'abas', abasNaOrdem(pid).map(([k]) => k), v, id);
-  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['alinhar', 'Alinhamento'], ['conteudo', 'Conteúdo'], ['vendas', 'Vendas'], ['oferta', 'Oferta'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['biblioteca', 'Biblioteca'], ['conversa', 'Conversa']];
+  const SECOES = [['visao', 'Visão geral'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['alinhar', 'Alinhamento'], ['conteudo', 'Conteúdo'], ['vendas', 'Vendas'], ['oferta', 'Oferta'], ['campanhas', 'Campanhas'], ['metricas', 'Métricas'], ['biblioteca', 'Biblioteca'], ['conversa', 'Chat']];
   const rota = () => { const m = /^#\/p\/([^/]+)(?:\/(\w+))?/.exec(location.hash); const k = m && (m[2] === 'saber' ? 'biblioteca' : m[2]); return m ? { pid: m[1], sec: k === 'modelos' || SECOES.some((x) => x[0] === k) ? k : 'visao' } : { pid: null, sec: null }; };
-  const vista = () => (/^#\/tarefas/.test(location.hash) ? 'tarefas' : rota().pid ? 'projeto' : 'inicio');
+  const vista = () => (/^#\/tarefas/.test(location.hash) ? 'tarefas' : /^#\/chat/.test(location.hash) ? 'chat' : rota().pid ? 'projeto' : 'inicio');
   const ir = (h) => { if (location.hash !== h) location.hash = h; else render(); };
   window.addEventListener('hashchange', trocaTela);
 
@@ -1550,14 +1560,14 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (v === 'projeto') { mb.innerHTML = IC.voltar; mb.setAttribute('aria-label', 'Voltar para o início'); mb.onclick = () => ir('#/'); }
     else { mb.innerHTML = IC2.menu; mb.setAttribute('aria-label', 'Menu'); mb.onclick = abreGaveta; }
     const nav = $('#bnav'); nav.hidden = false;
-    const nT = minhasAbertas().length;
-    const bt = (k, nome, ic, n, fn) => { const b = el('button'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', nome)); if (v === k) b.setAttribute('aria-current', 'page'); if (n) { const bd = el('span', 'badge', String(n)); bd.setAttribute('aria-label', String(n)); b.appendChild(bd); } b.addEventListener('click', fn); return b; };
+    const nT = minhasAbertas().length, r = rota(), noChat = r.sec === 'conversa', at = noChat ? 'chat' : v;
+    const bt = (k, nome, ic, n, fn) => { const b = el('button'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', nome)); if (at === k) b.setAttribute('aria-current', 'page'); if (n) { const bd = el('span', 'badge', String(n)); bd.setAttribute('aria-label', String(n)); b.appendChild(bd); } b.addEventListener('click', fn); return b; };
     const casa = el('button', 'casa'); casa.type = 'button'; casa.setAttribute('aria-label', 'Início'); if (v === 'inicio') casa.setAttribute('aria-current', 'page'); const ci = el('i'); ci.innerHTML = IC2.casa; casa.appendChild(ci); casa.addEventListener('click', () => ir('#/'));
-    nav.replaceChildren(bt('tarefas', 'Tarefas', IC2.tarefas, nT, () => ir('#/tarefas')), casa, bt('projeto', 'Projetos', IC_SEC.projetos, totalNaoLidas(), abreProjetos));
+    nav.replaceChildren(bt('tarefas', 'Tarefas', IC2.tarefas, nT, () => ir('#/tarefas')), casa, bt('chat', 'Chat', IC2.conversa, totalNaoLidas(), () => ir(r.pid && !noChat && !ocultasDe(r.pid).includes('conversa') ? `#/p/${r.pid}/conversa` : '#/chat')), bt('projeto', 'Projetos', IC_SEC.projetos, 0, abreProjetos));
   }
   function montaHead() {
     const v = vista(); const p = v === 'projeto' ? proj(rota().pid) : null; const d = new Date();
-    const titulo = { inicio: 'Início', tarefas: 'Suas tarefas', projeto: p ? p.nome : 'Projeto' }[v];
+    const titulo = { inicio: 'Início', tarefas: 'Suas tarefas', chat: 'Chat', projeto: p ? p.nome : 'Projeto' }[v];
     const h = el('header', 'head'); const l = el('div', 'head-l'); const t = el('div', 'head-t');
     t.append(el('p', 'date', `${DIAS_C[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`), el('h1', '', titulo)); l.appendChild(t);
     const av = el('button', 'av-btn'); av.type = 'button'; av.setAttribute('aria-label', 'Seu perfil'); av.appendChild(fotoUser(S.uid, S.nome || S.email, 'av-in')); av.addEventListener('click', openPerfil);
@@ -1573,7 +1583,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const topo = el('button', 'gv-perfil'); topo.type = 'button'; const tt = el('span', 'pf-t'); tt.append(el('b', '', S.nome || 'Seu perfil'), el('span', '', S.email)); topo.append(fotoUser(S.uid, S.nome || S.email), tt); topo.addEventListener('click', () => { fecha(); setTimeout(openPerfil, 200); });
     const item = (ic, txt, fn, n) => { const b = el('button', 'gv-item'); b.type = 'button'; b.innerHTML = ic; b.appendChild(el('span', '', txt)); if (n) b.appendChild(el('span', 'badge', String(n))); b.addEventListener('click', () => { fecha(); setTimeout(fn, 180); }); return b; };
     const lista = arr(el('div', 'gv-lista'), { k: 'pj-gaveta', fim: ordemProjetos });
-    lista.append(item(IC2.casa, 'Início', () => ir('#/')), item(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), minhasAbertas().length),
+    lista.append(item(IC2.casa, 'Início', () => ir('#/')), item(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), minhasAbertas().length), item(IC2.conversa, 'Chat', () => ir('#/chat'), totalNaoLidas()),
       el('div', 'gv-sep'), el('p', 'gv-tit', 'Projetos'), ...S.projetos.map((p) => { const b = item('', p.nome, () => ir(`#/p/${p.id}`), naoLidas(p.id)); b.dataset.id = p.id; b.prepend(fotoEl(p.foto, p.nome, p.cor, 'proj-ic mini')); return b; }),
       item(IC.mais, 'Novo projeto', () => openProjeto(null)), item(IC2.codigo, 'Entrar com código', openEntrar), el('div', 'gv-sep'), item(IC2.perfil, 'Sua conta', openConta), item(IC2.painel, 'Abrir o Painel da Vida', () => { location.href = 'https://leofonseca30102009.github.io/Painel-da-Vida/'; }),
       el('div', 'gv-sep'), item(IC2.sair, 'Sair da conta', async () => { await S.sb.auth.signOut(); location.reload(); }));
@@ -1585,7 +1595,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const v = vista(); const r = rota();
     const it = (ic, txt, fn, ativo, n, cls) => { const b = el('button', 'lat-it' + (cls ? ' ' + cls : '')); b.type = 'button'; if (typeof ic === 'string') { const i = el('span', 'lat-ic'); i.innerHTML = ic; b.appendChild(i); } else b.appendChild(ic); b.appendChild(el('span', 'lat-tx', txt)); if (ativo) b.setAttribute('aria-current', 'page'); if (n) b.appendChild(el('span', 'badge', String(n))); b.addEventListener('click', fn); return b; };
     const marca = el('button', 'lat-marca'); marca.type = 'button'; marca.innerHTML = IC.marca; marca.appendChild(el('span', '', 'Central')); marca.addEventListener('click', () => ir('#/'));
-    const topo = el('div', 'lat-grupo'); topo.append(it(IC2.casa, 'Início', () => ir('#/'), v === 'inicio'), it(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), v === 'tarefas', minhasAbertas().length));
+    const topo = el('div', 'lat-grupo'); topo.append(it(IC2.casa, 'Início', () => ir('#/'), v === 'inicio'), it(IC2.tarefas, 'Suas tarefas', () => ir('#/tarefas'), v === 'tarefas', minhasAbertas().length), it(IC2.conversa, 'Chat', () => ir('#/chat'), v === 'chat', totalNaoLidas()));
     const pj = arr(el('div', 'lat-grupo'), { k: 'pj-lateral', fim: ordemProjetos }); pj.appendChild(el('p', 'lat-tit', 'Projetos'));
     S.projetos.forEach((p) => {
       const aberto = r.pid === p.id; const ic = fotoEl(p.foto, p.nome, p.cor, 'proj-ic lat-pic');
@@ -1608,15 +1618,15 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   function renderConversas() {
     const app = $('#app');
-    const l = S.projetos.map((p) => { const ms = docsDe(p.id).mural.slice().sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em))); return { p, u: ms[0], n: naoLidas(p.id) }; }).sort((a, b) => String((b.u || {}).criado_em || '').localeCompare(String((a.u || {}).criado_em || '')));
-    if (!l.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma conversa'), document.createTextNode('Cada projeto tem a sua conversa. Crie um projeto e convide o seu sócio.')); app.replaceChildren(v); return; }
+    const l = S.projetos.filter((p) => !ocultasDe(p.id).includes('conversa')).map((p) => ({ p, u: chatItens(p.id).pop(), n: naoLidas(p.id), d: decs(p.id).filter((x) => decEst(p.id, x).minha).length })).filter((x) => x.u || membrosDe(x.p.id).length > 1).sort((a, b) => String((b.u || {}).em || '').localeCompare(String((a.u || {}).em || '')));
+    if (!l.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nenhuma conversa ainda'), document.createTextNode('Cada projeto tem o seu chat. Ele aparece aqui quando mais alguém entra no projeto.')); app.replaceChildren(v); return; }
     const ls = el('div', 'lista');
-    l.forEach(({ p, u, n }) => { const b = el('button', 'cv-it' + (n ? ' novo' : '')); b.type = 'button'; b.addEventListener('click', () => ir(`#/p/${p.id}/conversa`));
-      const tx = el('span', 'cv-tx'); const t1 = el('span', 'cv-l1'); t1.append(el('b', '', p.nome), el('small', '', u ? (diaDe(u.criado_em) === HOJE() ? hora(u.criado_em) : dm(diaDe(u.criado_em))) : '')); tx.appendChild(t1);
-      const prev = u ? (u.texto || (u.anexo ? (u.anexo.tipo === 'img' ? '📷 Foto' : '📎 ' + (u.anexo.nome || 'Arquivo')) : '')) : ''; const lido = u && u.autor === S.uid && quemViu(p.id, u).length; 
-      tx.appendChild(el('span', 'cv-l2', u ? `${u.autor === S.uid ? (lido ? '✓✓ ' : '✓ ') + 'Você' : nomeDe(p.id, u.autor)}: ${prev}` : 'Nenhuma mensagem ainda'));
-      b.append(fotoEl(p.foto, p.nome, p.cor, 'proj-ic'), tx); if (n) b.appendChild(el('span', 'badge', String(n))); ls.appendChild(b); });
-    app.replaceChildren(el('p', 'lead', 'As conversas de cada projeto, num lugar só.'), ls);
+    l.forEach(({ p, u, n, d }) => { const b = el('button', 'cv-it' + (n ? ' novo' : '')); b.type = 'button'; b.dataset.id = p.id; b.addEventListener('click', () => ir(`#/p/${p.id}/conversa`));
+      const tx = el('span', 'cv-tx'), t1 = el('span', 'cv-l1'), m = u && u.m; t1.append(el('b', '', p.nome), el('small', '', u ? (diaDe(u.em) === HOJE() ? hora(u.em) : dm(diaDe(u.em))) : '')); tx.appendChild(t1);
+      const prev = m ? m.texto || (m.anexo ? (m.anexo.tipo === 'img' ? 'Foto' : m.anexo.nome || 'Arquivo') : '') : ''; const lido = m && m.autor === S.uid && quemViu(p.id, m).length;
+      tx.appendChild(el('span', 'cv-l2', !u ? 'Nenhuma mensagem ainda' : m ? `${m.autor === S.uid ? (lido ? '✓✓ ' : '✓ ') + 'Você' : nomeDe(p.id, m.autor)}: ${prev}` : decFrase(p.id, u.n, u.x)));
+      b.append(fotoEl(p.foto, p.nome, p.cor, 'proj-ic'), tx); if (d) b.appendChild(el('span', 'pill acc', `${d} para decidir`)); if (n) { const bd = el('span', 'badge', String(n)); bd.setAttribute('aria-label', `${n} novas`); b.appendChild(bd); } ls.appendChild(b); });
+    app.replaceChildren(ls);
   }
   function openConta() {
     const info = el('button', 'mb pf-linha'); info.type = 'button'; const ti = el('span', 'pf-t'); ti.append(el('b', '', S.nome || 'Seu perfil'), el('span', '', S.email)); info.append(fotoUser(S.uid, S.nome || S.email), ti, el('span', 'pill acc', 'Personalizar')); info.addEventListener('click', () => { fecharSheet(); setTimeout(openPerfil, 220); });
@@ -1632,6 +1642,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (S.erro) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Não consegui carregar'), document.createTextNode('Confira a internet e tente de novo.')); const b = el('button', 'btn', 'Tentar de novo'); b.type = 'button'; b.addEventListener('click', carregar); v.appendChild(b); app.replaceChildren(v); return; }
     const r = rota(); const v = vista();
     if (v === 'tarefas') renderMinhas();
+    else if (v === 'chat') renderConversas();
     else if (r.pid) { const p = proj(r.pid); if (!p) { ir('#/'); return; } renderProjeto(p, r.sec); }
     else renderInicio();
     if (v !== 'projeto') $('#app').prepend(montaHead());
@@ -2022,7 +2033,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     nav.scrollLeft = sx; const at = nav.querySelector('[aria-current]'); if (at) { const alvo = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2; if (at.offsetLeft < nav.scrollLeft || at.offsetLeft + at.offsetWidth > nav.scrollLeft + nav.clientWidth - td.offsetWidth) nav.scrollLeft = Math.max(0, alvo); } navPresa();
     if (rasc !== null && $('#chat-txt')) { $('#chat-txt').value = rasc; if (foco) $('#chat-txt').focus(); }
     if (busca !== null && $('#cd-q')) { $('#cd-q').value = busca; if (focoB) { $('#cd-q').focus(); $('#cd-q').setSelectionRange(busca.length, busca.length); } }
-    if (sec === 'conversa') { marcaVisto(p.id); requestAnimationFrame(chatAltura); }
+    if (sec === 'conversa') { const tinha = naoLidas(p.id); marcaVisto(p.id); if (tinha) renderTopo(); requestAnimationFrame(chatAltura); }
     if (sec === 'biblioteca') pintaLista();
   }
   function openPessoas(p) {
@@ -3476,22 +3487,28 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   ['resize', 'orientationchange'].forEach((e) => window.addEventListener(e, () => requestAnimationFrame(chatAltura)));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => requestAnimationFrame(() => { chatAltura(); const l = $('#chat-l'); if (l && document.activeElement && document.activeElement.id === 'chat-txt') l.scrollTop = l.scrollHeight; }));
   let fimPend = -1;
+  const chatItens = (pid) => [...docsDe(pid).mural.map((m) => ({ m, em: m.criado_em || '' })), ...decs(pid).flatMap((n) => decEvs(pid, n).map((x) => ({ n, x, em: decEm(x) })))].sort((a, b) => a.em.localeCompare(b.em));
+  /* uma mensagem; dentro: já está na página da decisão, não precisa dizer de qual é */
+  function msgBalao(p, m, comNome, dentro) {
+    const meu = m.autor === S.uid, b = el('div', 'msg' + (meu ? ' meu' : '')); if (!meu && comNome) b.appendChild(el('p', 'msg-a', nomeDe(p.id, m.autor)));
+    const dc = m.dec && !dentro && decs(p.id).find((x) => x.id === m.dec); if (dc) { const c = bot('msg-dc', dc.titulo, (e) => { e.stopPropagation(); ir(alUrl(p.id, dc)); }); c.setAttribute('aria-label', 'Sobre a decisão: ' + dc.titulo); b.appendChild(c); }
+    if (m.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(m.anexo.url || '')) b.appendChild(anexoEl(m.anexo));
+    if (m.texto) b.appendChild(el('p', 'msg-t', m.texto));
+    const hh = el('span', 'msg-h', hora(m.criado_em));
+    if (meu) { const vs = quemViu(p.id, m); const ok = membrosDe(p.id).length > 1 && vs.length && vs.length === membrosDe(p.id).length - 1; const tk = el('span', 'tick' + (ok ? ' lido' : '')); tk.innerHTML = ok ? '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2.5M7 9.5l.5.5L14.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M4 6.5 7.5 10 14 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; tk.setAttribute('aria-label', ok ? `Vista por ${vs.map((x) => x.nome).join(' e ')}` : 'Enviada, ainda não vista'); tk.title = tk.getAttribute('aria-label'); hh.appendChild(tk); }
+    b.appendChild(hh);
+    if (meu) { b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Sua mensagem: ' + (m.texto || '') + '. Toque para apagar'); const ap = () => { const x = el('button', 'btn danger', 'Apagar mensagem'); x.type = 'button'; x.addEventListener('click', () => { fecharSheet(); apagar(p.id, 'mural', m.id); }); sheet('Mensagem', [el('p', 'sub', m.texto || ''), x], null); }; b.addEventListener('click', ap); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === b) ap(); }); }
+    return b;
+  }
   function secConversa(p) {
-    const w = el('div', 'chat'); const cbn = imgCss(p.banner); if (cbn) { w.classList.add('com-bn'); w.style.setProperty('--bn', cbn); } const ms = docsDe(p.id).mural.slice().sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em))).slice(-400);
-    const l = el('div', 'chat-l'); l.id = 'chat-l'; l.setAttribute('role', 'log'); l.setAttribute('aria-live', 'polite'); l.setAttribute('aria-label', 'Conversa do projeto');
+    const w = el('div', 'chat'); const cbn = imgCss(p.banner); if (cbn) { w.classList.add('com-bn'); w.style.setProperty('--bn', cbn); } const ms = chatItens(p.id).slice(-400);
+    const l = el('div', 'chat-l'); l.id = 'chat-l'; l.setAttribute('role', 'log'); l.setAttribute('aria-live', 'polite'); l.setAttribute('aria-label', 'Chat do projeto');
     if (!ms.length) l.appendChild(el('p', 'vazio', 'Nenhuma mensagem ainda. Combine aqui o que for deste projeto.'));
-    let diaA = '', autA = '';
-    ms.forEach((m) => {
-      const d = diaDe(m.criado_em); if (d !== diaA) { diaA = d; autA = ''; l.appendChild(el('p', 'chat-dia', d === HOJE() ? 'Hoje' : d === addDays(HOJE(), -1) ? 'Ontem' : wd(d) + ', ' + dm(d))); }
-      const meu = m.autor === S.uid; const b = el('div', 'msg' + (meu ? ' meu' : ''));
-      if (!meu && autA !== m.autor) b.appendChild(el('p', 'msg-a', nomeDe(p.id, m.autor))); autA = m.autor;
-      if (m.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(m.anexo.url || '')) b.appendChild(anexoEl(m.anexo));
-      if (m.texto) b.appendChild(el('p', 'msg-t', m.texto));
-      const hh = el('span', 'msg-h', hora(m.criado_em));
-      if (meu) { const vs = quemViu(p.id, m); const ok = membrosDe(p.id).length > 1 && vs.length && vs.length === membrosDe(p.id).length - 1; const tk = el('span', 'tick' + (ok ? ' lido' : '')); tk.innerHTML = ok ? '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2.5M7 9.5l.5.5L14.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M4 6.5 7.5 10 14 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; tk.setAttribute('aria-label', ok ? `Vista por ${vs.map((x) => x.nome).join(' e ')}` : 'Enviada, ainda não vista'); tk.title = tk.getAttribute('aria-label'); hh.appendChild(tk); }
-      b.appendChild(hh);
-      if (meu) { b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Sua mensagem: ' + (m.texto || '') + '. Toque para apagar'); const ap = () => { const x = el('button', 'btn danger', 'Apagar mensagem'); x.type = 'button'; x.addEventListener('click', () => { fecharSheet(); apagar(p.id, 'mural', m.id); }); sheet('Mensagem', [el('p', 'sub', m.texto || ''), x], null); }; b.addEventListener('click', ap); b.addEventListener('keydown', (e) => { if (e.key === 'Enter') ap(); }); }
-      l.appendChild(b);
+    let diaA = '', autA = ''; const es = new Map(decs(p.id).map((n) => [n.id, decEst(p.id, n)]));
+    ms.forEach(({ m, n, x, em }) => {
+      const d = diaDe(em); if (d !== diaA) { diaA = d; autA = ''; l.appendChild(el('p', 'chat-dia', d === HOJE() ? 'Hoje' : d === addDays(HOJE(), -1) ? 'Ontem' : wd(d) + ', ' + dm(d))); }
+      if (m) { l.appendChild(msgBalao(p, m, autA !== m.autor)); autA = m.autor; return; }
+      autA = ''; const e = es.get(n.id); if (x === (e.at || e.n)) { const c = decCartao(p, e, 'chat'); if (x.autor === S.uid) c.classList.add('meu'); l.appendChild(c); } else l.appendChild(bot('dc-ev', decFrase(p.id, n, x), () => ir(alUrl(p.id, n))));
     });
     const f = el('form', 'chat-f'); const ta = el('textarea', 'field'); ta.id = 'chat-txt'; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = 'Mensagem'; ta.setAttribute('aria-label', 'Mensagem');
     const aj = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }; ta.addEventListener('input', aj);
@@ -3506,7 +3523,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       const t = ta.value.trim(); ta.value = ''; aj(); salvar(p.id, 'mural', novoId(), { texto: t.slice(0, 3000), anexo: ax }, true); requestAnimationFrame(() => { const x = $('#chat-l'); if (x) x.scrollTop = x.scrollHeight; }); });
     f.append(clip, fi, ta, env);
     f.addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; ta.value = ''; aj(); salvar(p.id, 'mural', novoId(), { texto: t.slice(0, 3000) }, true); requestAnimationFrame(() => { const x = $('#chat-l'); if (x) x.scrollTop = x.scrollHeight; }); ta.focus(); });
-    w.append(l, f);
+    const fx = decFaixa(p); if (fx) w.appendChild(fx); w.append(l, f);
     requestAnimationFrame(() => { chatAltura(); if (fimPend !== ms.length) { fimPend = ms.length; l.scrollTop = l.scrollHeight; } });
     return w;
   }
@@ -3728,7 +3745,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function proximosPassos(mt, vs) {
     const tarefa = ({ p, t }) => { const [pz, at] = prazoTx(t); return { t: t.titulo, s: `${p.nome}, ${pz}`, at, abre: () => openTarefa(p.id, t), bt: 'Concluir', fn: () => { salvar(p.id, 'tarefas', t.id, { ...limpo(t), status: 'feito', feito_em: HOJE(), feito_por: S.uid }, false); toast('Tarefa concluída'); } }; };
     const venda = ({ p, x }) => ({ t: `${x.t}: ${x.l.nome}`, s: `${p.nome}, ${x.por}`, at: !!x.atras, abre: () => openLead(p, x.l), bt: x.acao[0], fn: x.acao[1], tela: true });
-    const assunto = ({ p, n }) => ({ t: n.titulo || 'Assunto sem título', s: `${p.nome}, esperando você responder`, bt: 'Responder', fn: () => ir(alUrl(p.id, n)), tela: true });
+    const assunto = ({ p, n }) => ({ t: (ehDec(n) ? 'Decidir: ' : '') + (n.titulo || 'Assunto sem título'), s: `${p.nome}, esperando você responder`, bt: 'Responder', fn: () => ir(alUrl(p.id, n)), tela: true });
     const cont = []; S.projetos.forEach((p) => { const g = {}; ctHoje(p.id).sort(ctOrd).forEach((n) => { const k = n.etapa === 'gravacao' ? 'g' + (n.gr || '') + ctData(n) : n.id; (g[k] = g[k] || []).push(n); }); Object.values(g).forEach((l) => { const n = l[0], d = ctData(n), e = ctE(n), base = { d: n.etapa === 'aprovacao' && (!d || d > HOJE()) ? HOJE() : d, at: !!d && d < HOJE(), s: `${p.nome}, ${n.etapa === 'aprovacao' && !(d < HOJE()) ? 'esperando você aprovar' : ctQuando(d)}` }; cont.push(l.length > 1 ? { ...base, t: `Gravar ${l.length} vídeos`, bt: 'Ver a gravação', fn: () => { if (n.gr) ctVe(p.id, n.gr); ir(`#/p/${p.id}/conteudo/calendario/${d}`); }, tela: true } : { ...base, t: `${e.v}: ${n.titulo}`, abre: n.etapa === 'aprovacao' ? null : () => ir(`#/p/${p.id}/conteudo/f/${n.id}`), bt: n.etapa === 'aprovacao' ? 'Ver e aprovar' : e.bt, fn: n.etapa === 'aprovacao' ? () => ir(`#/p/${p.id}/conteudo/f/${n.id}`) : () => ctAvanca(p.id, ctAcha(p.id, n.id) || n), tela: ['aprovacao', 'agendado'].includes(n.etapa) }); }); });
     const urg = ({ t }) => !t.prazo || t.prazo <= HOJE();
     return [...cont.filter((c) => c.d <= HOJE()), ...mt.filter(urg).map(tarefa), ...vs.filter((v) => v.x.atras).map(venda), ...S.projetos.flatMap((p) => alEspera(p.id).map((n) => ({ p, n }))).map(assunto), ...cont.filter((c) => c.d > HOJE()), ...mt.filter((m) => !urg(m)).map(tarefa), ...vs.filter((v) => !v.x.atras).map(venda)].slice(0, 8);
@@ -3823,7 +3840,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     }, ex);
   }
   const clDados = () => {
-    const um = (p) => { const f = ctOn(p.id) ? ctFichas(p.id) : []; return { projeto: p.nome, fase: p.fase, sobre: p.descricao || null, pessoas: membrosDe(p.id).map((m) => m.nome), ...resumoJson(p), conteudo: f.filter(ctVivo).map((n) => ({ titulo: n.titulo, etapa: ctE(n).n, data: ctData(n) || null })), conteudos_postados: f.filter((n) => n.etapa === 'postado').length, assuntos_abertos: alItens(p.id).filter((n) => !n.ok).map((n) => ({ titulo: n.titulo, tipo: alTipo(n), texto: String(n.texto || '').slice(0, 400), situacao: alQuem(p.id, n) || null })) }; };
+    const um = (p) => { const f = ctOn(p.id) ? ctFichas(p.id) : []; return { projeto: p.nome, fase: p.fase, sobre: p.descricao || null, pessoas: membrosDe(p.id).map((m) => m.nome), ...resumoJson(p), conteudo: f.filter(ctVivo).map((n) => ({ titulo: n.titulo, etapa: ctE(n).n, data: ctData(n) || null })), conteudos_postados: f.filter((n) => n.etapa === 'postado').length, assuntos_abertos: alItens(p.id).filter((n) => !n.ok).map((n) => ({ titulo: n.titulo, tipo: alTipo(n), texto: String(n.texto || '').slice(0, 400), situacao: alQuem(p.id, n) || null })), decisoes: decs(p.id).map((n) => { const e = decEst(p.id, n); return { decidir: n.titulo, sugestao: e.at ? String(e.at.texto || '').slice(0, 400) : null, de: e.at ? nomeDe(p.id, e.at.autor) : null, situacao: decSit(p.id, e, true) }; }) }; };
     const o = { hoje: HOJE(), quem_pergunta: S.nome || null, projetos: S.projetos.map(um), biblioteca: S.projetos.flatMap((p) => SB(p.id)).slice(0, 80).map((it) => ({ projeto: proj(it.projeto_id).nome, nome: it.titulo, categoria: bbCat(it).s, para_que_serve: String(it.texto || '').slice(0, 200) || null, link: it.url || null })) }; let t = JSON.stringify(o); if (t.length > 80000) { o.aviso = 'Listas longas foram cortadas: só os primeiros itens de cada uma.'; o.projetos.forEach((p) => Object.keys(p).forEach((k) => { if (Array.isArray(p[k])) p[k] = p[k].slice(0, 25); })); t = JSON.stringify(o); } return t;
   };
   /* texto do Claude: parágrafos, listas, negrito e código, sempre como texto (nunca como HTML) */
@@ -3995,7 +4012,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     if (!clNo) { clNo = clMonta(); clPinta(); } if (app.children.length !== 1 || app.firstElementChild !== clNo) { const onde = clNo.isConnected ? clPos : null; app.replaceChildren(clNo); requestAnimationFrame(() => { clPos = onde; clAltura(); }); }
     $('.hero-l b', clNo).textContent = `${hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'}${S.nome ? ', ' + S.nome.split(' ')[0] : ''}`;
     const cs = S.projetos.map((p) => [p, ctHoje(p.id).length]).filter((x) => x[1]), es = S.projetos.flatMap((p) => alEspera(p.id).map((n) => [p, n])), r = $('.cl-res', clNo), it = [];
-    if (mt.length) it.push([pl(mt.length, 'tarefa', 'tarefas'), '#/tarefas']); if (vs.length) it.push([pl(vs.length, 'venda para mover', 'vendas para mover'), `#/p/${vs[0].p.id}/vendas`]); if (cs.length) it.push([pl(cs.reduce((q, x) => q + x[1], 0), 'conteúdo para fazer', 'conteúdos para fazer'), `#/p/${cs[0][0].id}/conteudo`]); if (es.length) it.push([pl(es.length, 'assunto esperando você', 'assuntos esperando você'), alUrl(es[0][0].id, es[0][1])]);
+    if (mt.length) it.push([pl(mt.length, 'tarefa', 'tarefas'), '#/tarefas']); if (vs.length) it.push([pl(vs.length, 'venda para mover', 'vendas para mover'), `#/p/${vs[0].p.id}/vendas`]); if (cs.length) it.push([pl(cs.reduce((q, x) => q + x[1], 0), 'conteúdo para fazer', 'conteúdos para fazer'), `#/p/${cs[0][0].id}/conteudo`]); [[es.filter((x) => ehDec(x[1])), 'decisão esperando você', 'decisões esperando você'], [es.filter((x) => !ehDec(x[1])), 'assunto esperando você', 'assuntos esperando você']].forEach(([l, a, b]) => { if (l.length) it.push([pl(l.length, a, b), l.length > 1 && ehDec(l[0][1]) ? `#/p/${l[0][0].id}/alinhar` : alUrl(l[0][0].id, l[0][1])]); });
     r.replaceChildren(); if (!S.projetos.length) r.append(document.createTextNode('Você ainda não tem projetos. '), bot('link', 'Criar o primeiro', () => openProjeto(null)), document.createTextNode(' ou '), bot('link', 'entrar com um código', openEntrar)); else if (!it.length) r.textContent = 'Nada pendente com você agora.'; else { r.append('Você tem '); it.forEach(([t, u], i) => { if (i) r.append(i === it.length - 1 ? ' e ' : ', '); r.appendChild(bot('link', t, () => ir(u))); }); r.append('.'); }
   }
 
@@ -4069,13 +4086,13 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const alTipo = (n) => alEhRot(n) ? 'Roteiro' : (AL_TIPOS.find(([k]) => k === n.tipo) || AL_TIPOS[1])[1];
   /* roteiro mora em Conteúdo; dúvidas e decisões, no Alinhamento; o que se consulta sempre, na Biblioteca */
   const alEhRot = (n) => n.tipo === 'roteiro' || ((!n.tipo || n.tipo === 'nota') && /roteiro/i.test(n.titulo || '') && !!alPartes(n.texto));
-  const alTudo = (pid) => docsDe(pid).caderno.filter((n) => !n.de && !n.cont && !n.plano).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+  const alTudo = (pid) => docsDe(pid).caderno.filter((n) => !n.de && !n.cont && !n.plano && !ehDec(n)).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
   const alItens = (pid) => alTudo(pid).filter((n) => !ctOn(pid) || !alEhRot(n)); const alRots = (pid) => (ctOn(pid) ? alTudo(pid).filter(alEhRot) : []);
   const alUrl = (pid, n) => `#/p/${pid}/${ctOn(pid) && alEhRot(n) ? 'conteudo/r' : 'alinhar'}/${n.id}`;
   const sbRot = (x) => x.tipo === 'nota' && ctOn(x.projeto_id) && alEhRot(x); const sbMudou = (x) => sbRot(x) && alRots(x.projeto_id).some((n) => n.titulo === x.titulo);
   const alResp = (pid, id) => docsDe(pid).caderno.filter((n) => n.de === id).sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em)));
   const alMeu = (n) => !n.ok && (n.com === S.uid || (n.com === 'todos' && n.autor !== S.uid));
-  const alEspera = (pid) => [...alRots(pid), ...(ocultasDe(pid).includes('alinhar') ? [] : alItens(pid))].filter(alMeu);
+  const alEspera = (pid) => [...decs(pid).filter((n) => decEst(pid, n).minha), ...[...alRots(pid), ...(ocultasDe(pid).includes('alinhar') ? [] : alItens(pid))].filter(alMeu)];
   const alId = () => location.hash.split('/')[4] || '';
   /* separa o roteiro colado: "Vídeo 1", "Reels 2", "Cena 3"... vale o maior nível que aparecer duas vezes ou mais */
   const semZap = (l) => l.replace(/^\s*\[[^\]]{4,30}\]\s*[^:]{1,40}:\s*/, '');
@@ -4104,30 +4121,117 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const q = alResp(p.id, n.id).length; if (q) m.appendChild(el('span', '', `${q} ${q === 1 ? 'resposta' : 'respostas'}`)); const w = n.ok ? '' : alQuem(p.id, n); if (w) m.appendChild(el('span', '', w)); b.appendChild(m); return b;
   };
   function openAlinhar(pid, n, pre) {
-    const novo = !n; const rotOn = ctOn(pid), rot = (n && alEhRot(n)) || (pre && pre.tipo === 'roteiro'), volta = rotOn && rot ? 'conteudo/r' : 'alinhar'; n = n || { tipo: 'nota', titulo: '', texto: '', link: '', com: '', ...pre }; let anexo = n.anexo || null;
-    const tp = segField('O que é', 'al-tipo', rotOn ? AL_TIPOS.filter(([k]) => k !== 'roteiro') : AL_TIPOS, n.tipo || 'nota'); if (rotOn && rot) { tp.hidden = true; $('.seg', tp).dataset.value = 'roteiro'; }; const ti = field('Título', 'al-tit', { maxlength: '120', value: n.titulo, placeholder: 'Ex.: Roteiro dos vídeos de janeiro' });
-    const tx = field('Texto', 'al-texto', { tag: 'textarea', rows: '9', maxlength: String(AL_MAX), value: n.texto || '', placeholder: rot || !rotOn ? 'Cole o roteiro inteiro aqui.' : 'Escreva o que vocês precisam resolver ou o que ficou decidido.' }); const dica = el('p', 'sub'); tx.appendChild(dica);
+    const novo = !n; const rotOn = ctOn(pid), rot = (n && alEhRot(n)) || (pre && pre.tipo === 'roteiro'), volta = rotOn && rot ? 'conteudo/r' : 'alinhar'; n = n || { tipo: 'nota', titulo: '', texto: '', link: '', com: '', ...pre };
+    const tps = AL_TIPOS.filter(([k]) => k === 'nota' || (k === 'roteiro' ? !rotOn : k === n.tipo)), tp = segField('O que é', 'al-tipo', tps, n.tipo || 'nota'); tp.hidden = tps.length < 2; if (rotOn && rot) { tp.hidden = true; $('.seg', tp).dataset.value = 'roteiro'; }; const ti = field('Título', 'al-tit', { maxlength: '120', value: n.titulo, placeholder: rot ? 'Ex.: Roteiro dos vídeos de janeiro' : 'Ex.: O que levar na visita' });
+    const tx = field('Texto', 'al-texto', { tag: 'textarea', rows: '9', maxlength: String(AL_MAX), value: n.texto || '', placeholder: rot ? 'Cole o roteiro inteiro aqui.' : 'O que vale a pena guardar.' }); const dica = el('p', 'sub'); tx.appendChild(dica);
     const ve = () => { const v = $('textarea', tx).value; if ($('.seg', tp).dataset.value !== 'roteiro') { dica.textContent = ''; return; } const s = alPartes(v); dica.textContent = v.length >= AL_MAX ? 'O texto chegou no limite. Divida em dois roteiros.' : s ? `Separei em ${s.partes.length} vídeos: ${s.partes.slice(0, 3).map((q) => q.t).join(', ')}${s.partes.length > 3 ? '...' : '.'}` : rotOn ? 'Pode colar do jeito que veio. Depois de salvar, o Claude separa os vídeos.' : 'Para separar sozinho, comece cada vídeo com "Vídeo 1", "Vídeo 2" ou "1.", "2.".'; };
     $('textarea', tx).addEventListener('input', ve); tp.addEventListener('change', ve); tp.addEventListener('click', () => setTimeout(ve, 0));
     const lk = field('Link (opcional)', 'al-link', { type: 'url', maxlength: '500', value: n.link || '', placeholder: 'https://' });
-    const ax = el('div', 'row'), fi = el('input'); fi.type = 'file'; fi.hidden = true; const fb = el('button', 'btn soft sm', anexo ? 'Trocar arquivo' : 'Anexar arquivo'); fb.type = 'button'; const fn = el('span', 'sub', anexo ? anexo.nome : ''); fb.addEventListener('click', () => fi.click());
-    fi.addEventListener('change', async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return; fb.disabled = true; fn.textContent = 'Enviando...'; const r = await enviarAnexo(f, 'alinhar'); fb.disabled = false; if (r) anexo = r; fn.textContent = anexo ? anexo.nome : ''; }); ax.append(fi, fb, fn);
-    const ms = membrosDe(pid); const qm = ms.length > 1 ? segField('Esperando resposta de', 'al-com', [['', 'Ninguém'], ...ms.slice(0, 3).map((m) => [m.user_id, m.user_id === S.uid ? 'Mim' : m.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || '') : null;
+    const ax = campoAnexo(n.anexo);
+    const ms = membrosDe(pid); const qm = ms.length > 1 && (rot || n.com) ? segField('Esperando resposta de', 'al-com', [['', 'Ninguém'], ...ms.slice(0, 3).map((m) => [m.user_id, m.user_id === S.uid ? 'Mim' : m.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || '') : null;
     let ex = null; if (!novo) { ex = el('button', 'btn danger', 'Apagar'); ex.type = 'button'; ex.addEventListener('click', () => ctApaga(pid, n)); } const gq = rotOn && rot ? segField('Grupo', 'al-gr', CT_GR, n.gr || ctVe(pid)) : null;
-    sheet(rot ? (novo ? 'Colar roteiro' : 'Editar roteiro') : novo ? 'Novo assunto' : 'Editar assunto', [tp, gq, ti, tx, lk, ax, qm], () => {
-      const texto = $('#al-texto').value.trim(), link = $('#al-link').value.trim(); const tit = $('#al-tit').value.trim() || texto.split('\n')[0].slice(0, 80) || (anexo ? anexo.nome : ''); if (fb.disabled) { toast('Espere o arquivo terminar de enviar'); return false; } if (!tit) { toast('Escreva um título ou um texto'); return false; }
+    sheet(rot ? (novo ? 'Colar roteiro' : 'Editar roteiro') : novo ? 'Nova anotação' : 'Editar anotação', [tp, gq, ti, tx, lk, ax.el, qm], () => {
+      const texto = $('#al-texto').value.trim(), link = $('#al-link').value.trim(); const tit = $('#al-tit').value.trim() || texto.split('\n')[0].slice(0, 80) || (ax.v ? ax.v.nome : ''); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!tit) { toast('Escreva um título ou um texto'); return false; }
       if (link && !/^https?:\/\//i.test(link)) { toast('O link precisa começar com https://'); return false; }
-      const atual = novo ? {} : limpo(docsDe(pid).caderno.find((x) => x.id === n.id) || n); const id = novo ? novoId() : n.id; salvar(pid, 'caderno', id, { ...atual, tipo: $('#al-tipo').dataset.value || 'nota', titulo: tit, texto, cortes: atual.texto === texto ? atual.cortes || null : null, link: link || null, anexo, ...(gq ? { gr: $('#al-gr').dataset.value } : {}), com: qm ? $('#al-com').dataset.value || '' : '' }, novo); if (gq && !novo) { const fs = ctFichas(pid).filter((x) => x.origem && x.origem.id === id && x.gr !== $('#al-gr').dataset.value); if (fs.length) ctPoeGr(pid, fs, $('#al-gr').dataset.value); } if (novo) ir(`#/p/${pid}/${volta}/${id}`); return true;
+      const atual = novo ? {} : limpo(docsDe(pid).caderno.find((x) => x.id === n.id) || n); const id = novo ? novoId() : n.id; salvar(pid, 'caderno', id, { ...atual, tipo: $('#al-tipo').dataset.value || 'nota', titulo: tit, texto, cortes: atual.texto === texto ? atual.cortes || null : null, link: link || null, anexo: ax.v, ...(gq ? { gr: $('#al-gr').dataset.value } : {}), com: qm ? $('#al-com').dataset.value || '' : '' }, novo); if (gq && !novo) { const fs = ctFichas(pid).filter((x) => x.origem && x.origem.id === id && x.gr !== $('#al-gr').dataset.value); if (fs.length) ctPoeGr(pid, fs, $('#al-gr').dataset.value); } if (novo) ir(`#/p/${pid}/${volta}/${id}`); return true;
     }, ex); ve();
   }
+  let alTudoDec = '';
   function secAlinhar(p) {
-    const w = el('div'), id = alId(), n = id && docsDe(p.id).caderno.find((x) => x.id === id && !x.de && !x.cont && !x.plano); if (n) return alPagina(p, n);
-    const naVez = () => naOrdem(p.id, 'assuntos', alItens(p.id)), its = naVez(), socio = membrosDe(p.id).length > 1; w.acao = bot('btn', 'Novo assunto', () => openAlinhar(p.id, null), IC.mais);
-    if (!its.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para alinhar ainda'), document.createTextNode('Uma dúvida, uma ideia ou o que já ficou decidido.')); w.appendChild(v); }
-    [['Esperando você', its.filter(alMeu)], ['Em aberto', its.filter((x) => !x.ok && !alMeu(x))], ['Resolvidos', alItens(p.id).filter((x) => x.ok)]].forEach(([t, l]) => { if (!l.length) return; const g = el('section', 'al-grp'), h = el('h3', '', t + ' '); h.appendChild(el('span', '', String(l.length))); const ls = el('div', 'lista'); if (t !== 'Resolvidos') arr(ls, { k: 'al-' + t, fim: (v, id) => guardaOrdem(p.id, 'assuntos', naVez().map((x) => x.id), v, id) }); l.forEach((x) => ls.appendChild(alLinha(p, x))); g.append(h, ls); w.appendChild(g); });
-    w.append(arrBarra(p.id, 'assuntos', 'por data', its.filter((x) => !x.ok).length)); if (ctOn(p.id) && ctFichas(p.id).length) w.appendChild(ctReuniao(p));
-    if (!socio) { const a = el('div', 'aux'); a.append(el('span', '', 'Só você vê este projeto.'), bot('btn soft sm', 'Convidar alguém', () => openPessoas(p))); w.appendChild(a); }
+    const pid = p.id, w = el('div'), id = alId(), n = id && docsDe(pid).caderno.find((x) => x.id === id && !x.de && !x.cont && !x.plano); if (n) return ehDec(n) ? decPagina(p, n) : alPagina(p, n);
+    const naVez = () => naOrdem(pid, 'assuntos', alItens(pid)), its = naVez(), socio = membrosDe(pid).length > 1, nota = () => openAlinhar(pid, null); w.acao = socio ? bot('btn', 'Propor', () => openPropor(pid), IC.mais) : bot('btn', 'Nova anotação', nota, IC.mais);
+    const es = decs(pid).map((x) => decEst(pid, x)).sort((a, b) => b.em.localeCompare(a.em)), minhas = es.filter((e) => e.minha), meus = its.filter(alMeu), abertas = es.filter((e) => !e.minha && !['sim', 'fim'].includes(e.k)), feitas = es.filter((e) => ['sim', 'fim'].includes(e.k)), notas = its.filter((x) => !x.ok && !alMeu(x)), resol = alItens(pid).filter((x) => x.ok);
+    const grp = (t, q, ...kids) => { const g = el('section', 'al-grp'), h = el('h3', '', t + ' '); h.appendChild(el('span', '', String(q))); g.append(h, ...kids); w.appendChild(g); return g; }, lista = (l) => { const ls = el('div', 'lista'); ls.append(...l); return ls; };
+    if (socio && !es.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para decidir'), document.createTextNode(`Mande uma ideia. ${osOutros(pid)} aprova, reprova ou manda outra sugestão.`)); w.appendChild(v); }
+    if (minhas.length || meus.length) { const c = el('div', 'dc-ls'); c.append(...minhas.map((e) => decCartao(p, e, 'lista'))); grp('Sua vez', minhas.length + meus.length, ...(minhas.length ? [c] : []), ...(meus.length ? [lista(meus.map((x) => alLinha(p, x)))] : [])); }
+    if (abertas.length) grp(socio ? 'Esperando ' + osOutros(pid) : 'Em aberto', abertas.length, lista(abertas.map((e) => decLinha(p, e))));
+    if (feitas.length) { const tudo = alTudoDec === pid || feitas.length < 7, g = grp('Decidido', feitas.length, lista((tudo ? feitas : feitas.slice(0, 5)).map((e) => decLinha(p, e)))); if (!tudo) g.appendChild(bot('btn soft sm dc-mais', 'Ver todas', () => { alTudoDec = pid; render(); })); }
+    if (notas.length) { const ls = arr(lista(notas.map((x) => alLinha(p, x))), { k: 'al-notas', fim: (v, k) => guardaOrdem(pid, 'assuntos', naVez().map((x) => x.id), v, k) }); grp('Anotações', notas.length, ls); }
+    if (resol.length) grp('Anotações resolvidas', resol.length, lista(resol.map((x) => alLinha(p, x))));
+    w.append(arrBarra(pid, 'assuntos', 'por data', notas.length)); if (ctOn(pid) && ctFichas(pid).length) w.appendChild(ctReuniao(p));
+    const a = el('div', 'aux'); if (socio) a.append(bot('btn soft sm', 'Nova anotação', nota, IC.mais)); else a.append(el('span', '', 'Só você vê este projeto. Para decidir junto, chame alguém.'), bot('btn soft sm', 'Convidar alguém', () => openPessoas(p))); w.appendChild(a);
     return w;
+  }
+
+  /* ---------- decidir junto ----------
+     A decisão é um documento do "caderno" (tipo: 'decisao'; texto = a primeira sugestão). O que vem depois é sempre um documento novo
+     de quem fez (de: id da decisão, voto: 'outra' | 'sim' | 'nao' | 'fim', sug: qual sugestão respondeu), para os dois mexerem ao mesmo tempo.
+     Só existe uma sugestão na mesa: a mais nova. Resposta dada a uma sugestão antiga não vale para a nova. */
+  const ehDec = (n) => n.tipo === 'decisao' && !n.de && !n.cont && !n.plano;
+  const decs = (pid) => (ocultasDe(pid).includes('alinhar') ? [] : docsDe(pid).caderno.filter(ehDec));
+  const decEm = (x) => x.em || x.criado_em || ''; const decEvs = (pid, n) => [n, ...alResp(pid, n.id)];
+  const decNome = (pid, u) => (u === S.uid ? 'você' : nomeDe(pid, u).split(' ')[0]), decQuem = (pid, u) => (u === S.uid ? 'Você' : decNome(pid, u)), decNomes = (pid, us) => us.map((u) => decNome(pid, u)).join(' e ');
+  function decEst(pid, n) {
+    const l = decEvs(pid, n), at = l.filter((x) => x.voto === 'outra').pop() || (String(n.texto || '').trim() || n.link || n.anexo ? n : null), votos = new Map(), todos = membrosDe(pid).map((m) => m.user_id), dono = at ? at.autor : n.autor, outros = todos.filter((u) => u !== dono); let fim = null;
+    l.forEach((x) => { if ((x.sug || '') !== (at ? at.id : '')) return; if (x.voto === 'fim') fim = x; else if (at && x.autor !== dono && (x.voto === 'sim' || x.voto === 'nao')) votos.set(x.autor, x); });
+    const nao = [...votos.values()].find((x) => x.voto === 'nao') || null, falta = outros.filter((u) => !votos.has(u)), k = fim ? 'fim' : nao ? 'nao' : !at ? 'aberta' : outros.length && !falta.length ? 'sim' : 'espera';
+    const vez = k === 'nao' ? (todos.includes(dono) ? [dono] : todos) : k === 'aberta' ? outros : k === 'espera' ? falta : [];
+    return { n, at, k, nao, fim, vez, minha: vez.includes(S.uid), meu: fim ? (fim.autor === S.uid ? fim : null) : votos.get(S.uid) || null, em: l.map(decEm).sort().pop(), quando: k === 'sim' ? [...votos.values()].map(decEm).sort().pop() : '' };
+  }
+  const decNovas = (pid, v) => decs(pid).reduce((q, n) => { const l = decEvs(pid, n), meu = l.filter((x) => x.autor === S.uid).map(decEm).sort().pop() || ''; return q + l.filter((x) => x.autor !== S.uid && decEm(x) > v && decEm(x) > meu).length; }, 0);
+  const decSit = (pid, e, fora) => (e.k === 'sim' ? `Combinado em ${dm(diaDe(e.quando))}` : e.k === 'fim' ? 'Deixado de lado' : e.minha && !fora ? 'Sua vez' : e.vez.length ? `Esperando ${fora ? e.vez.map((u) => nomeDe(pid, u)).join(' e ') : decNomes(pid, e.vez)}` : 'Em aberto');
+  const decCor = (e) => (e.k === 'sim' ? ' ok' : e.minha ? ' acc' : '');
+  /* dentro: na página da própria decisão, sem repetir o nome dela; 'curto' tira também o texto, que já está no cartão */
+  function decFrase(pid, n, x, dentro) {
+    const q = decQuem(pid, x.autor), tx = dentro === 'curto' ? '' : String(x.texto || '').trim(), t = n.titulo || 'sem título';
+    if (!x.voto) return x !== n ? `${q}${dentro ? '' : ` em ${t}`}: ${tx}` : !dentro ? `${q} propôs: ${t}` : tx ? `${q} sugeriu: ${tx}` : dentro === 'curto' ? `${q} fez a proposta` : `${q} perguntou`;
+    const f = { outra: 'deu outra sugestão', sim: 'aprovou', nao: 'reprovou', fim: 'deixou de lado' }[x.voto] || 'respondeu'; return dentro ? `${q} ${f}${tx ? ': ' + tx : ''}` : `${q} ${f}${x.voto === 'outra' ? ' em ' : ': '}${t}`;
+  }
+  /* responde só se a sugestão ainda é a que a pessoa está vendo */
+  function decResponde(pid, id, sug, voto, texto = '') {
+    const n = docsDe(pid).caderno.find((x) => x.id === id), e = n && decEst(pid, n); if (!e || (e.at ? e.at.id : '') !== sug) { toast('Isso mudou agora. Confira de novo'); render(); return false; }
+    salvar(pid, 'caderno', novoId(), { de: id, voto, sug, texto }, true); const f = docsDe(pid).caderno.find((x) => x.id === id); toast(voto === 'sim' ? (decEst(pid, f).k === 'sim' ? 'Combinado' : 'Aprovado') : voto === 'nao' ? 'Reprovado' : 'Deixado de lado'); return true;
+  }
+  function campoAnexo(atual) {
+    const r = { v: atual || null, indo: false, el: el('div', 'row') }, fi = el('input'), fn = el('span', 'sub', r.v ? r.v.nome : ''), fb = bot('btn soft sm', r.v ? 'Trocar arquivo' : 'Anexar arquivo', () => fi.click()); fi.type = 'file'; fi.hidden = true;
+    fi.addEventListener('change', async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return; r.indo = fb.disabled = true; fn.textContent = 'Enviando...'; const x = await enviarAnexo(f, 'alinhar'); r.indo = fb.disabled = false; if (x) r.v = x; fn.textContent = r.v ? r.v.nome : ''; }); r.el.append(fi, fb, fn); return r;
+  }
+  function openPropor(pid, n) {
+    const novo = !n, o = osOutros(pid), ti = field('O que vocês precisam decidir', 'dc-tit', { maxlength: '120', value: novo ? '' : n.titulo, placeholder: 'Ex.: Em qual cidade começar' }), tx = field('Sua sugestão', 'dc-sug', { tag: 'textarea', rows: '4', maxlength: '8000', value: novo ? '' : n.texto || '', placeholder: 'Ex.: Começar pela cidade ao lado, que dá para ir e voltar no mesmo dia' }), ax = campoAnexo(novo ? null : n.anexo), lk = field('Link (opcional)', 'dc-link', { type: 'url', maxlength: '500', value: novo ? '' : n.link || '', placeholder: 'https://' });
+    tx.appendChild(el('p', 'sub', `Sem ideia ainda? Deixe vazio e ${o} sugere.`));
+    sheet(novo ? 'Propor' : 'Editar proposta', [ti, tx, lk, ax.el], () => {
+      const titulo = $('#dc-tit').value.trim(), link = $('#dc-link').value.trim(); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!titulo) { toast('Escreva o que precisa decidir'); $('#dc-tit').focus(); return false; } if (link && !urlOk(link)) { toast('O link precisa começar com https://'); return false; }
+      const at = novo ? null : docsDe(pid).caderno.find((x) => x.id === n.id); if (!novo && (!at || alResp(pid, n.id).some((x) => x.voto))) { toast('Já responderam. Mande outra sugestão'); return true; }
+      salvar(pid, 'caderno', novo ? novoId() : n.id, { ...(novo ? {} : limpo(at)), tipo: 'decisao', titulo, texto: $('#dc-sug').value.trim(), link: link || null, anexo: ax.v }, novo); toast(novo ? `Mandado para ${o}` : 'Proposta salva'); return true;
+    }, null, novo ? 'Mandar' : 'Salvar');
+  }
+  function openSug(pid, n) {
+    const e = decEst(pid, n), tx = field(e.at ? 'O que você sugere no lugar' : 'Sua sugestão', 'dc-sug', { tag: 'textarea', rows: '4', maxlength: '8000' }), ax = campoAnexo(null), q = el('div', 'dc-sug'); if (e.at) q.append(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`), el('p', 'corta', e.at.texto || e.at.link || (e.at.anexo || {}).nome || ''));
+    sheet(e.at ? 'Outra sugestão' : 'Dar sugestão', [el('b', 'dc-qual', n.titulo), e.at ? q : null, tx, ax.el], () => {
+      const texto = $('#dc-sug').value.trim(); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!texto && !ax.v) { toast('Escreva a sua sugestão'); return false; } if (!docsDe(pid).caderno.some((x) => x.id === n.id)) { toast('Essa proposta foi apagada'); return true; }
+      salvar(pid, 'caderno', novoId(), { de: n.id, voto: 'outra', texto, anexo: ax.v }, true); toast(`Mandado para ${osOutros(pid)}`); return true;
+    }, null, 'Mandar');
+  }
+  function openReprova(pid, n, sug) { sheet('Reprovar', [el('b', 'dc-qual', n.titulo), field('Por quê? (opcional)', 'dc-pq', { tag: 'textarea', rows: '3', maxlength: '2000' })], () => { decResponde(pid, n.id, sug, 'nao', $('#dc-pq').value.trim()); return true; }, null, 'Reprovar'); }
+  function decCartao(p, e, onde) {
+    const pid = p.id, n = e.n, pg = onde === 'pag', c = el('article', 'dc' + (e.minha ? ' vez' : '')), h = el('div', 'dc-h'), a = el('div', 'dc-ac'), sug = e.at ? e.at.id : '', outra = () => openSug(pid, n), larga = () => decResponde(pid, n.id, sug, 'fim'); c.dataset.id = n.id;
+    h.append(pg ? el('h2', '', n.titulo) : bot('dc-t', n.titulo, () => ir(alUrl(pid, n))), el('span', 'pill' + decCor(e), decSit(pid, e))); c.appendChild(h);
+    if (e.at) { const s = el('div', 'dc-sug'); s.appendChild(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`)); if (String(e.at.texto || '').trim()) s.appendChild(el('p', pg ? '' : 'corta', e.at.texto)); if (e.at.link && urlOk(e.at.link)) { const l = el('a', 'link', e.at.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); l.href = e.at.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; s.appendChild(l); } if (e.at.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(e.at.anexo.url || '')) s.appendChild(anexoEl(e.at.anexo)); c.appendChild(s); }
+    else c.appendChild(el('p', 'sub', `${decQuem(pid, n.autor)} quer saber o que ${e.minha ? 'você sugere' : e.vez.length ? decNomes(pid, e.vez) + ' sugere' : 'fazer'}.`));
+    if (e.nao) c.appendChild(el('p', 'dc-mot', `${decQuem(pid, e.nao.autor)} reprovou${e.nao.texto ? ': ' + e.nao.texto : '.'}`));
+    if (e.minha && e.k === 'espera') { a.classList.add('tres'); a.append(bot('btn', 'Aprovar', () => decResponde(pid, n.id, sug, 'sim')), bot('btn soft', 'Outra sugestão', outra), bot('btn soft', 'Reprovar', () => openReprova(pid, n, sug))); }
+    else if (e.minha) a.append(bot('btn', e.at ? 'Outra sugestão' : 'Dar sugestão', outra), bot('btn soft', 'Deixar de lado', larga));
+    else if (pg) { a.append(bot('btn soft', e.k === 'sim' ? 'Mudar o combinado' : e.k === 'fim' ? 'Retomar' : e.at && e.at.autor === S.uid ? 'Mudar sugestão' : 'Dar sugestão', e.k === 'fim' && e.meu ? () => apagar(pid, 'caderno', e.meu.id) : outra)); if (!['sim', 'fim'].includes(e.k)) a.appendChild(bot('btn soft', 'Deixar de lado', larga)); }
+    if (a.childElementCount) c.appendChild(a);
+    if (pg) { const x = el('div', 'dc-pe'); if (e.meu && e.k !== 'fim') x.appendChild(bot('btn soft sm', e.meu.voto === 'sim' ? 'Tirar minha aprovação' : 'Tirar minha reprovação', () => apagar(pid, 'caderno', e.meu.id))); if (n.autor === S.uid && !alResp(pid, n.id).some((r) => r.voto)) x.appendChild(bot('btn soft sm', 'Editar', () => openPropor(pid, docsDe(pid).caderno.find((r) => r.id === n.id) || n))); x.appendChild(bot('btn danger sm', 'Apagar', () => ctApaga(pid, n))); c.appendChild(x); }
+    else if (onde === 'lista') { const q = docsDe(pid).mural.filter((m) => m.dec === n.id).length; c.appendChild(bot('link dc-cv', q ? `Ver a conversa (${q})` : 'Conversar sobre isso', () => ir(alUrl(pid, n)))); }
+    return c;
+  }
+  function decLinha(p, e) {
+    const n = e.n, b = el('button', 'al-it'), m = el('span', 'al-m'), q = docsDe(p.id).mural.filter((x) => x.dec === n.id).length, tx = e.at ? e.at.texto || e.at.link || (e.at.anexo || {}).nome : ''; b.type = 'button'; b.dataset.k = 'dc-' + n.id; b.dataset.id = n.id; b.addEventListener('click', () => ir(alUrl(p.id, n)));
+    b.appendChild(el('b', '', n.titulo)); if (tx) b.appendChild(el('p', '', tx)); m.appendChild(el('span', 'pill' + decCor(e), decSit(p.id, e))); if (e.at && !['sim', 'fim'].includes(e.k)) m.appendChild(el('span', '', `sugestão de ${decNome(p.id, e.at.autor)}, ${dm(diaDe(decEm(e.at)))}`)); if (q) m.appendChild(el('span', '', `${q} ${q === 1 ? 'mensagem' : 'mensagens'}`)); b.appendChild(m); return b;
+  }
+  /* no alto do chat: o que falta decidir e o botão de propor */
+  function decFaixa(p) {
+    if (membrosDe(p.id).length < 2 || ocultasDe(p.id).includes('alinhar')) return null; const es = decs(p.id).map((n) => decEst(p.id, n)), eu = es.filter((e) => e.minha).length, fora = es.filter((e) => e.vez.length && !e.minha).length;
+    const f = el('div', 'dc-faixa'); f.append(bot('link' + (eu ? ' vez' : ''), eu ? `${eu} para você decidir` : fora ? `${fora} esperando ${osOutros(p.id)}` : es.length ? 'Ver o que já decidiram' : 'Precisam decidir algo?', () => (es.length ? ir(`#/p/${p.id}/alinhar`) : openPropor(p.id))), bot('btn soft sm', 'Propor', () => openPropor(p.id), IC.mais)); return f;
+  }
+  function decPagina(p, n) {
+    const pid = p.id, w = el('div'), e = decEst(pid, n), pg = el('div', 'al-pg'), a = el('div'), b = el('div'), cc = el('div', 'card'), cl = el('div', 'al-com'); w.appendChild(bot('link al-volta', 'Alinhamento', () => ir(`#/p/${pid}/alinhar`), IC.voltar)); a.appendChild(decCartao(p, e, 'pag'));
+    let aut = ''; [...decEvs(pid, n).map((x) => ({ x, em: decEm(x) })), ...docsDe(pid).mural.filter((m) => m.dec === n.id).map((m) => ({ m, em: m.criado_em || '' }))].sort((x, y) => x.em.localeCompare(y.em)).forEach(({ x, m }) => { if (m) { cl.appendChild(msgBalao(p, m, aut !== m.autor, true)); aut = m.autor; } else { aut = ''; cl.appendChild(el('p', 'dc-ev', decFrase(pid, n, x, x === e.at ? 'curto' : 'todo'))); } });
+    const f = el('form', 'al-f'), ta = el('textarea', 'field'), k = 'dc-' + n.id; ta.id = 'dc-txt'; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = 'Escreva uma mensagem'; ta.setAttribute('aria-label', 'Mensagem sobre esta decisão'); ta.value = alRasc[k] || ''; ta.addEventListener('input', () => { alRasc[k] = ta.value; }); if (document.activeElement && document.activeElement.id === 'dc-txt') requestAnimationFrame(() => { if (ta.isConnected) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } });
+    const en = el('button', 'btn', 'Enviar'); en.type = 'submit'; f.append(ta, en); f.addEventListener('submit', (ev) => { ev.preventDefault(); const t = ta.value.trim(); if (!t) return; alRasc[k] = ''; ta.value = ''; salvar(pid, 'mural', novoId(), { texto: t, dec: n.id }, true); });
+    cc.append(el('h3', '', 'Conversa sobre isso'), cl, f); b.appendChild(cc); pg.append(a, b); w.appendChild(pg); return w;
   }
   function alRespostas(pid, id) {
     const cc = el('div', 'card'), rs = alResp(pid, id); cc.appendChild(el('h3', '', 'Respostas')); const cl = el('div', 'al-com'); if (!rs.length) cl.appendChild(el('p', 'sub', 'Nenhuma resposta ainda.'));
@@ -4136,11 +4240,11 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const en = el('button', 'btn', 'Enviar'); en.type = 'submit'; f.append(ta, en); f.addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; alRasc[id] = ''; ta.value = ''; salvar(pid, 'caderno', novoId(), { de: id, texto: t }, true); }); cc.appendChild(f); return cc;
   }
   function alPagina(p, n) {
-    const w = el('div'), pid = p.id; const v = bot('link al-volta', alUrl(pid, n).includes('/r/') ? 'Conteúdo' : 'Todos os assuntos', () => ir(alUrl(pid, n).replace(/(\/r)?\/[^/]+$/, '')), IC.voltar); w.appendChild(v); const pg = el('div', 'al-pg'), a = el('div'), b = el('div');
+    const w = el('div'), pid = p.id; const v = bot('link al-volta', alUrl(pid, n).includes('/r/') ? 'Conteúdo' : 'Alinhamento', () => ir(alUrl(pid, n).replace(/(\/r)?\/[^/]+$/, '')), IC.voltar); w.appendChild(v); const pg = el('div', 'al-pg'), a = el('div'), b = el('div');
     const c = el('div', 'card al-topo'); const m = el('div', 'al-m'); m.append(el('span', 'pill' + (n.tipo === 'duvida' ? ' warn' : n.tipo === 'roteiro' ? ' acc' : ''), alTipo(n)), el('span', '', `${n.autor === S.uid ? 'você' : nomeDe(pid, n.autor)}, ${dm(diaDe(n.criado_em))}`)); if (n.ok) m.appendChild(el('span', 'pill ok', 'resolvido')); c.append(m, el('h2', '', n.titulo || 'Sem título'));
     const s = alProg(n, pid); const solto = s ? s.antes : n.texto; if (solto && solto.trim() !== String(n.titulo || '').trim()) c.appendChild(el('p', 'al-tx', solto)); if (n.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(n.anexo.url || '')) c.appendChild(anexoEl(n.anexo));
     if (n.link && /^https?:\/\//i.test(n.link)) { const l = el('a', 'link', n.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); l.href = n.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; c.appendChild(l); }
-    const ac = el('div', 'acoes'); ac.append(bot(n.ok || (ctOn(pid) && alEhRot(n)) ? 'btn soft sm' : 'btn sm', n.ok ? 'Reabrir' : ctOn(pid) && alEhRot(n) ? 'Arquivar' : 'Marcar como resolvido', () => { const r = ctOn(pid) && alEhRot(n); alMuda(pid, n.id, { ok: !n.ok }); toast(r ? (n.ok ? 'Roteiro de volta na Produção' : 'Roteiro arquivado. Ele continua em Ajustes') : n.ok ? 'Assunto reaberto' : 'Assunto resolvido'); }), bot('btn soft sm', 'Editar', () => openAlinhar(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n)), bot('btn danger sm', 'Apagar', () => ctApaga(pid, n))); c.appendChild(ac); a.appendChild(c); const rc = rtConvite(pid, n, s); if (rc && !s) a.prepend(rc);
+    const ac = el('div', 'acoes'), propoe = !n.ok && !alEhRot(n) && n.autor === S.uid && membrosDe(pid).length > 1; if (propoe) ac.appendChild(bot('btn sm', 'Pedir aprovação', () => { const x = docsDe(pid).caderno.find((q) => q.id === n.id) || n; salvar(pid, 'caderno', n.id, { ...limpo(x), tipo: 'decisao', com: '', em: new Date().toISOString() }, false); toast(`Mandado para ${osOutros(pid)}`); })); ac.append(bot(propoe || n.ok || (ctOn(pid) && alEhRot(n)) ? 'btn soft sm' : 'btn sm', n.ok ? 'Reabrir' : ctOn(pid) && alEhRot(n) ? 'Arquivar' : 'Marcar como resolvido', () => { const r = ctOn(pid) && alEhRot(n); alMuda(pid, n.id, { ok: !n.ok }); toast(r ? (n.ok ? 'Roteiro de volta na Produção' : 'Roteiro arquivado. Ele continua em Ajustes') : n.ok ? 'Assunto reaberto' : 'Assunto resolvido'); }), bot('btn soft sm', 'Editar', () => openAlinhar(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n)), bot('btn danger sm', 'Apagar', () => ctApaga(pid, n))); c.appendChild(ac); a.appendChild(c); const rc = rtConvite(pid, n, s); if (rc && !s) a.prepend(rc);
     if (s) {
       const pr = el('div', 'al-prog'); pr.append(el('b', '', `${s.feitas} de ${s.partes.length} prontos`), barra(s.partes.length ? s.feitas / s.partes.length : 0)); a.appendChild(pr); if (ctOn(pid)) { const fal = s.partes.filter((q) => !ctDaParte(pid, n.id, q.k)), ax = el('div', 'aux'); if (fal.length) ax.append(el('span', '', fal.length === s.partes.length ? ctTut(pid, n) ? 'Os vídeos ainda não estão no quadro.' : 'Falta marcar o dia de gravar, editar e postar cada vídeo.' : `${fal.length} ${fal.length === 1 ? 'vídeo ainda está' : 'vídeos ainda estão'} ${ctTut(pid, n) ? 'fora do quadro' : 'sem data'}.`), bot('btn sm', ctTut(pid, n) ? 'Pôr em A fazer' : 'Marcar as datas', () => openDoRoteiro(pid, docsDe(pid).caderno.find((x) => x.id === n.id) || n, fal))); else ax.append(el('span', '', 'Todos os vídeos já estão em Conteúdo.'), bot('btn soft sm', 'Ver os vídeos', () => ir(`#/p/${pid}/conteudo`))); a.appendChild(ax); } const ls = el('div', 'lista');
       s.partes.forEach((q) => { const ch = n.id + q.k, fc = ctDaParte(pid, n.id, q.k), ok = fc ? fc.etapa === 'postado' : (n.feitos || []).includes(q.k), d = el('div', 'al-pt' + (ok ? ' feito' : '') + (alAbertas.has(ch) ? ' aberto' : '')), h = el('div', 'al-pt-h'); const ck = el('button', 'ck'); ck.type = 'button'; ck.setAttribute('aria-pressed', String(ok)); ck.setAttribute('aria-label', (ok ? 'Reabrir: ' : 'Marcar pronto: ') + q.t); ck.addEventListener('click', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, f = (at.feitos || []).filter((k) => k !== q.k); alMuda(pid, n.id, { feitos: ok ? f : [...f, q.k] }); });
@@ -4148,7 +4252,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
         const tid = (n.tarefas || {})[q.k], tar = tid && tfDoDia(pid).find((x) => x.id === tid); if (fc || tar || !ctOn(pid)) cp.appendChild(fc ? bot('btn soft sm', 'Abrir o vídeo', () => ir(`#/p/${pid}/conteudo/f/${fc.id}`)) : tar ? bot('btn soft sm', 'Abrir a tarefa', () => openTarefa(pid, tar)) : bot('btn soft sm', 'Criar tarefa', () => { const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, nt = novoId(); salvar(pid, 'tarefas', nt, { titulo: q.t.slice(0, 160), status: 'afazer', resp: S.uid, prazo: null, notas: `Do assunto "${n.titulo}", em Alinhamento.`, lista: [] }, true); alMuda(pid, n.id, { tarefas: { ...(at.tarefas || {}), [q.k]: nt } }); toast('Tarefa criada para você'); }, IC.mais));
         tt.addEventListener('click', () => { const ab = cp.hidden; cp.hidden = !ab; d.classList.toggle('aberto', ab); tt.setAttribute('aria-expanded', String(ab)); alAbertas[ab ? 'add' : 'delete'](ch); }); if (fc || ctOn(pid)) h.append(tt); else h.append(ck, tt); d.append(h, cp); ls.appendChild(d); }); a.appendChild(ls); if (rc) a.appendChild(rc);
     }
-    const ms = membrosDe(pid); if (ms.length > 1 && !n.ok) { const q = el('div', 'card'); const sg = segField('Esperando resposta de', 'al-vez', [['', 'Ninguém'], ...ms.slice(0, 3).map((x) => [x.user_id, x.user_id === S.uid ? 'Mim' : x.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || ''); sg.querySelector('.seg').addEventListener('change', (e) => alMuda(pid, n.id, { com: e.target.dataset.value || '' })); q.appendChild(sg); b.appendChild(q); }
+    const ms = membrosDe(pid); if (ms.length > 1 && !n.ok && (n.com || alEhRot(n))) { const q = el('div', 'card'); const sg = segField('Esperando resposta de', 'al-vez', [['', 'Ninguém'], ...ms.slice(0, 3).map((x) => [x.user_id, x.user_id === S.uid ? 'Mim' : x.nome.split(' ')[0]]), ...(ms.length > 2 ? [['todos', 'Todos']] : [])], n.com || ''); sg.querySelector('.seg').addEventListener('change', (e) => alMuda(pid, n.id, { com: e.target.dataset.value || '' })); q.appendChild(sg); b.appendChild(q); }
     b.appendChild(alRespostas(pid, n.id)); pg.append(a, b); w.appendChild(pg); return w;
   }
 
@@ -4335,7 +4439,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   const ctTira = (pid, ids) => ({ col: 'config', id: 'cont-fora', data: { ids: [...new Set([...ctTirados(pid), ...ids])] } });
   /* apaga a ficha ou o roteiro inteiro com as respostas; os vídeos que saíram do roteiro ficam */
   function ctApaga(pid, n) {
-    const o = osOutros(pid), rt = n.cont && n.gr === 'tut' && n.origem && docsDe(pid).caderno.find((x) => x.id === n.origem.id), ir0 = n.cont ? 0 : ctFichas(pid).filter((x) => x.virt && x.origem.id === n.id).length, t = n.cont ? (n.etapa === 'ideia' && n.gr !== 'tut' ? 'Apagar ideia' : 'Apagar vídeo') : alEhRot(n) ? 'Apagar roteiro' : 'Apagar assunto', fi = n.cont ? 0 : ctFichas(pid).filter((x) => !x.virt && x.origem && x.origem.id === n.id).length;
+    const o = osOutros(pid), rt = n.cont && n.gr === 'tut' && n.origem && docsDe(pid).caderno.find((x) => x.id === n.origem.id), ir0 = n.cont ? 0 : ctFichas(pid).filter((x) => x.virt && x.origem.id === n.id).length, t = n.cont ? (n.etapa === 'ideia' && n.gr !== 'tut' ? 'Apagar ideia' : 'Apagar vídeo') : alEhRot(n) ? 'Apagar roteiro' : ehDec(n) ? 'Apagar proposta' : 'Apagar anotação', fi = n.cont ? 0 : ctFichas(pid).filter((x) => !x.virt && x.origem && x.origem.id === n.id).length;
     certeza(t, n.titulo || 'Sem título', `Sai daqui para você${o ? ' e para ' + o : ''}.${fi ? ` ${fi === 1 ? 'O vídeo que saiu dele continua' : `Os ${fi} vídeos que saíram dele continuam`} em Conteúdo.` : ''}${ir0 ? ` ${ir0 === 1 ? 'O vídeo dele que ainda não foi mexido sai' : `Os ${ir0} vídeos dele que ainda não foram mexidos saem`} de A fazer.` : ''}${vidDe(pid).some((x) => x.de === n.id) ? ' O arquivo do vídeo continua em Arquivos.' : ''} Não dá para desfazer.`, async () => {
       const at = docsDe(pid).caderno.find((x) => x.id === n.id) || n, volta = n.cont || alUrl(pid, at).includes('/r/') ? 'conteudo' : 'alinhar', igual = at.cont ? [] : S.saber.filter((x) => x.projeto_id === pid && sbRot(x) && x.titulo === at.titulo).map((x) => x.id);
       if (location.hash.split('/').includes(n.id)) ir(`#/p/${pid}/${volta}`); fecharSheet();
@@ -4596,7 +4700,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
       menu.hidden = false; a.setAttribute('aria-expanded', 'true'); $('button', menu).focus({ preventScroll: true });
     };
     const ve = () => {
-      agenda = 0; const v = vista(), ok = S.carregado && !$('form.entrar') && rota().sec !== 'conversa' && !$('#app .chat'); cria = v !== 'projeto'; const novo = ok && !cria ? $('#app .ph .acoes > .btn, #app .sec-h .btn:not(.soft):not(.claude):not(.danger)') : null;
+      agenda = 0; const v = vista(), ok = S.carregado && v !== 'chat' && !$('form.entrar') && rota().sec !== 'conversa' && !$('#app .chat'); cria = v !== 'projeto'; const novo = ok && !cria ? $('#app .ph .acoes > .btn, #app .sec-h .btn:not(.soft):not(.claude):not(.danger)') : null;
       const cel = innerWidth < 960, r = novo && novo.getBoundingClientRect(), some = r && r.bottom < 70, rolou = scrollY > 420, mostra = ok && (cria || (novo && (cel || some))), txt = cria ? 'Criar' : novo ? novo.textContent.trim() : '';
       if (alvo && alvo !== novo) alvo.classList.remove('na-flu'); if (novo) novo.classList.toggle('na-flu', cel); alvo = novo; if (!cria) fecha(); if (mostra && a.dataset.t !== txt) { a.dataset.t = txt; a.innerHTML = IC.mais; a.appendChild(el('span', '', txt)); if (cria) { a.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-controls', 'flu-menu'); } else { a.removeAttribute('aria-expanded'); a.removeAttribute('aria-controls'); } }
       a.hidden = !mostra; topo.hidden = !(ok && rolou && !cel); f.classList.toggle('fora', a.hidden && topo.hidden);
