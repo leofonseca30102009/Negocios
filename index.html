@@ -4140,7 +4140,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   function secAlinhar(p) {
     const pid = p.id, w = el('div'), id = alId(), n = id && docsDe(pid).caderno.find((x) => x.id === id && !x.de && !x.cont && !x.plano); if (n) return ehDec(n) ? decPagina(p, n) : alPagina(p, n);
     const naVez = () => naOrdem(pid, 'assuntos', alItens(pid)), its = naVez(), socio = membrosDe(pid).length > 1, nota = () => openAlinhar(pid, null); w.acao = socio ? bot('btn', 'Propor', () => openPropor(pid), IC.mais) : bot('btn', 'Nova anotação', nota, IC.mais);
-    const es = decs(pid).map((x) => decEst(pid, x)).sort((a, b) => b.em.localeCompare(a.em)), minhas = es.filter((e) => e.minha), meus = its.filter(alMeu), abertas = es.filter((e) => !e.minha && !['sim', 'fim'].includes(e.k)), feitas = es.filter((e) => ['sim', 'fim'].includes(e.k)), notas = its.filter((x) => !x.ok && !alMeu(x)), resol = alItens(pid).filter((x) => x.ok);
+    const es = decs(pid).map((x) => decEst(pid, x)).sort((a, b) => b.em.localeCompare(a.em)), minhas = es.filter((e) => e.minha).reverse(), meus = its.filter(alMeu), abertas = es.filter((e) => !e.minha && !['sim', 'fim'].includes(e.k)), feitas = es.filter((e) => ['sim', 'fim'].includes(e.k)), notas = its.filter((x) => !x.ok && !alMeu(x)), resol = alItens(pid).filter((x) => x.ok);
     const grp = (t, q, ...kids) => { const g = el('section', 'al-grp'), h = el('h3', '', t + ' '); h.appendChild(el('span', '', String(q))); g.append(h, ...kids); w.appendChild(g); return g; }, lista = (l) => { const ls = el('div', 'lista'); ls.append(...l); return ls; };
     if (socio && !es.length) { const v = el('div', 'card vazio'); v.append(el('b', '', 'Nada para decidir'), document.createTextNode(`Mande uma ideia. ${osOutros(pid)} aprova, reprova ou manda outra sugestão.`)); w.appendChild(v); }
     if (minhas.length || meus.length) { const c = el('div', 'dc-ls'); c.append(...minhas.map((e) => decCartao(p, e, 'lista'))); grp('Sua vez', minhas.length + meus.length, ...(minhas.length ? [c] : []), ...(meus.length ? [lista(meus.map((x) => alLinha(p, x)))] : [])); }
@@ -4165,7 +4165,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const l = decEvs(pid, n), at = l.filter((x) => x.voto === 'outra').pop() || (String(n.texto || '').trim() || n.link || n.anexo ? n : null), votos = new Map(), todos = membrosDe(pid).map((m) => m.user_id), dono = at ? at.autor : n.autor, outros = todos.filter((u) => u !== dono); let fim = null;
     l.forEach((x) => { if ((x.sug || '') !== (at ? at.id : '')) return; if (x.voto === 'fim') fim = x; else if (at && x.autor !== dono && (x.voto === 'sim' || x.voto === 'nao')) votos.set(x.autor, x); });
     const nao = [...votos.values()].find((x) => x.voto === 'nao') || null, falta = outros.filter((u) => !votos.has(u)), k = fim ? 'fim' : nao ? 'nao' : !at ? 'aberta' : outros.length && !falta.length ? 'sim' : 'espera';
-    const vez = k === 'nao' ? (todos.includes(dono) ? [dono] : todos) : k === 'aberta' ? outros : k === 'espera' ? falta : [];
+    const vez = k === 'nao' ? (todos.includes(dono) ? [dono] : todos) : k === 'aberta' ? (n.todos ? todos : outros) : k === 'espera' ? falta : [];
     return { n, at, k, nao, fim, vez, minha: vez.includes(S.uid), meu: fim ? (fim.autor === S.uid ? fim : null) : votos.get(S.uid) || null, em: l.map(decEm).sort().pop(), quando: k === 'sim' ? [...votos.values()].map(decEm).sort().pop() : '' };
   }
   const decNovas = (pid, v) => decs(pid).reduce((q, n) => { const l = decEvs(pid, n), meu = l.filter((x) => x.autor === S.uid).map(decEm).sort().pop() || ''; return q + l.filter((x) => x.autor !== S.uid && decEm(x) > v && decEm(x) > meu).length; }, 0);
@@ -4188,11 +4188,11 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
   }
   function openPropor(pid, n) {
     const novo = !n, o = osOutros(pid), ti = field('O que vocês precisam decidir', 'dc-tit', { maxlength: '120', value: novo ? '' : n.titulo, placeholder: 'Ex.: Em qual cidade começar' }), tx = field('Sua sugestão', 'dc-sug', { tag: 'textarea', rows: '4', maxlength: '8000', value: novo ? '' : n.texto || '', placeholder: 'Ex.: Começar pela cidade ao lado, que dá para ir e voltar no mesmo dia' }), ax = campoAnexo(novo ? null : n.anexo), lk = field('Link (opcional)', 'dc-link', { type: 'url', maxlength: '500', value: novo ? '' : n.link || '', placeholder: 'https://' });
-    tx.appendChild(el('p', 'sub', `Sem ideia ainda? Deixe vazio e ${o} sugere.`));
-    sheet(novo ? 'Propor' : 'Editar proposta', [ti, tx, lk, ax.el], () => {
+    const qs = segField('Sem ideia ainda? Deixe vazio e escolha quem sugere', 'dc-quem', [['', o], ['1', 'Qualquer um de nós']], !novo && n.todos ? '1' : ''), vz = () => { qs.hidden = !!$('textarea', tx).value.trim(); }; $('textarea', tx).addEventListener('input', vz); vz();
+    sheet(novo ? 'Propor' : 'Editar proposta', [ti, tx, qs, lk, ax.el], () => {
       const titulo = $('#dc-tit').value.trim(), link = $('#dc-link').value.trim(); if (ax.indo) { toast('Espere o arquivo terminar de enviar'); return false; } if (!titulo) { toast('Escreva o que precisa decidir'); $('#dc-tit').focus(); return false; } if (link && !urlOk(link)) { toast('O link precisa começar com https://'); return false; }
       const at = novo ? null : docsDe(pid).caderno.find((x) => x.id === n.id); if (!novo && (!at || alResp(pid, n.id).some((x) => x.voto))) { toast('Já responderam. Mande outra sugestão'); return true; }
-      salvar(pid, 'caderno', novo ? novoId() : n.id, { ...(novo ? {} : limpo(at)), tipo: 'decisao', titulo, texto: $('#dc-sug').value.trim(), link: link || null, anexo: ax.v }, novo); toast(novo ? `Mandado para ${o}` : 'Proposta salva'); return true;
+      salvar(pid, 'caderno', novo ? novoId() : n.id, { ...(novo ? {} : limpo(at)), tipo: 'decisao', titulo, texto: $('#dc-sug').value.trim(), link: link || null, anexo: ax.v, todos: $('#dc-quem').dataset.value ? 1 : 0 }, novo); toast(novo ? `Mandado para ${o}` : 'Proposta salva'); return true;
     }, null, novo ? 'Mandar' : 'Salvar');
   }
   function openSug(pid, n) {
@@ -4207,7 +4207,7 @@ body:has(.cl.conversa) #app.wrap { padding-bottom: 0; } .cl.conversa { max-width
     const pid = p.id, n = e.n, pg = onde === 'pag', c = el('article', 'dc' + (e.minha ? ' vez' : '')), h = el('div', 'dc-h'), a = el('div', 'dc-ac'), sug = e.at ? e.at.id : '', outra = () => openSug(pid, n), larga = () => decResponde(pid, n.id, sug, 'fim'); c.dataset.id = n.id;
     h.append(pg ? el('h2', '', n.titulo) : bot('dc-t', n.titulo, () => ir(alUrl(pid, n))), el('span', 'pill' + decCor(e), decSit(pid, e))); c.appendChild(h);
     if (e.at) { const s = el('div', 'dc-sug'); s.appendChild(el('small', '', `${decQuem(pid, e.at.autor)} sugeriu`)); if (String(e.at.texto || '').trim()) s.appendChild(el('p', pg ? '' : 'corta', e.at.texto)); if (e.at.link && urlOk(e.at.link)) { const l = el('a', 'link', e.at.link.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)); l.href = e.at.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; s.appendChild(l); } if (e.at.anexo && /^https:\/\/lpnzcxxxywaknghxcpah\.supabase\.co\/storage\/v1\/object\/public\/neg-imagens\//.test(e.at.anexo.url || '')) s.appendChild(anexoEl(e.at.anexo)); c.appendChild(s); }
-    else c.appendChild(el('p', 'sub', `${decQuem(pid, n.autor)} quer saber o que ${e.minha ? 'você sugere' : e.vez.length ? decNomes(pid, e.vez) + ' sugere' : 'fazer'}.`));
+    else c.appendChild(el('p', 'sub', n.todos && e.k === 'aberta' ? 'Ainda sem sugestão. Quem tiver uma ideia manda, e o outro responde.' : `${decQuem(pid, n.autor)} quer saber o que ${e.minha ? 'você sugere' : e.vez.length ? decNomes(pid, e.vez) + ' sugere' : 'fazer'}.`));
     if (e.nao) c.appendChild(el('p', 'dc-mot', `${decQuem(pid, e.nao.autor)} reprovou${e.nao.texto ? ': ' + e.nao.texto : '.'}`));
     if (e.minha && e.k === 'espera') { a.classList.add('tres'); a.append(bot('btn', 'Aprovar', () => decResponde(pid, n.id, sug, 'sim')), bot('btn soft', 'Outra sugestão', outra), bot('btn soft', 'Reprovar', () => openReprova(pid, n, sug))); }
     else if (e.minha) a.append(bot('btn', e.at ? 'Outra sugestão' : 'Dar sugestão', outra), bot('btn soft', 'Deixar de lado', larga));
